@@ -1,3 +1,4 @@
+import type { FeatureFlag } from '@my-time/contracts'
 import type { LinkProps } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -21,6 +22,8 @@ export type NavItemType = {
 	testId: string
 	// Optional status marker rendered at the end of the nav item (e.g. a dot)
 	indicator?: ComponentType
+	// Shown only while this feature flag is on for the user
+	flag?: FeatureFlag
 }
 
 export const NAV_ITEMS: NavItemType[] = [

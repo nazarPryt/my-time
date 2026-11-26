@@ -39,6 +39,11 @@ export const TIME_TRACKER_ROUTES = {
 	deleteById: '/:id',
 } as const
 
+export const FEATURE_FLAGS_ROUTES = {
+	prefix: '/feature-flags',
+	root: '/',
+} as const
+
 export const SITE_BLOCKING_ROUTES = {
 	prefix: '/site-blocking',
 	root: '/',

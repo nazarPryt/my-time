@@ -5,7 +5,7 @@ const NAV_WIDTHS = ['w-12', 'w-16', 'w-24', 'w-24', 'w-28', 'w-16'] as const
 
 /**
  * Shown by the dashboard route while it verifies the session (`/auth/me`)
- * and that check is slow. Mirrors `DashboardShell` so the real layout
+ * and loads the feature flags, and that is slow. Mirrors `DashboardShell` so the real layout
  * replaces it without a jump.
  */
 export function DashboardPending() {

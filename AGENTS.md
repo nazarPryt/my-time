@@ -238,6 +238,18 @@ the Module Federation runtime. Full guide: `docs/micro-frontends.md`.
   the origin, token and refresh); request/response shapes still come from
   `@my-time/contracts`.
 
+### Feature flags
+
+Unfinished features hide behind per-user flags; full guide: `docs/feature-flags.md`.
+
+- Flag names live in `FEATURE_FLAGS` (`@my-time/contracts`). The API reads them
+  only through `FeatureFlagProvider` (`apps/api/src/shared/feature-flags/`).
+  `unleash-provider.ts` is the only file allowed to import `unleash-client`.
+- Flagged API routes use `featureMacro` (`{ feature: '<flag>' }`), which
+  answers 404 while the flag is off. Web hides nav items with `flag` and
+  guards routes with `requireFeatureFlag`. The API guard is what protects data.
+- Tests and local dev use the memory provider (`FEATURE_FLAG_PROVIDER=memory`).
+
 ### Date & time
 
 Always use **`date-fns`** (installed in both `apps/api` and `apps/web`) for any date/time formatting, parsing, comparison, or manipulation. Never use raw `Date` methods like `toLocaleDateString` or `toLocaleTimeString`.

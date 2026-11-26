@@ -1,6 +1,7 @@
 export * from './auth'
 export * from './client-errors'
 export * from './english-quiz'
+export * from './feature-flags'
 export * from './permesso'
 export * from './releases'
 export * from './site-blocking'

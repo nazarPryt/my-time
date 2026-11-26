@@ -95,6 +95,11 @@ A 4xx response is **not** an error: it's visible on the access line through
 | `permesso error screenshot saved`      | info  | `screenshotPath` (logged by the checker right before the failure line) |
 | `Telegram bot registered webhook` / polling messages | info/warn/error | see `permesso/telegram/transport.ts` |
 | `failed to send Telegram notification` | error | `userId`, `err` |
+| `feature flag provider started`        | info  | `provider` (`unleash` \| `memory`), `synchronized?` (unleash: first sync finished within 5s) |
+| `feature flags updated`                | info  | `provider`, `source` (`poll`) |
+| `feature flag provider unreachable`    | error | `provider`, `err` — logged once per outage, not per failed poll |
+| `feature flag provider recovered`      | info  | `provider` |
+| `unknown flag in FEATURE_FLAGS_ENABLED` | warn | `flag` |
 | `Telegram chat blocked the bot — disconnecting user` | warn | `userId`, `chatId` |
 | `client error reported`                | warn  | `source` (`web` \| `extension`), `message`, `stack?`, `url?`, `appVersion?`, `userAgent?`, `userId?` |
 | `site blocked` / `site removed`        | info  | `userId`, `domain`/`id` |
@@ -142,6 +147,8 @@ name. Everything else from the api (and `up{job="api"}`) has `job="api"`.
 | `telegram_messages_total` | counter | `result` (`sent`\|`failed`\|`blocked`) | |
 | `auth_events_total` | counter | `event` (`register`\|`login`\|`login_failed`\|`refresh`\|`refresh_failed`\|`logout`) | |
 | `client_errors_total` | counter | `source` | |
+| `feature_flag_provider_up` | gauge | `provider` (`unleash`\|`memory`) | 1 = reachable; 0 = flags keep their last known state (off before the first sync). Only the running provider has a series |
+| `feature_flag_updates_total` | counter | `provider`, `source` (`poll`) | flag definition changes received |
 | `app_info` | gauge (1) | `version` | |
 | `process_*`, `nodejs_*` | | | prom-client default metrics (memory, CPU, event-loop lag, handles) |
 
@@ -180,7 +187,7 @@ They still run on the VPS itself; see the external uptime check below for
 | uid | title | answers |
 |-----|-------|---------|
 | `my-time-api-overview` | API overview | Is the API healthy? traffic, errors, latency, slow routes, recent errors |
-| `my-time-jobs` | Jobs & integrations | Did cron jobs run? permesso checks, Telegram, SSE connections, LISTEN reconnects |
+| `my-time-jobs` | Jobs & integrations | Did cron jobs run? permesso checks, Telegram, SSE connections, LISTEN reconnects, feature flag provider |
 | `my-time-activity` | Users & activity | Sign-ups, logins, failed logins, active users, client errors |
 | `my-time-infrastructure` | Infrastructure | Host CPU/memory/disk, containers, Postgres, TLS/uptime probes, observability stack itself |
 | `my-time-logs` | Logs explorer | Search any service's logs by level, text or requestId |
@@ -206,6 +213,7 @@ all three.
 | API fatal log | `count_over_time({service="api", level="fatal"}[5m]) > 0` | — | ok |
 | API error log burst | > 10 `level="error"` api lines in 10m | — | ok |
 | Client error spike | `increase(client_errors_total[15m]) > 20` | — | ok |
+| Feature flag provider down | `min(feature_flag_provider_up{job="api"}) < 1` | 10m | ok (no api = API down fires) |
 | Scheduled job failed | `increase(job_runs_total{result="failure"}[1h]) > 0`, per `job` | — | ok |
 | Permesso scheduled checks stale | last success of `permesso.scheduled-checks` > 2h ago | — | ok |
 | Refresh-token purge stale | last success of `auth.purge-expired-refresh-tokens` > 8 days ago | — | ok |
@@ -227,7 +235,8 @@ the error state, which Grafana also notifies as `DatasourceError`.
 A counter series only shows up in `increase()` from its second sample, so the
 api initialises every known label value at 0 at startup (`job_runs_total` per
 job and result, `auth_events_total`, `client_errors_total`,
-`permesso_checks_total`, `telegram_messages_total`). Otherwise the first event
+`permesso_checks_total`, `telegram_messages_total`,
+`feature_flag_updates_total`). Otherwise the first event
 after a restart is missed (a sign-up shows as 0). Add new label values to that
 list.
 

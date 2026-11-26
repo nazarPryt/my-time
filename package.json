@@ -37,6 +37,7 @@
 		"docker:up": "docker compose --env-file ./apps/api/.env up -d",
 		"docker:down": "docker compose --env-file ./apps/api/.env down",
 		"docker:db": "docker compose --env-file ./apps/api/.env up -d --wait db",
+		"docker:unleash": "docker compose --env-file ./apps/api/.env --profile flags up -d --wait unleash",
 		"docker:start": "docker compose --env-file ./apps/api/.env start",
 		"docker:stop": "docker compose --env-file ./apps/api/.env stop",
 		"docker:logs": "docker compose --env-file ./apps/api/.env logs -f",

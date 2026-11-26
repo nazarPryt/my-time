@@ -216,6 +216,36 @@ groups:
           description: 'Client errors in the last 15 minutes: {{ with $values.A }}{{ humanize .Value }}{{ end }} — often a broken release.'
           runbook: 'Logs explorer: {service="api"} |= "client error reported" | json; group by message and appVersion.'
         isPaused: false
+      - uid: my-time-feature-flags-down
+        title: 'Feature flag provider down'
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: 'min(feature_flag_provider_up{job="api"})'
+              instant: true
+              range: false
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'The API cannot reach Unleash.'
+          description: 'Flags keep their last known state (off if the API restarted meanwhile), so flagged features like Home Bank may disappear.'
+          runbook: 'docker compose -f docker-compose.prod.yml ps unleash; logs: {service="unleash"} and {service="api"} |= "feature flag provider". Check UNLEASH_API_TOKEN if Unleash itself is healthy.'
+        isPaused: false
   - orgId: 1
     name: jobs
     folder: my-time alerts

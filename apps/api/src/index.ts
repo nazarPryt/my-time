@@ -8,6 +8,7 @@ import { startTelegramLinkListener } from '@features/permesso/telegram/link-even
 import { startSessionListener } from '@features/time-tracker/session-listener'
 import { API_CONFIG } from '@shared/api-config'
 import { APP_VERSION } from '@shared/app-version'
+import { featureFlags, startFeatureFlags } from '@shared/feature-flags'
 import { logger } from '@shared/logger'
 import { startMetricsServer } from '@shared/metrics'
 import { installProcessHandlers, onShutdown } from '@shared/process-handlers'
@@ -25,12 +26,14 @@ schedulePermessoJobs()
 await startTelegramLinkListener()
 await startSessionListener()
 await startTelegramBot()
+await startFeatureFlags()
 
 app.listen({ hostname: API_CONFIG.API_HOST, port: API_CONFIG.API_PORT })
 const metricsServer = startMetricsServer()
 
 onShutdown(async () => {
 	await app.stop()
+	await featureFlags.stop()
 	metricsServer?.stop(true)
 })
 

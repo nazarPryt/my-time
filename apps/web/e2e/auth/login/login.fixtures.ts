@@ -2,6 +2,7 @@ import { mockTimeTrackerWeekly } from '../../dashboard/home/home.mocks'
 import { HomePage } from '../../dashboard/home/home-page'
 import { mockWorkoutProgress } from '../../dashboard/workout/workout.mocks'
 import { test as base } from '../../support/base.fixtures'
+import { mockFeatureFlags } from '../../support/feature-flags.mocks'
 import { mockReleasesSeen } from '../../support/releases.mocks'
 import { mockLogoutResponse } from '../logout/logout.mocks'
 import {
@@ -21,6 +22,7 @@ export const test = base.extend<{ loginPage: LoginPage; homePage: HomePage }>({
 		await mockTimeTrackerWeekly(page)
 		await mockWorkoutProgress(page)
 		await mockReleasesSeen(page)
+		await mockFeatureFlags(page)
 		await use(new LoginPage(page))
 	},
 	homePage: async ({ page }, use) => {
