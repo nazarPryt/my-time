@@ -1,11 +1,11 @@
-import { API_PREFIX } from '@my-time/contracts'
+import { API_PREFIX, HEALTH_ROUTES } from '@my-time/contracts'
 import { Elysia } from 'elysia'
 import { logger } from './logger'
 import { httpRequestDuration, httpRequestsTotal } from './metrics'
 
 // One access line + metrics per request, and an error line only for real
 // failures (5xx). Field names are a contract with Grafana: docs/observability.md.
-const HEALTH_PATH = `${API_PREFIX}/health`
+const HEALTH_PATH = `${API_PREFIX}${HEALTH_ROUTES.prefix}`
 const UNMATCHED_ROUTE = 'unmatched'
 export const REQUEST_ID_HEADER = 'X-Request-Id'
 

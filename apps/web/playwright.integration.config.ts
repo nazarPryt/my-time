@@ -1,4 +1,4 @@
-import { API_PREFIX } from '@my-time/contracts'
+import { API_PREFIX, HEALTH_ROUTES } from '@my-time/contracts'
 import { defineConfig, devices } from '@playwright/test'
 
 import {
@@ -24,7 +24,7 @@ export default defineConfig({
 		{
 			command: 'bun run scripts/e2e-server.ts',
 			cwd: '../api',
-			url: `${API_URL}${API_PREFIX}/health`,
+			url: `${API_URL}${API_PREFIX}${HEALTH_ROUTES.prefix}`,
 			reuseExistingServer: false,
 			env: {
 				NODE_ENV: 'test',

@@ -39,6 +39,11 @@ export const TIME_TRACKER_ROUTES = {
 	deleteById: '/:id',
 } as const
 
+export const HEALTH_ROUTES = {
+	prefix: '/health',
+	root: '/',
+} as const
+
 export const FEATURE_FLAGS_ROUTES = {
 	prefix: '/feature-flags',
 	root: '/',
