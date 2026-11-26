@@ -6,6 +6,7 @@ import {
 	FileCheck2,
 	Home,
 	Languages,
+	PiggyBank,
 	Settings,
 	ShieldOff,
 	Timer,
@@ -69,6 +70,14 @@ export const NAV_ITEMS: NavItemType[] = [
 		icon: Languages,
 		exact: false,
 		testId: DASHBOARD_TEST_IDS.navLink('english-quiz'),
+	},
+	{
+		to: '/dashboard/home-bank',
+		label: 'Home Bank',
+		icon: PiggyBank,
+		exact: false,
+		testId: DASHBOARD_TEST_IDS.navLink('home-bank'),
+		flag: 'home-bank',
 	},
 	{
 		to: '/dashboard/settings',
