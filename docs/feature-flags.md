@@ -22,7 +22,7 @@ Unleash UI ──(you flip a flag)──► Unleash ◄──poll every 5 s─�
 | `…/require-feature.ts` | `featureMacro`: `{ feature: 'home-bank' }` = `auth: true` + 404 while off |
 | `apps/api/src/features/feature-flags/routes.ts` | `GET /api/v1/feature-flags` → `{ enabled: [...] }` for the current user |
 | `apps/web/src/features/feature-flags/` | `fetchFeatureFlags`, `filterByFeatureFlags`, `requireFeatureFlag` |
-| `apps/web/src/app/routes/dashboard.tsx` | Loads the flags into the route context on every dashboard navigation |
+| `apps/web/src/app/lib/load-dashboard-session.ts` | The dashboard's `beforeLoad`: loads the flags into the route context on every dashboard navigation |
 
 Hiding a nav item is only cosmetic. The API returns 404 for a flagged route
 while the flag is off, and that is what protects the data.

@@ -4,8 +4,8 @@ import { Skeleton, SkeletonStatus } from '@/shared/ui/skeleton'
 const NAV_WIDTHS = ['w-12', 'w-16', 'w-24', 'w-24', 'w-28', 'w-16'] as const
 
 /**
- * Shown by the dashboard route while it verifies the session (`/auth/me`)
- * and loads the feature flags, and that is slow. Mirrors `DashboardShell` so the real layout
+ * Shown by the dashboard route on a cold load while it verifies the session
+ * (`/auth/me`) and loads the feature flags. Mirrors `DashboardShell` so the real layout
  * replaces it without a jump.
  */
 export function DashboardPending() {
