@@ -1,8 +1,7 @@
 # Observability
 
 How we know my-time works in production: **logs** (Loki), **metrics**
-(Prometheus), **dashboards** and **alerts** (Grafana, alerts sent to Telegram),
-plus an **external uptime check** that still works when the VPS is down.
+(Prometheus), **dashboards** and **alerts** (Grafana, alerts sent to Telegram).
 
 Everything is self-hosted and free and runs from `docker-compose.prod.yml`.
 Configs live in `observability/`. Grafana is provisioned from files only:
@@ -19,13 +18,11 @@ change the JSON/YAML in the repo, not in the UI.
  web/english-quiz nginx ──┤                     ┌──────────────┐
  postgres ────────────────┼─ Docker socket ──► │              │──► Loki ───────┐
                           │                     │    Alloy     │                │
- api :9464/metrics ───────┼─ scrape ─────────► │ (collector)  │──► Prometheus ─┼──► Grafana ──► Telegram
- host (/proc,/sys) ───────┤  built-in exporters│              │                │   dashboards    alerts
- containers (cAdvisor) ───┤                     └──────────────┘                │
- postgres (pg exporter) ──┤                                                     │
- blackbox (public URLs) ──┘                                                     │
-                                                                                │
- GitHub Actions uptime workflow ── pings public URLs from outside ──► Telegram ─┘
+ api :9464/metrics ───────┼─ scrape ─────────► │ (collector)  │──► Prometheus ─┴──► Grafana ──► Telegram
+ host (/proc,/sys) ───────┤  built-in exporters│              │                    dashboards    alerts
+ containers (cAdvisor) ───┤                     └──────────────┘
+ postgres (pg exporter) ──┤
+ blackbox (public URLs) ──┘
 ```
 
 | Component  | Role                                                         |
@@ -172,8 +169,9 @@ instead.
 
 Blackbox probes go out through the public URL (`FRONTEND_WEB_URL`, and
 `API_URL` + `/api/v1/health`), so they exercise DNS, TLS and the reverse proxy.
-They still run on the VPS itself; see the external uptime check below for
-"the whole box is down".
+They still run on the VPS itself, so nothing alerts when the whole box is
+down; add an external check (e.g. [UptimeRobot](https://uptimerobot.com)) if
+you need that.
 
 ## Dashboards (folder "my-time")
 
@@ -261,31 +259,6 @@ contact point rejects. So `observability/grafana-entrypoint.sh` writes the chat
 id into a copy of the provisioning files as a quoted string before starting
 Grafana. Keep the `__TELEGRAM_CHAT_ID__` placeholder in `contact-points.yaml`.
 
-## External uptime check
-
-`.github/workflows/uptime.yml` runs every 15 minutes (and on demand) from
-GitHub's servers. It catches the failures the VPS can't report on itself (host
-down, network, DNS). It retries each URL for about a minute before failing,
-then sends a Telegram message.
-
-| setting | kind | value |
-|---------|------|-------|
-| `UPTIME_WEB_URL` | repository variable | public site, e.g. `https://my-time.example.com/` |
-| `UPTIME_API_HEALTH_URL` | repository variable | `<API_URL>/api/v1/health` |
-| `UPTIME_TELEGRAM_BOT_TOKEN` | repository secret | bot token (can be the Grafana alert bot) |
-| `UPTIME_TELEGRAM_CHAT_ID` | repository secret | chat id |
-
-Unset URLs are skipped. Without the Telegram secrets a failure only shows as a
-red run in Actions. It sends a message on every failing run (every 15 min) for
-as long as the site is down.
-
-Limits: GitHub may delay scheduled runs by several minutes (or drop them under
-load), and **disables scheduled workflows after 60 days without repository
-activity** (re-enable from the Actions tab). Treat it as a backstop. For
-real external monitoring, also add a free hosted check, e.g.
-[UptimeRobot](https://uptimerobot.com) (5-minute HTTP checks, Telegram
-integration) on the same two URLs.
-
 ## Running it
 
 ### Production (`docker-compose.prod.yml`)
@@ -369,7 +342,6 @@ with query results).
   `permesso check failed` line has the error and a screenshot path
   (`permesso-screenshots` volume, `/app/screenshots` in the api container).
 - **Log pipeline / Alloy down** — `docker compose -f docker-compose.prod.yml
-  logs alloy loki`. While Alloy is down every metric alert is blind; the
-  external uptime check still works.
+  logs alloy loki`. While Alloy is down every metric alert is blind.
 - **Telegram alerts stopped arriving** — Grafana → Alerting → Contact points →
   telegram → Test; check the Grafana logs for `Notify for alerts failed`.
