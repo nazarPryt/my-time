@@ -5,6 +5,9 @@ export default defineConfig({
 	testIgnore: '**/site-blocking/runtime/**',
 	tsconfig: './tsconfig.e2e.json',
 	fullyParallel: true,
+	// The default (half the CPU cores) overloads a dev machine running Docker
+	// and the dev servers, and the auth specs then time out at random.
+	workers: 4,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
 	reporter: 'html',
