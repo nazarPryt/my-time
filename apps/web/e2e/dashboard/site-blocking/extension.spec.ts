@@ -13,6 +13,7 @@ import {
 	MOCK_EXTENSION_TOKEN,
 	mockExtensionToken,
 } from './site-blocking.mocks'
+import { SITE_BLOCKING_PATH } from './site-blocking-page'
 
 // Versions relative to EXTENSION_VERSION, so these tests survive a release bump.
 const OLD_VERSION = '0.0.1'
@@ -43,7 +44,8 @@ test.describe('Site Blocking — extension', () => {
 			await page.clock.install()
 			await page.clock.pauseAt(Date.now() + 1000)
 			await installFakeExtension(page)
-			await siteBlockingPage.goto()
+			// Not goto(): Query hands the list to React on a timer, so it waits for the clock too.
+			await page.goto(SITE_BLOCKING_PATH)
 
 			await expect(siteBlockingPage.statusBadge).toHaveText(BADGE.checking)
 			await expect(siteBlockingPage.statusBadge).toHaveAttribute(
