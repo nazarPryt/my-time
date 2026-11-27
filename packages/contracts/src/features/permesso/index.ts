@@ -1,4 +1,5 @@
 export * from './check'
+export * from './errors'
 export * from './history'
 export * from './practice-number'
 export * from './schedule'

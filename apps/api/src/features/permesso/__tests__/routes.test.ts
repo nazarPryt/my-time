@@ -4,6 +4,7 @@ import { permessoChecks, permessoSubscriptions } from '@db/schema'
 import { treaty } from '@elysiajs/eden'
 import {
 	CheckResultResponseSchema,
+	PERMESSO_ERRORS,
 	PermessoCheckHistoryResponseSchema,
 	PermessoStatusResponseSchema,
 	TelegramLinkResponseSchema,
@@ -161,10 +162,13 @@ describe('POST /permesso/check', () => {
 
 	it('returns 409 when no practice number is set (no subscription row)', async () => {
 		const { token } = await registerAndGetToken(VALID_USER)
-		const { status } = await api.permesso.check.post(undefined, {
+		const { status, error } = await api.permesso.check.post(undefined, {
 			headers: authHeaders(token),
 		})
 		expect(status).toBe(409)
+		expect(error?.value).toEqual(
+			PERMESSO_ERRORS.PRACTICE_NUMBER_REQUIRED_FOR_CHECK,
+		)
 	})
 
 	it('runs the check and records success — response shape, row update, history row', async () => {
@@ -332,10 +336,13 @@ describe('POST /permesso/telegram/link', () => {
 
 	it('returns 409 when no practice number is set', async () => {
 		const { token } = await registerAndGetToken(VALID_USER)
-		const { status } = await api.permesso.telegram.link.post(undefined, {
+		const { status, error } = await api.permesso.telegram.link.post(undefined, {
 			headers: authHeaders(token),
 		})
 		expect(status).toBe(409)
+		expect(error?.value).toEqual(
+			PERMESSO_ERRORS.PRACTICE_NUMBER_REQUIRED_FOR_TELEGRAM,
+		)
 	})
 
 	it('returns 503 when the Telegram bot is not configured', async () => {
@@ -349,10 +356,11 @@ describe('POST /permesso/telegram/link', () => {
 		// the `app` under test here), so buildTelegramDeepLink's default mock
 		// behaviour above mirrors what the real, never-started module would do —
 		// this confirms the route surfaces that as a 503.
-		const { status } = await api.permesso.telegram.link.post(undefined, {
+		const { status, error } = await api.permesso.telegram.link.post(undefined, {
 			headers: authHeaders(token),
 		})
 		expect(status).toBe(503)
+		expect(error?.value).toEqual(PERMESSO_ERRORS.TELEGRAM_NOT_CONFIGURED)
 	})
 
 	it('persists the link token and returns the deep link on success', async () => {
