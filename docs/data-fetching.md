@@ -151,3 +151,7 @@ Already moved, each showing a pattern beyond Home Bank's:
   browser state.
 - **permesso**: `useTelegramConnection` is a flow of two mutations, the API
   call and then waiting on a server-sent event.
+- **desktop-connection**: a pairing request is used once, so its query never
+  goes stale or refetches on focus (`staleTime: Infinity`), and `gcTime: 0`
+  drops it when the card closes; opening the same link again loads it fresh
+  (and shows that it expired).

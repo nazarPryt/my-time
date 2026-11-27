@@ -129,3 +129,22 @@ test('dismisses an expired request and removes it from the URL', async ({
 	await expect(page).toHaveURL('/dashboard/time-tracker')
 	await expect(timeTrackerPage.desktopCard).toBeHidden()
 })
+
+test('returning to the tab does not reload a consumed pairing request', async ({
+	page,
+	timeTrackerPage,
+}) => {
+	await mockDesktopRequest(page)
+	await mockDesktopApproval(page)
+	await timeTrackerPage.connectDesktop(DESKTOP_REQUEST_ID)
+	await timeTrackerPage.approveDesktop()
+	await expect(timeTrackerPage.desktopApproved).toBeVisible()
+	let reloads = 0
+	page.on('request', (request) => {
+		if (request.url().endsWith('/desktop-pairing/info')) reloads++
+	})
+	await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+	await expect(timeTrackerPage.desktopApproved).toBeVisible()
+	await expect(timeTrackerPage.desktopError).toBeHidden()
+	expect(reloads).toBe(0)
+})

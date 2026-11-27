@@ -1,5 +1,5 @@
 import { Button } from '@/shared/ui'
-import type { loadDesktopRequest } from '../api/desktop-pairing'
+import type { DesktopRequest } from '../model/use-desktop-connection'
 import { DESKTOP_CONNECTION_TEST_IDS as DC } from '../test-ids'
 
 export function DesktopConnectionConfirmation({
@@ -7,9 +7,9 @@ export function DesktopConnectionConfirmation({
 	busy,
 	onConnect,
 }: {
-	request: Awaited<ReturnType<typeof loadDesktopRequest>>
+	request: DesktopRequest
 	busy: boolean
-	onConnect(): Promise<void>
+	onConnect(): void
 }) {
 	return (
 		<>
@@ -23,11 +23,7 @@ export function DesktopConnectionConfirmation({
 			<p className="break-all text-sm" data-testid={DC.account}>
 				Sign in as <span className="font-medium">{request.email}</span>
 			</p>
-			<Button
-				onClick={() => void onConnect()}
-				isLoading={busy}
-				data-testid={DC.connect}
-			>
+			<Button onClick={onConnect} isLoading={busy} data-testid={DC.connect}>
 				Connect desktop
 			</Button>
 		</>
