@@ -41,7 +41,7 @@ export function TransactionForm({
 		kind,
 		kindCategories,
 		changeKind,
-		addCategory,
+		selectCategory,
 		onSubmit,
 		error,
 		submitting,
@@ -87,8 +87,12 @@ export function TransactionForm({
 				</div>
 				{addingCategory ? (
 					<NewCategoryField
-						onAdd={addCategory}
-						onDone={() => setAddingCategory(false)}
+						kind={kind}
+						onCreated={(category) => {
+							selectCategory(category)
+							setAddingCategory(false)
+						}}
+						onCancel={() => setAddingCategory(false)}
 					/>
 				) : (
 					<Controller

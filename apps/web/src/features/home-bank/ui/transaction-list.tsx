@@ -35,6 +35,7 @@ export function TransactionList({
 	return (
 		<section
 			aria-label="Transactions"
+			data-testid={T.transactionsSection}
 			aria-busy={loading}
 			className={cn(
 				'rounded-xl border border-border bg-card overflow-hidden transition-opacity',

@@ -7,7 +7,7 @@ import {
 	HOME_BANK_ROUTES,
 	type Month,
 } from '@my-time/contracts'
-import type { Page } from '@playwright/test'
+import type { Page, Route } from '@playwright/test'
 import { mockFeatureFlags } from '../../support/feature-flags.mocks'
 import { mockTimeTrackerWeekly } from '../home/home.mocks'
 import { mockWorkoutProgress } from '../workout/workout.mocks'
@@ -113,26 +113,53 @@ type RouteOptions = {
 	month?: Month
 }
 
+function isFor(route: Route, { method = 'GET', month }: RouteOptions) {
+	const request = route.request()
+	const requestMonth = new URL(request.url()).searchParams.get('month')
+	return request.method() === method && (!month || requestMonth === month)
+}
+
+function answer(route: Route, body: unknown, status: number) {
+	// A 204 has no body, so no JSON content type either.
+	if (body === undefined) return route.fulfill({ status })
+	return route.fulfill({
+		status,
+		contentType: 'application/json',
+		body: JSON.stringify(body),
+	})
+}
+
 /** Answers `pattern` with `body`; other methods and months fall through. */
 export async function mockBankResponse(
 	page: Page,
 	pattern: string,
 	body: unknown,
-	{ method = 'GET', status = 200, month }: RouteOptions = {},
+	options: RouteOptions = {},
 ) {
-	await page.route(pattern, (route) => {
-		const request = route.request()
-		const requestMonth = new URL(request.url()).searchParams.get('month')
-		if (request.method() !== method || (month && requestMonth !== month))
-			return route.fallback()
-		// A 204 has no body, so no JSON content type either.
-		if (body === undefined) return route.fulfill({ status })
-		return route.fulfill({
-			status,
-			contentType: 'application/json',
-			body: JSON.stringify(body),
-		})
+	await page.route(pattern, (route) =>
+		isFor(route, options)
+			? answer(route, body, options.status ?? 200)
+			: route.fallback(),
+	)
+}
+
+/** Like `mockBankResponse`, but every matching request waits until `release()`. */
+export async function holdBankResponse(
+	page: Page,
+	pattern: string,
+	body: unknown,
+	options: RouteOptions = {},
+) {
+	let release!: () => void
+	const released = new Promise<void>((resolve) => {
+		release = resolve
 	})
+	await page.route(pattern, async (route) => {
+		if (!isFor(route, options)) return route.fallback()
+		await released
+		return answer(route, body, options.status ?? 200)
+	})
+	return { release: () => release() }
 }
 
 /** The four reads the page makes on load. */

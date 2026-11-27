@@ -52,6 +52,7 @@ export function MonthSummary({
 				</Button>
 			</CardHeader>
 			<CardContent
+				data-testid={T.monthTotals}
 				aria-busy={loading}
 				className={cn('space-y-3 transition-opacity', loading && 'opacity-50')}
 			>

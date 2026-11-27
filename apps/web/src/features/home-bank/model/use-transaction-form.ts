@@ -9,11 +9,11 @@ import {
 	formatMinorAsAmount,
 	parseAmountToMinor,
 } from '@my-time/contracts'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { todayIso } from '../lib/month'
-import { type ActionResult, useHomeBankActions } from './store'
+import { ERRORS } from './error-messages'
+import { useSaveTransaction } from './use-home-bank-mutations'
 
 const TransactionFormSchema = z.object({
 	kind: BankTransactionKindSchema,
@@ -74,12 +74,11 @@ export function useTransactionForm({
 	categories,
 	onSaved,
 }: Options) {
-	const { saveTransaction, createCategory } = useHomeBankActions()
+	const saveTransaction = useSaveTransaction()
 	const form = useForm<TransactionFormValues>({
 		resolver: zodResolver(TransactionFormSchema),
 		defaultValues: initialValues(transaction, accounts),
 	})
-	const [error, setError] = useState<string | null>(null)
 	const kind = form.watch('kind')
 
 	/** A category belongs to one kind, so switching kind drops a mismatched one. */
@@ -91,37 +90,39 @@ export function useTransactionForm({
 		if (category && category.kind !== next) form.setValue('categoryId', '')
 	}
 
-	async function addCategory(name: string): Promise<ActionResult> {
-		const result = await createCategory({ name, kind })
-		if (result.ok)
-			form.setValue('categoryId', result.category.id, {
-				shouldValidate: true,
-			})
-		return result
+	/** A category made from this form is chosen right away. */
+	function selectCategory(category: BankCategory) {
+		form.setValue('categoryId', category.id, { shouldValidate: true })
 	}
 
-	const onSubmit = form.handleSubmit(async (values) => {
-		setError(null)
-		const result = await saveTransaction(transaction?.id ?? null, {
+	const onSubmit = form.handleSubmit((values) => {
+		const body = {
 			kind: values.kind,
 			amountMinor: parseAmountToMinor(values.amount) ?? 0,
 			categoryId: values.categoryId,
 			accountId: values.accountId,
 			occurredOn: values.occurredOn,
 			note: values.note || null,
-		})
-		if (result.ok) onSaved()
-		else setError(result.error)
+		}
+		saveTransaction.mutate(
+			{ id: transaction?.id ?? null, body },
+			{ onSuccess: onSaved },
+		)
 	})
 
+	const { error } = saveTransaction
 	return {
 		form,
 		kind,
 		kindCategories: categories.filter((c) => c.kind === kind),
 		changeKind,
-		addCategory,
+		selectCategory,
 		onSubmit,
-		error,
-		submitting: form.formState.isSubmitting,
+		error:
+			error &&
+			(error.status === 400 || error.status === 404
+				? error.value.message
+				: ERRORS.saveTransaction),
+		submitting: saveTransaction.isPending,
 	}
 }

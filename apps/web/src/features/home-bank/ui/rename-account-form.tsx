@@ -7,7 +7,6 @@ import {
 } from '@/shared/ui/dialog'
 import { Field, FieldError, FieldLabel } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
-import { useHomeBankActions } from '../model/store'
 import { useRenameAccountForm } from '../model/use-rename-account-form'
 import { HOME_BANK_TEST_IDS } from '../test-ids'
 
@@ -20,14 +19,9 @@ export function RenameAccountForm({
 	account: BankAccount
 	onDone: () => void
 }) {
-	const { renameAccount } = useHomeBankActions()
 	const { form, onSubmit, error, submitting } = useRenameAccountForm(
-		account.name,
-		async (name) => {
-			const result = await renameAccount(account.id, name)
-			if (result.ok) onDone()
-			return result
-		},
+		account,
+		onDone,
 	)
 	const nameError = form.formState.errors.name
 
