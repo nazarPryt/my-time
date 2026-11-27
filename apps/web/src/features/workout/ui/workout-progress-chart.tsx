@@ -1,6 +1,5 @@
 import { format } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect } from 'react'
 import {
 	Bar,
 	BarChart,
@@ -14,33 +13,22 @@ import {
 } from 'recharts'
 import { ChartSkeleton } from '@/shared/ui/chart-skeleton'
 import { Skeleton } from '@/shared/ui/skeleton'
-import type { ChartEntry } from '../model/store'
-import { useWorkoutStore } from '../model/store'
+import {
+	type ChartEntry,
+	useWorkoutProgress,
+} from '../model/use-workout-progress'
 import { WORKOUT_TEST_IDS } from '../test-ids'
 
 export function WorkoutProgressChart() {
-	const {
-		progressData: data,
-		progressLoading: loading,
-		goalReps,
-		cursor,
-		prevMonth,
-		nextMonth,
-		loadProgress,
-	} = useWorkoutStore()
+	const { data, loading, goalReps, cursor, prevMonth, nextMonth } =
+		useWorkoutProgress()
 
 	const now = new Date()
-	const year = cursor.getFullYear()
-	const month = cursor.getMonth() + 1
 	const monthLabel = format(cursor, 'MMMM yyyy')
 	const isCurrentMonth =
 		cursor.getFullYear() === now.getFullYear() &&
 		cursor.getMonth() === now.getMonth()
 	const todayDay = isCurrentMonth ? String(now.getDate()) : null
-
-	useEffect(() => {
-		void loadProgress(year, month)
-	}, [loadProgress, year, month])
 
 	const totalReps = data.reduce((sum, d) => sum + d.total, 0)
 	const goalDays =

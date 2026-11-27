@@ -137,8 +137,8 @@ the better follow-up.
 
 ## Not migrated yet
 
-workout (`@my-time/client-features`), time-tracker and feature-flags still
-use zustand or route context; mobile has its own stores. Each moves in its own
+time-tracker and feature-flags still use zustand or route context. Mobile
+keeps the workout store in `@my-time/client-features` and has its own stores. Each moves in its own
 branch.
 
 Already moved, each showing a pattern beyond Home Bank's:
@@ -151,3 +151,8 @@ Already moved, each showing a pattern beyond Home Bank's:
   browser state.
 - **permesso**: `useTelegramConnection` is a flow of two mutations, the API
   call and then waiting on a server-sent event.
+- **workout** (web only): `useAddSet`, `useDeleteSet` and `useUpdateGoal`
+  change today's sets in `onMutate` and undo only their own change in
+  `onError` (functional updates, not a snapshot, so two changes in flight
+  don't undo each other). Each change invalidates every chart month
+  (`workoutKeys.allProgress`), since they include today.
