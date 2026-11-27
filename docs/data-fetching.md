@@ -70,6 +70,13 @@ status the route doesn't declare, such as 503 while offline, compare
 `(error as ApiRequestError).status`: TypeScript rejects
 `error.status === 503` when 503 isn't in the route's list.
 
+A route that answers an error with `set.status = 409` instead of
+`status(409, …)` declares nothing, so Eden types that body as data: the
+permesso routes do this, and `POST /permesso/telegram/link` comes back as
+`{ deepLink } | { message }`. The error still arrives as an error at runtime;
+until the route uses `status()`, narrow the data (`'deepLink' in link`) and use
+a fallback message.
+
 ## Defaults (`app/lib/query-client.ts`)
 
 | Option | Value | Why |
@@ -124,6 +131,8 @@ the better follow-up.
 
 ## Not migrated yet
 
-permesso, site-blocking, workout (`@my-time/client-features`), releases,
-time-tracker and feature-flags still use zustand or route context; mobile has
-its own stores. Each moves in its own branch.
+site-blocking, workout (`@my-time/client-features`), releases, time-tracker
+and feature-flags still use zustand or route context; mobile has its own
+stores. Each moves in its own branch. Permesso has moved: its Telegram connect
+(`useTelegramConnection`) shows a flow of two mutations, the API call and then
+waiting on a server-sent event.
