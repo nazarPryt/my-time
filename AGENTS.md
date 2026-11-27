@@ -15,6 +15,10 @@ All commands run from the monorepo root using `bun`.
 # Dev servers
 bun run web:dev          # Vite dev server (http://localhost:5173)
 bun run api:dev          # Bun/Elysia API with --watch (http://localhost:3000)
+bun run dev              # Docker → .env → Postgres → api + web + quiz, with a live step list
+bun run dev:unleash      # …plus feature flags from a local Unleash (http://localhost:4242)
+bun run dev:grafana      # …plus Grafana/Loki/Prometheus watching the dev servers (http://localhost:3001)
+bun run dev:all          # …with both (scripts/dev/; flags: --unleash --grafana)
 bun run extension:dev    # Browser extension (WXT)
 bun run quiz:dev         # English quiz micro frontend alone (http://localhost:5174/remotes/english-quiz/)
 bun run gnome-time-tracker:build   # GNOME time-tracker extension (Ubuntu / GNOME 46)

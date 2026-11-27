@@ -35,6 +35,11 @@ export const paint = {
 	bold: color(1),
 }
 
+// A blue, underlined OSC 8 hyperlink: clickable in terminals that support it.
+export function link(url: string, text = url): string {
+	return `\x1b]8;;${url}\x1b\\\x1b[34;4m${text}\x1b[0m\x1b]8;;\x1b\\`
+}
+
 export function stripAnsi(text: string): string {
 	// biome-ignore lint/suspicious/noControlCharactersInRegex: matching escape codes is the point
 	return text.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '')

@@ -30,6 +30,7 @@ export {
 	fit,
 	formatDuration,
 	lastLine,
+	link,
 	paint,
 	type StepState,
 	type StepStatus,

@@ -334,7 +334,9 @@ Permesso error screenshots live in the `permesso-screenshots` volume
 
 ### Locally
 
-`bun run observability:up` starts the same Loki/Prometheus/Alloy/Grafana images
+`bun run dev:grafana` (or `dev:all`, which adds Unleash) starts the dev
+servers together with this stack. On its own, `bun run observability:up`
+starts the same Loki/Prometheus/Alloy/Grafana images
 (`docker-compose.observability.yml`), watching the dev servers on the host
 (`bun run dev`: api metrics on `:9464`, Postgres on `:5432`). Open Grafana at
 http://localhost:3001 (admin/admin). `bun run observability:down` stops it.

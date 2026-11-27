@@ -51,7 +51,18 @@ down" alert cover it (docs/observability.md).
 The default needs nothing: `FEATURE_FLAG_PROVIDER=memory`, and
 `FEATURE_FLAGS_ENABLED=home-bank` turns a flag on for everyone.
 
-To try real Unleash:
+To try real Unleash in one go:
+
+```bash
+bun run dev:unleash   # Docker → .env → Postgres → Unleash → missing flags → api + web + quiz
+```
+
+It creates every flag from `FEATURE_FLAGS` that Unleash doesn't have yet
+(switched off, 100% rollout in **development**), then runs the dev servers with
+`FEATURE_FLAG_PROVIDER=unleash` without touching `apps/api/.env`. Switch a flag
+on in the UI and the API sees it within about 5 seconds.
+
+By hand instead:
 
 ```bash
 bun run docker:unleash   # Postgres + the `unleash` schema + Unleash on http://localhost:4242
