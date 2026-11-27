@@ -17,6 +17,19 @@ export const AUTH_ERRORS = {
 		code: 'UNAUTHORIZED',
 		message: 'Unauthorized',
 	},
+	DESKTOP_PAIRING_RATE_LIMITED: {
+		code: 'DESKTOP_PAIRING_RATE_LIMITED',
+		message: 'Wait a minute before trying again.',
+	},
+	DESKTOP_PAIRING_EXPIRED: {
+		code: 'DESKTOP_PAIRING_EXPIRED',
+		message:
+			'This connection request expired. Start again from desktop Settings.',
+	},
+	DESKTOP_PAIRING_NOT_APPROVABLE: {
+		code: 'DESKTOP_PAIRING_NOT_APPROVABLE',
+		message: 'This connection request expired or was already approved.',
+	},
 	FALLBACK_MESSAGE: {
 		code: 'FALLBACK_MESSAGE',
 		message: 'Something went wrong, please try again',

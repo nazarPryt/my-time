@@ -2,10 +2,12 @@ import { afterEach, beforeAll, describe, expect, it } from 'bun:test'
 import { db } from '@db'
 import { desktopPairings } from '@db/schema'
 import { treaty } from '@elysiajs/eden'
+import { AUTH_ERRORS } from '@my-time/contracts'
 import { subMinutes, subSeconds } from 'date-fns'
 import { eq } from 'drizzle-orm'
 import { app } from '@/app'
 import { cleanDatabase, runMigrations } from '@/test/setup'
+import { DESKTOP_PAIRING_MAX_STARTS } from '../constants'
 
 const auth = treaty(app).api.v1.auth
 const pairing = auth['desktop-pairing']
@@ -165,7 +167,17 @@ describe('desktop browser sign-in', () => {
 				})
 			).data,
 		).toEqual({ status: 'expired' })
-		for (let index = 0; index < 5; index++) await start()
-		expect((await pairing.start.post()).status).toBe(429)
+		for (let index = 0; index < DESKTOP_PAIRING_MAX_STARTS; index++)
+			await start()
+		const limited = await pairing.start.post()
+		expect(limited.status).toBe(429)
+		expect(limited.error?.value).toEqual(
+			AUTH_ERRORS.DESKTOP_PAIRING_RATE_LIMITED,
+		)
+	})
+
+	it('tells caches never to store pairing responses', async () => {
+		const { response } = await pairing.start.post()
+		expect(response.headers.get('cache-control')).toBe('no-store')
 	})
 })

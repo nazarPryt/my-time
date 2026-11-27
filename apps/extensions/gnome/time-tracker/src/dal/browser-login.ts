@@ -1,4 +1,5 @@
 import {
+	AUTH_ERRORS,
 	AUTH_ROUTES,
 	DesktopPairingPollSchema,
 	type DesktopPairingStart,
@@ -29,7 +30,7 @@ export class BrowserLogin {
 		)
 		this.assertActive()
 		if (start.status === 429)
-			throw new Error('Wait a minute before trying again.')
+			throw new Error(AUTH_ERRORS.DESKTOP_PAIRING_RATE_LIMITED.message)
 		if (start.status !== 200)
 			throw new Error('Unable to start browser sign-in. Try again.')
 		const request = DesktopPairingStartSchema.parse(start.body)

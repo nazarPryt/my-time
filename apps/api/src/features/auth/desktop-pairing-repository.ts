@@ -3,9 +3,12 @@ import { desktopPairings, refreshTokens, users } from '@db/schema'
 import type { DesktopPairingPoll } from '@my-time/contracts'
 import { addSeconds, isBefore, subMinutes } from 'date-fns'
 import { and, count, eq, gt, isNull, lt, sql } from 'drizzle-orm'
-import type { SignedTokenPair } from './token'
-
-const POLL_SECONDS = 5
+import {
+	DESKTOP_PAIRING_MAX_STARTS,
+	DESKTOP_PAIRING_POLL_SECONDS,
+	DESKTOP_PAIRING_START_WINDOW_MINUTES,
+} from './constants'
+import type { SignedTokenPair } from './types'
 
 export const desktopPairingRepository = {
 	async create(data: typeof desktopPairings.$inferInsert) {
@@ -23,10 +26,13 @@ export const desktopPairingRepository = {
 				.where(
 					and(
 						eq(desktopPairings.requestKey, data.requestKey),
-						gt(desktopPairings.createdAt, subMinutes(data.createdAt, 1)),
+						gt(
+							desktopPairings.createdAt,
+							subMinutes(data.createdAt, DESKTOP_PAIRING_START_WINDOW_MINUTES),
+						),
 					),
 				)
-			if (recent.count >= 5) return null
+			if (recent.count >= DESKTOP_PAIRING_MAX_STARTS) return null
 			const [row] = await tx.insert(desktopPairings).values(data).returning()
 			return row
 		})
@@ -80,7 +86,7 @@ export const desktopPairingRepository = {
 			if (!row.userId) {
 				await tx
 					.update(desktopPairings)
-					.set({ nextPollAt: addSeconds(now, POLL_SECONDS) })
+					.set({ nextPollAt: addSeconds(now, DESKTOP_PAIRING_POLL_SECONDS) })
 					.where(eq(desktopPairings.id, row.id))
 				return { status: 'pending' }
 			}

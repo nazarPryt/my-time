@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { AUTH_ROUTES } from '@my-time/contracts'
+import { AUTH_ERRORS, AUTH_ROUTES } from '@my-time/contracts'
 import type { HttpTransport, TokenStore, Tokens } from './api-client'
 import { BrowserLogin } from './browser-login'
 
@@ -14,19 +14,16 @@ const tokens = {
 	accessToken: 'desktop-access',
 	refreshToken: 'desktop-refresh',
 }
-function fixture(results: unknown[]) {
+function fixture(results: unknown[], startStatus = 200) {
 	const sent: { path: string; body: unknown }[] = []
 	const saved: Tokens[] = []
 	const waits: number[] = []
 	const transport: HttpTransport = {
 		send: async (_method, path, body) => {
 			sent.push({ path, body })
-			return {
-				status: 200,
-				body: path.endsWith(AUTH_ROUTES.desktopPairingStart)
-					? request
-					: results.shift(),
-			}
+			return path.endsWith(AUTH_ROUTES.desktopPairingStart)
+				? { status: startStatus, body: request }
+				: { status: 200, body: results.shift() }
 		},
 		dispose() {},
 	}
@@ -74,6 +71,14 @@ test('polling slows down when instructed by the server', async () => {
 	])
 	await f.login.login(async () => {})
 	expect(f.waits).toEqual([5000, 10000])
+})
+
+test('a rate-limited start shows the API rate-limit message', async () => {
+	const f = fixture([], 429)
+	await expect(f.login.login(async () => {})).rejects.toThrow(
+		AUTH_ERRORS.DESKTOP_PAIRING_RATE_LIMITED.message,
+	)
+	expect(f.sent).toHaveLength(1)
 })
 
 test('expired approval never saves tokens', async () => {

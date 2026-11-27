@@ -1,4 +1,4 @@
-import { API_PREFIX, AUTH_ROUTES } from '@my-time/contracts'
+import { API_PREFIX, AUTH_ERRORS, AUTH_ROUTES } from '@my-time/contracts'
 import type { Page } from '@playwright/test'
 
 export const DESKTOP_REQUEST_ID = 'b1537b0a-47c7-4a28-bbc6-b4bb5c2b3e7d'
@@ -14,7 +14,7 @@ export async function mockDesktopRequest(page: Page, status = 200) {
 			body: JSON.stringify(
 				status === 200
 					? { confirmationCode: DESKTOP_CONFIRMATION_CODE }
-					: 'Expired',
+					: AUTH_ERRORS.DESKTOP_PAIRING_EXPIRED,
 			),
 		}),
 	)
@@ -24,7 +24,11 @@ export async function mockDesktopApproval(page: Page, status = 200) {
 		route.fulfill({
 			status,
 			contentType: 'application/json',
-			body: JSON.stringify(status === 200 ? { connected: true } : 'Expired'),
+			body: JSON.stringify(
+				status === 200
+					? { connected: true }
+					: AUTH_ERRORS.DESKTOP_PAIRING_NOT_APPROVABLE,
+			),
 		}),
 	)
 }

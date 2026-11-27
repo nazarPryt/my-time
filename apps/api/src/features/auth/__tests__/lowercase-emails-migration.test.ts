@@ -5,7 +5,7 @@ import { sql } from 'drizzle-orm'
 import { cleanDatabase, runMigrations } from '@/test/setup'
 
 const MIGRATION = await Bun.file(
-	`${import.meta.dir}/../../db/migrations/0019_lowercase-user-emails.sql`,
+	`${import.meta.dir}/../../../db/migrations/0019_lowercase-user-emails.sql`,
 ).text()
 
 async function insertUser(email: string) {

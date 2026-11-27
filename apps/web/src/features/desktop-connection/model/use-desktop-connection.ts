@@ -1,3 +1,4 @@
+import { AUTH_ERRORS } from '@my-time/contracts'
 import { useEffect, useState } from 'react'
 import {
 	approveDesktopRequest,
@@ -24,10 +25,12 @@ export function useDesktopConnection(
 			(result) => {
 				if (active) setRequest(result)
 			},
-			() => {
+			(failure: unknown) => {
 				if (active)
 					setError(
-						'This connection request expired. Start again from desktop Settings.',
+						failure instanceof Error
+							? failure.message
+							: AUTH_ERRORS.DESKTOP_PAIRING_EXPIRED.message,
 					)
 			},
 		)
@@ -44,8 +47,12 @@ export function useDesktopConnection(
 			await approveDesktopRequest(requestId)
 			setApproved(true)
 			onApproved()
-		} catch {
-			setError('Unable to connect. Start again from desktop Settings.')
+		} catch (failure) {
+			setError(
+				failure instanceof Error
+					? failure.message
+					: AUTH_ERRORS.FALLBACK_MESSAGE.message,
+			)
 		} finally {
 			setBusy(false)
 		}

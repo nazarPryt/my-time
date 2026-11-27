@@ -1,9 +1,12 @@
 import { afterEach, beforeAll, describe, expect, it } from 'bun:test'
 import { treaty } from '@elysiajs/eden'
-import { AUTH_ERRORS, type RegisterRequest } from '@my-time/contracts'
+import {
+	AUTH_ERRORS,
+	REFRESH_TOKEN_COOKIE,
+	type RegisterRequest,
+} from '@my-time/contracts'
 import { app } from '@/app'
 import { cleanDatabase, runMigrations } from '@/test/setup'
-import { REFRESH_TOKEN } from './constants'
 
 const auth = treaty(app).api.v1.auth
 
@@ -24,8 +27,8 @@ async function registerUser(overrides?: Partial<RegisterRequest>) {
 /** Extracts the refreshToken cookie string from a Set-Cookie header */
 function getRefreshCookie(response: Response): string {
 	const setCookie = response.headers.get('set-cookie') ?? ''
-	const match = setCookie.match(new RegExp(`${REFRESH_TOKEN}=([^;]+)`))
-	return match ? `${REFRESH_TOKEN}=${match[1]}` : ''
+	const match = setCookie.match(new RegExp(`${REFRESH_TOKEN_COOKIE}=([^;]+)`))
+	return match ? `${REFRESH_TOKEN_COOKIE}=${match[1]}` : ''
 }
 
 // ---------------------------------------------------------------------------
@@ -53,8 +56,10 @@ describe('POST /auth/register', () => {
 		expect(data?.user.name).toBe(VALID_USER.name)
 		expect(data?.user).not.toHaveProperty('passwordHash')
 		expect(typeof data?.tokens.accessToken).toBe('string')
-		expect(data?.tokens).not.toHaveProperty(REFRESH_TOKEN)
-		expect(response.headers.get('set-cookie')).toContain(`${REFRESH_TOKEN}=`)
+		expect(data?.tokens).not.toHaveProperty(REFRESH_TOKEN_COOKIE)
+		expect(response.headers.get('set-cookie')).toContain(
+			`${REFRESH_TOKEN_COOKIE}=`,
+		)
 		expect(response.headers.get('set-cookie')).toContain('HttpOnly')
 	})
 
@@ -100,8 +105,10 @@ describe('POST /auth/login', () => {
 		})
 		expect(status).toBe(200)
 		expect(typeof data?.tokens.accessToken).toBe('string')
-		expect(data?.tokens).not.toHaveProperty(REFRESH_TOKEN)
-		expect(response.headers.get('set-cookie')).toContain(`${REFRESH_TOKEN}=`)
+		expect(data?.tokens).not.toHaveProperty(REFRESH_TOKEN_COOKIE)
+		expect(response.headers.get('set-cookie')).toContain(
+			`${REFRESH_TOKEN_COOKIE}=`,
+		)
 		expect(response.headers.get('set-cookie')).toContain('HttpOnly')
 	})
 
@@ -151,8 +158,10 @@ describe('POST /auth/refresh', () => {
 		)
 		expect(status).toBe(200)
 		expect(typeof data?.tokens.accessToken).toBe('string')
-		expect(data?.tokens).not.toHaveProperty(REFRESH_TOKEN)
-		expect(response.headers.get('set-cookie')).toContain(`${REFRESH_TOKEN}=`)
+		expect(data?.tokens).not.toHaveProperty(REFRESH_TOKEN_COOKIE)
+		expect(response.headers.get('set-cookie')).toContain(
+			`${REFRESH_TOKEN_COOKIE}=`,
+		)
 	})
 
 	it('refresh token is single-use', async () => {
