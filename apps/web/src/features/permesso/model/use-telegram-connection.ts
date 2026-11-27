@@ -1,3 +1,4 @@
+import { PERMESSO_ERRORS } from '@my-time/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { permessoKeys } from '../api/keys'
 import { permessoMutations } from '../api/mutations'
@@ -31,7 +32,17 @@ export function useTelegramConnection() {
 	const connecting = createLink.isPending || waitForLink.isPending
 
 	function error(): string | null {
-		if (createLink.isError) return ERRORS.telegramLink
+		const linkError = createLink.error
+		if (linkError) {
+			if (linkError.status === 409) return linkError.value.message
+			// A dropped connection is a 503 too; only the server's own answer has this code.
+			if (
+				linkError.status === 503 &&
+				linkError.value.code === PERMESSO_ERRORS.TELEGRAM_NOT_CONFIGURED.code
+			)
+				return linkError.value.message
+			return ERRORS.telegramLink
+		}
 		if (disconnect.isError) return ERRORS.telegramDisconnect
 		return null
 	}
@@ -44,10 +55,8 @@ export function useTelegramConnection() {
 			if (connecting) return
 			if (disconnect.isError) disconnect.reset()
 			createLink.mutate(undefined, {
-				onSuccess: (link) => {
-					// Typing only: the route sends its 409/503 via `set.status`, so Eden types them as data, but they arrive as errors.
-					if (!('deepLink' in link)) return
-					window.open(link.deepLink, '_blank', 'noopener,noreferrer')
+				onSuccess: ({ deepLink }) => {
+					window.open(deepLink, '_blank', 'noopener,noreferrer')
 					waitForLink.mutate()
 				},
 			})

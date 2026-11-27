@@ -27,7 +27,10 @@ export function usePermesso() {
 		if (status.isLoadingError || history.isLoadingError) return ERRORS.load
 		if (save.isError) return ERRORS.save
 		if (schedule.isError) return ERRORS.schedule
-		if (check.isError) return ERRORS.check
+		if (check.error)
+			return check.error.status === 409
+				? check.error.value.message
+				: ERRORS.check
 		if (reset.isError) return ERRORS.reset
 		return null
 	}

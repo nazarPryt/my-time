@@ -8,11 +8,3 @@ export const PERMESSO_FAILURE_REASONS = {
 	noPracticeNumber: 'no_practice_number',
 	botNotConfigured: 'bot_not_configured',
 } as const
-
-export const PERMESSO_ERROR_MESSAGES = {
-	practiceNumberRequiredForCheck: 'Set a practice number before checking',
-	practiceNumberRequiredForTelegram:
-		'Set a practice number before connecting Telegram',
-	telegramNotConfigured:
-		'Telegram notifications are not configured on this server',
-} as const
