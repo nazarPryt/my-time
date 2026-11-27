@@ -5,6 +5,7 @@ import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { formatElapsed } from '../lib/format-elapsed'
 import { useTimeTrackerStore } from '../model/store'
+import { useLiveSession } from '../model/use-live-data'
 import { useTimeTrackerSync } from '../model/use-time-tracker-sync'
 import { TIME_TRACKER_TEST_IDS } from '../test-ids'
 import { DesktopStatusBadge } from './desktop-status-badge'
@@ -16,8 +17,7 @@ const RADIUS = 80
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
 export function TimeTrackerWidget() {
-	const activeSession = useTimeTrackerStore((s) => s.activeSession)
-	const loading = useTimeTrackerStore((s) => s.loading)
+	const { activeSession, loading } = useLiveSession()
 	const submitting = useTimeTrackerStore((s) => s.submitting)
 	const elapsed = useTimeTrackerStore((s) => s.elapsed)
 	const error = useTimeTrackerStore((s) => s.error)

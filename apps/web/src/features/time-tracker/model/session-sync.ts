@@ -1,5 +1,6 @@
 import type { SessionResponse, TimerSnapshot } from '@my-time/contracts'
 import { reconnectSessions } from '@my-time/session-sync'
+import type { QueryClient } from '@tanstack/react-query'
 import {
 	SessionAuthenticationError,
 	watchSessions,
@@ -19,7 +20,10 @@ type SyncActions = Pick<
 >
 
 /** Own one mounted tracker's connection, summary schedule, and browser listeners. */
-export function startTimeTrackerSync(actions: SyncActions): () => void {
+export function startTimeTrackerSync(
+	actions: SyncActions,
+	queryClient: QueryClient,
+): () => void {
 	const lifetime = new AbortController()
 	let connection = new AbortController()
 	let terminal = false
@@ -60,7 +64,7 @@ export function startTimeTrackerSync(actions: SyncActions): () => void {
 		if (!terminal) connection.abort()
 	}
 
-	actions.beginSync(lifetime.signal)
+	actions.beginSync(lifetime.signal, queryClient)
 	const stopResume = observeSessionResume(reconnect)
 	void reconnectSessions({
 		watch,

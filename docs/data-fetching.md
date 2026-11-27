@@ -137,9 +137,8 @@ the better follow-up.
 
 ## Not migrated yet
 
-workout (`@my-time/client-features`), time-tracker's live session and today
-summary (SSE), and feature-flags still use zustand or route context; mobile has
-its own stores. Each moves in its own
+workout (`@my-time/client-features`) and feature-flags still use zustand or
+route context; mobile has its own stores. Each moves in its own
 branch.
 
 Already moved, each showing a pattern beyond Home Bank's:
@@ -152,8 +151,13 @@ Already moved, each showing a pattern beyond Home Bank's:
   browser state.
 - **permesso**: `useTelegramConnection` is a flow of two mutations, the API
   call and then waiting on a server-sent event.
-- **time-tracker** (30-day chart): `useWeeklyProgress` is a plain query with
-  `select` shaping the chart rows. The live session stays in zustand; each new
-  today summary it applies invalidates the chart's key
-  (`useWeeklyFollowsSummary`), so the home chart reloads after a session
-  changes even within the 30 s `staleTime`.
+- **time-tracker**: the 30-day chart is a plain query (`useWeeklyProgress`,
+  with `select` shaping the rows). The live session and today's summary are
+  cache entries with no `queryFn` (`liveQueries` in `model/live-cache.ts`):
+  only the sync writes them, with `setQueryData`, after `@my-time/session-sync`
+  accepts a stream snapshot or a summary read, so a late read can't overwrite
+  a newer snapshot. Components only observe them. Each accepted summary also
+  invalidates the chart. The store keeps what isn't server data: the ticking
+  timer, `submitting`, errors, the stream's desktop status, and `loading` until
+  the first snapshot. A new owner resets the entries (`resetQueries`, not
+  `removeQueries`, so mounted components stay subscribed).

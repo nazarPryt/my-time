@@ -1,10 +1,7 @@
 import type { DailySummary, WeeklySummaryResponse } from '@my-time/contracts'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
-import { useEffect } from 'react'
-import { timeTrackerKeys } from '../api/keys'
 import { timeTrackerQueries } from '../api/queries'
-import { useTimeTrackerStore } from './store'
 import type { TimeChartEntry } from './types'
 
 function toChartEntry(day: DailySummary): TimeChartEntry {
@@ -25,19 +22,4 @@ function toChart(weekly: WeeklySummaryResponse): TimeChartEntry[] {
 export function useWeeklyProgress() {
 	const weekly = useQuery({ ...timeTrackerQueries.weekly(), select: toChart })
 	return { data: weekly.data ?? [], loading: weekly.isPending }
-}
-
-/** Each new summary of today means the 30 days changed too, so the chart reloads next time it shows. */
-export function useWeeklyFollowsSummary(): void {
-	const queryClient = useQueryClient()
-	useEffect(
-		() =>
-			useTimeTrackerStore.subscribe((state, previous) => {
-				if (state.todaySummary && state.todaySummary !== previous.todaySummary)
-					void queryClient.invalidateQueries({
-						queryKey: timeTrackerKeys.weekly,
-					})
-			}),
-		[queryClient],
-	)
 }

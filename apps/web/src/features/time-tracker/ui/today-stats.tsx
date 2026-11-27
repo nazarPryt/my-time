@@ -1,5 +1,6 @@
 import { formatDuration } from '../lib/format-duration'
 import { useTimeTrackerStore } from '../model/store'
+import { useTodaySummary } from '../model/use-live-data'
 import { TIME_TRACKER_TEST_IDS } from '../test-ids'
 
 function StatCard({
@@ -27,7 +28,7 @@ function StatCard({
 }
 
 export function TodayStats() {
-	const todaySummary = useTimeTrackerStore((s) => s.todaySummary)
+	const todaySummary = useTodaySummary()
 	const dailySeconds = useTimeTrackerStore((s) => s.dailySeconds)
 
 	if (!todaySummary) return null

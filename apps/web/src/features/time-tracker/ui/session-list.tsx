@@ -1,9 +1,9 @@
-import { useTimeTrackerStore } from '../model/store'
+import { useTodaySummary } from '../model/use-live-data'
 import { TIME_TRACKER_TEST_IDS } from '../test-ids'
 import { SessionRow } from './session-row'
 
 export function SessionList() {
-	const todaySummary = useTimeTrackerStore((s) => s.todaySummary)
+	const todaySummary = useTodaySummary()
 
 	if (!todaySummary || todaySummary.sessions.length === 0) return null
 
