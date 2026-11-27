@@ -137,8 +137,8 @@ the better follow-up.
 
 ## Not migrated yet
 
-workout (`@my-time/client-features`), time-tracker and feature-flags still
-use zustand or route context; mobile has its own stores. Each moves in its own
+workout (`@my-time/client-features`) and feature-flags still use zustand or
+route context; mobile has its own stores. Each moves in its own
 branch.
 
 Already moved, each showing a pattern beyond Home Bank's:
@@ -155,3 +155,13 @@ Already moved, each showing a pattern beyond Home Bank's:
   goes stale or refetches on focus (`staleTime: Infinity`), and `gcTime: 0`
   drops it when the card closes; opening the same link again loads it fresh
   (and shows that it expired).
+- **time-tracker**: the 30-day chart is a plain query (`useWeeklyProgress`,
+  with `select` shaping the rows). The live session and today's summary are
+  cache entries with no `queryFn` (`liveQueries` in `model/live-cache.ts`):
+  only the sync writes them, with `setQueryData`, after `@my-time/session-sync`
+  accepts a stream snapshot or a summary read, so a late read can't overwrite
+  a newer snapshot. Components only observe them. Each accepted summary also
+  invalidates the chart. The store keeps what isn't server data: the ticking
+  timer, `submitting`, errors, the stream's desktop status, and `loading` until
+  the first snapshot. A new owner resets the entries (`resetQueries`, not
+  `removeQueries`, so mounted components stay subscribed).

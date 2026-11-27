@@ -1,5 +1,4 @@
 import { format, parseISO } from 'date-fns'
-import { useEffect } from 'react'
 import {
 	Bar,
 	BarChart,
@@ -12,8 +11,8 @@ import {
 } from 'recharts'
 import { ChartSkeleton } from '@/shared/ui/chart-skeleton'
 import { Skeleton } from '@/shared/ui/skeleton'
-import type { TimeChartEntry } from '../model/store'
-import { useTimeTrackerStore } from '../model/store'
+import type { TimeChartEntry } from '../model/types'
+import { useWeeklyProgress } from '../model/use-weekly-progress'
 import { TIME_TRACKER_TEST_IDS as TT } from '../test-ids'
 
 function formatDuration(seconds: number): string {
@@ -24,15 +23,7 @@ function formatDuration(seconds: number): string {
 }
 
 export function TimeProgressChart() {
-	const data = useTimeTrackerStore((s) => s.weeklyData)
-	const loading = useTimeTrackerStore((s) => s.weeklyLoading)
-	const loadWeekly = useTimeTrackerStore((s) => s.loadWeekly)
-
-	useEffect(() => {
-		const controller = new AbortController()
-		void loadWeekly(controller.signal)
-		return () => controller.abort()
-	}, [loadWeekly])
+	const { data, loading } = useWeeklyProgress()
 
 	const todayDate = data.at(-1)?.date ?? null
 

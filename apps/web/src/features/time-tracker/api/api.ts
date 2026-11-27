@@ -22,7 +22,3 @@ export async function endSession(id: string) {
 export async function deleteSession(id: string) {
 	return api['time-tracker']({ id }).delete()
 }
-
-export async function fetchWeeklyProgress(signal?: AbortSignal) {
-	return api['time-tracker'].weekly.get({ fetch: { signal } })
-}

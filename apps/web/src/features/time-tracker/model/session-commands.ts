@@ -16,6 +16,7 @@ interface CommandResult {
 export function createSessionCommands(
 	set: SetTrackerState,
 	get: () => TimeTrackerState,
+	activeSession: () => SessionResponse | null,
 	sync: SessionSyncState,
 	confirm: (session: SessionResponse | null) => void,
 ): Pick<TimeTrackerState, 'startWork' | 'stopWork' | 'abandonSession'> {
@@ -46,10 +47,7 @@ export function createSessionCommands(
 	async function start(
 		checkpoint: SyncCheckpoint,
 	): Promise<CommandResult | undefined> {
-		const active = await sync.currentSession(
-			() => get().activeSession,
-			fetchActiveSession,
-		)
+		const active = await sync.currentSession(activeSession, fetchActiveSession)
 		if (!sync.isSameLifetime(checkpoint)) return
 		if (active) return { activeSession: active, changed: false }
 		const { data, error } = await startSession('work')
@@ -60,10 +58,7 @@ export function createSessionCommands(
 	async function stop(
 		checkpoint: SyncCheckpoint,
 	): Promise<CommandResult | undefined> {
-		const active = await sync.currentSession(
-			() => get().activeSession,
-			fetchActiveSession,
-		)
+		const active = await sync.currentSession(activeSession, fetchActiveSession)
 		if (!sync.isSameLifetime(checkpoint)) return
 		if (active) {
 			const { error } = await endSession(active.id)
@@ -76,7 +71,7 @@ export function createSessionCommands(
 		const { error } = await deleteSession(id)
 		if (error) throw new Error('Delete failed')
 		// Deleting another session must not clear the currently running one.
-		const active = get().activeSession
+		const active = activeSession()
 		return { activeSession: active?.id === id ? null : active, changed: true }
 	}
 

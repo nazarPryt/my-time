@@ -1,7 +1,18 @@
 import { afterEach, expect, spyOn, test } from 'bun:test'
 import type { SessionResponse } from '@my-time/contracts'
+import { QueryClient } from '@tanstack/react-query'
 import * as trackerApi from '../api/api'
+import { liveQueries } from './live-cache'
 import { useTimeTrackerStore } from './store'
+
+let queryClient = new QueryClient()
+const cached = {
+	session: () => queryClient.getQueryData(liveQueries.session().queryKey),
+	today: () => queryClient.getQueryData(liveQueries.today().queryKey),
+}
+function begin(signal = new AbortController().signal) {
+	useTimeTrackerStore.getState().beginSync(signal, queryClient)
+}
 
 const session: SessionResponse = {
 	id: 'session-1',
@@ -13,6 +24,7 @@ const session: SessionResponse = {
 const spies: { mockRestore(): void }[] = []
 afterEach(() => {
 	useTimeTrackerStore.getState().endSync()
+	queryClient = new QueryClient()
 	for (const spy of spies.splice(0)) spy.mockRestore()
 })
 
@@ -24,7 +36,7 @@ test('SSE owns summary refreshes when a start response arrives before or after i
 		error: null,
 	} as Awaited<ReturnType<typeof trackerApi.startSession>>)
 	spies.push(summary, start)
-	store().beginSync(new AbortController().signal)
+	begin()
 	store().applySnapshot(null)
 	await store().startWork()
 	expect(summary).not.toHaveBeenCalled()
@@ -38,7 +50,7 @@ test('SSE owns summary refreshes when a start response arrives before or after i
 	})
 	await store().startWork()
 	expect(summary).not.toHaveBeenCalled()
-	expect(store().activeSession).toEqual(session)
+	expect(cached.session()).toEqual(session)
 })
 
 test('a successful command refreshes statistics when the stream is disconnected', async () => {
@@ -55,12 +67,12 @@ test('a successful command refreshes statistics when the stream is disconnected'
 		session,
 	)
 	spies.push(summary, end, active)
-	store().beginSync(new AbortController().signal)
+	begin()
 	store().applySnapshot(session)
 	store().disconnectStream()
 	await store().stopWork()
 	expect(summary).toHaveBeenCalledTimes(1)
-	expect(store().activeSession).toBeNull()
+	expect(cached.session()).toBeNull()
 })
 
 test('connected stop uses pushed state and preserves a newer pushed session', async () => {
@@ -77,13 +89,13 @@ test('connected stop uses pushed state and preserves a newer pushed session', as
 		},
 	)
 	spies.push(active, summary, end)
-	store().beginSync(new AbortController().signal)
+	begin()
 	store().applySnapshot(session)
 	await store().stopWork()
 	expect(end).toHaveBeenCalledWith(session.id)
 	expect(active).not.toHaveBeenCalled()
 	expect(summary).not.toHaveBeenCalled()
-	expect(store().activeSession).toEqual(newer)
+	expect(cached.session()).toEqual(newer)
 })
 
 test('disconnected stop checks the server session instead of a stale local session', async () => {
@@ -101,7 +113,7 @@ test('disconnected stop checks the server session instead of a stale local sessi
 		error: null,
 	} as Awaited<ReturnType<typeof trackerApi.endSession>>)
 	spies.push(active, summary, end)
-	store().beginSync(new AbortController().signal)
+	begin()
 	store().applySnapshot(session)
 	store().disconnectStream()
 	await store().stopWork()
@@ -124,10 +136,10 @@ test('a successful Stop still confirms idle if the event stream disconnects duri
 		},
 	)
 	spies.push(summary, end)
-	store().beginSync(new AbortController().signal)
+	begin()
 	store().applySnapshot(session)
 	await store().stopWork()
-	expect(store().activeSession).toBeNull()
+	expect(cached.session()).toBeNull()
 	expect(summary).toHaveBeenCalledTimes(1)
 })
 
@@ -154,19 +166,19 @@ test('an abandoned old summary queue cannot overwrite or delay a new mount', asy
 		>)
 	spies.push(summary)
 	const old = new AbortController()
-	store().beginSync(old.signal)
+	begin(old.signal)
 	const pending = store().refreshSummary()
 	old.abort()
 	store().endSync()
-	store().beginSync(new AbortController().signal)
+	begin()
 	await store().refreshSummary()
-	expect(store().todaySummary).toEqual(summaryData)
+	expect(cached.today()).toEqual(summaryData)
 	resolve({
 		data: { ...summaryData, totalWorkSeconds: 999 },
 		error: null,
 	} as Awaited<ReturnType<typeof trackerApi.fetchTodaySummary>>)
 	await pending
-	expect(store().todaySummary).toEqual(summaryData)
+	expect(cached.today()).toEqual(summaryData)
 })
 
 test('a newer snapshot invalidates an in-flight summary and queues one fresh read', async () => {
@@ -191,7 +203,7 @@ test('a newer snapshot invalidates an in-flight summary and queues one fresh rea
 			ReturnType<typeof trackerApi.fetchTodaySummary>
 		>)
 	spies.push(summary)
-	store().beginSync(new AbortController().signal)
+	begin()
 	const pending = store().refreshSummary()
 	store().applySnapshot(session)
 	const newer = store().refreshSummary()
@@ -201,7 +213,7 @@ test('a newer snapshot invalidates an in-flight summary and queues one fresh rea
 	} as Awaited<ReturnType<typeof trackerApi.fetchTodaySummary>>)
 	await Promise.all([pending, newer])
 	expect(summary).toHaveBeenCalledTimes(2)
-	expect(store().todaySummary).toEqual(summaryData)
+	expect(cached.today()).toEqual(summaryData)
 })
 
 test('ending a mount while checking server state prevents a delayed command', async () => {
@@ -215,7 +227,7 @@ test('ending a mount while checking server state prevents a delayed command', as
 	)
 	const start = spyOn(trackerApi, 'startSession')
 	spies.push(active, start)
-	store().beginSync(new AbortController().signal)
+	begin()
 	const pending = store().startWork()
 	store().endSync()
 	resolve(null)
@@ -225,7 +237,7 @@ test('ending a mount while checking server state prevents a delayed command', as
 
 test('desktop status becomes unknown on disconnect and is reset for a new owner', () => {
 	const store = useTimeTrackerStore.getState
-	store().beginSync(new AbortController().signal)
+	begin()
 	expect(store().desktopStatus).toBe('checking')
 	store().applyDesktopPresence(true)
 	expect(store().desktopStatus).toBe('connected')
@@ -233,13 +245,13 @@ test('desktop status becomes unknown on disconnect and is reset for a new owner'
 	expect(store().desktopStatus).toBe('unknown')
 	store().applyDesktopPresence(false)
 	expect(store().desktopStatus).toBe('disconnected')
-	store().beginSync(new AbortController().signal)
+	begin()
 	expect(store().desktopStatus).toBe('checking')
 })
 
 test('backend daily totals include active work and are cleared when the owner ends', () => {
 	const store = useTimeTrackerStore.getState
-	store().beginSync(new AbortController().signal)
+	begin()
 	store().applySnapshot(session, {
 		asOf: new Date('2026-10-12T10:00:00Z'),
 		dayStartedAt: new Date('2026-10-12T00:00:00Z'),
@@ -253,5 +265,6 @@ test('backend daily totals include active work and are cleared when the owner en
 	expect(store().elapsed).toBe(300)
 	store().endSync()
 	expect(store().dailySeconds).toBeNull()
-	expect(store().activeSession).toBeNull()
+	// Unknown again, so a new owner shows loading instead of a stale session.
+	expect(cached.session()).toBeUndefined()
 })
