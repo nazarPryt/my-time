@@ -1,5 +1,6 @@
 import { expect, test } from './home.fixtures'
 import {
+	API_TIME_TRACKER_WEEKLY,
 	holdTimeTrackerWeekly,
 	MOCK_WEEKLY_WITH_SESSIONS,
 	mockTimeTrackerWeekly,
@@ -70,6 +71,7 @@ test.describe('Work time chart on dashboard home', () => {
 		page,
 		homePage,
 	}) => {
+		await page.clock.install()
 		await mockTimeTrackerWeekly(page, MOCK_WEEKLY_WITH_SESSIONS)
 		await homePage.goto()
 		await expect(homePage.timeChartSummary).toHaveText(
@@ -78,10 +80,34 @@ test.describe('Work time chart on dashboard home', () => {
 		await homePage.navLink('settings').click()
 		await expect(homePage.timeChart).toHaveCount(0)
 		await mockTimeTrackerWeeklyFailure(page)
+		// Past the 30 s staleTime, so going back reloads (and that read fails).
+		await page.clock.fastForward('00:31')
+		const reload = page.waitForResponse(API_TIME_TRACKER_WEEKLY)
 		await homePage.navLink('home').click()
+		await reload
 		await expect(homePage.timeChartLoading).toBeHidden()
 		await expect(homePage.timeChartSummary).toHaveText(
 			'2h 30m total · 2 active days',
 		)
+	})
+
+	test('reuses the chart when coming back within 30 seconds', async ({
+		page,
+		homePage,
+	}) => {
+		await mockTimeTrackerWeekly(page, MOCK_WEEKLY_WITH_SESSIONS)
+		let reads = 0
+		page.on('request', (request) => {
+			if (request.url().includes('/time-tracker/weekly')) reads++
+		})
+		await homePage.goto()
+		await expect(homePage.timeChartSummary).toBeVisible()
+		await homePage.navLink('settings').click()
+		await expect(homePage.timeChart).toHaveCount(0)
+		await homePage.navLink('home').click()
+		await expect(homePage.timeChartSummary).toHaveText(
+			'2h 30m total · 2 active days',
+		)
+		expect(reads).toBe(1)
 	})
 })

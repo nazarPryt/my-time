@@ -1,27 +1,10 @@
-import type {
-	DailySummary,
-	SessionResponse,
-	TimerSnapshot,
-} from '@my-time/contracts'
+import type { SessionResponse, TimerSnapshot } from '@my-time/contracts'
 import { SessionSyncState } from '@my-time/session-sync'
-import { format } from 'date-fns'
 import { create } from 'zustand'
-import { fetchWeeklyProgress } from '../api/api'
 import { createSessionCommands } from './session-commands'
 import { createSummaryRefresh } from './summary-refresh'
 import { createTimerPresentation } from './timer-presentation'
-import type { TimeChartEntry, TimeTrackerState } from './types'
-
-export type { TimeChartEntry } from './types'
-
-function toChartEntry(day: DailySummary): TimeChartEntry {
-	return {
-		date: format(day.date, 'yyyy-MM-dd'),
-		label: format(day.date, 'MMM d'),
-		hours: +(day.totalWorkSeconds / 3600).toFixed(2),
-		totalWorkSeconds: day.totalWorkSeconds,
-	}
-}
+import type { TimeTrackerState } from './types'
 
 export const useTimeTrackerStore = create<TimeTrackerState>((set, get) => {
 	const sync = new SessionSyncState()
@@ -53,8 +36,6 @@ export const useTimeTrackerStore = create<TimeTrackerState>((set, get) => {
 		elapsed: 0,
 		dailySeconds: null,
 		error: null,
-		weeklyData: [],
-		weeklyLoading: true,
 
 		beginSync: (lifetime) => {
 			sync.reset()
@@ -95,21 +76,5 @@ export const useTimeTrackerStore = create<TimeTrackerState>((set, get) => {
 		refreshSummary: (requestSignal) => refreshSummary(requestSignal ?? signal),
 		syncFailed: (message) => set({ loading: false, error: message }),
 		...createSessionCommands(set, get, sync, confirmSession),
-
-		loadWeekly: async (requestSignal) => {
-			set({ weeklyLoading: true })
-			try {
-				const { data } = await fetchWeeklyProgress(requestSignal)
-				if (requestSignal?.aborted) return
-				set({
-					weeklyData: data
-						? [...data.days].reverse().map(toChartEntry)
-						: get().weeklyData,
-					weeklyLoading: false,
-				})
-			} catch {
-				if (!requestSignal?.aborted) set({ weeklyLoading: false })
-			}
-		},
 	}
 })

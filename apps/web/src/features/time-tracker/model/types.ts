@@ -27,8 +27,6 @@ export interface TimeTrackerState {
 	elapsed: number
 	dailySeconds: number | null
 	error: string | null
-	weeklyData: TimeChartEntry[]
-	weeklyLoading: boolean
 	applySnapshot(
 		activeSession: SessionResponse | null,
 		timer?: TimerSnapshot,
@@ -41,7 +39,6 @@ export interface TimeTrackerState {
 	startWork(): Promise<void>
 	stopWork(): Promise<void>
 	abandonSession(id: string): Promise<void>
-	loadWeekly(signal?: AbortSignal): Promise<void>
 }
 
 export type SetTrackerState = (state: Partial<TimeTrackerState>) => void
