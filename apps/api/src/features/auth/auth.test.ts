@@ -66,6 +66,17 @@ describe('POST /auth/register', () => {
 		expect(error.value.code).toBe(AUTH_ERRORS.EMAIL_TAKEN.code)
 	})
 
+	it('stores the email in lowercase', async () => {
+		const { data } = await registerUser({ email: 'Maria.Rossi@Example.COM' })
+		expect(data?.user.email).toBe('maria.rossi@example.com')
+	})
+
+	it('returns 409 when the email differs only by letter case', async () => {
+		await registerUser({ email: 'maria@example.com' })
+		const { status } = await registerUser({ email: 'Maria@Example.com' })
+		expect(status).toBe(409)
+	})
+
 	it('returns 422 for invalid request body', async () => {
 		const { status } = await auth.register.post({
 			email: 'not-an-email',
@@ -103,6 +114,17 @@ describe('POST /auth/login', () => {
 		expect(status).toBe(401)
 		if (error?.status !== 401) throw new Error('Expected 401 error')
 		expect(error.value.code).toBe(AUTH_ERRORS.INVALID_CREDENTIALS.code)
+	})
+
+	it('ignores letter case in the email', async () => {
+		await registerUser({ email: 'Maria@Example.com' })
+		for (const email of ['maria@example.com', 'MARIA@EXAMPLE.COM']) {
+			const { status } = await auth.login.post({
+				email,
+				password: VALID_USER.password,
+			})
+			expect(status).toBe(200)
+		}
 	})
 
 	it('returns 401 for unknown email', async () => {

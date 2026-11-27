@@ -16,10 +16,15 @@ import {
 } from './repository'
 import { getUserIdFromToken, type JwtHandle, signTokenPair } from './token'
 
+/** Emails are stored and looked up in this form, so `Maria@x.com` and `maria@x.com` are one account. */
+function normalizeEmail(email: string): string {
+	return email.trim().toLowerCase()
+}
+
 /** Correlates repeated failures for one account without logging the email. */
 function hashEmail(email: string): string {
 	return createHash('sha256')
-		.update(email.trim().toLowerCase())
+		.update(normalizeEmail(email))
 		.digest('hex')
 		.slice(0, 12)
 }
@@ -61,12 +66,13 @@ function refreshFailed(reason: 'unknown-token' | 'invalid-token'): {
 
 export const authService = {
 	register: async (data: RegisterRequest) => {
-		const existing = await authRepository.findByEmail(data.email)
+		const email = normalizeEmail(data.email)
+		const existing = await authRepository.findByEmail(email)
 		if (existing) throw new Error('EMAIL_TAKEN')
 
 		const passwordHash = await Bun.password.hash(data.password)
 		const user = await authRepository.create({
-			email: data.email,
+			email,
 			name: data.name,
 			passwordHash,
 		})
@@ -78,7 +84,7 @@ export const authService = {
 	},
 
 	login: async ({ email, password }: LoginRequest) => {
-		const user = await authRepository.findByEmail(email)
+		const user = await authRepository.findByEmail(normalizeEmail(email))
 		if (!user) throw new Error('INVALID_CREDENTIALS')
 
 		const valid = await Bun.password.verify(password, user.passwordHash)
