@@ -148,7 +148,8 @@ Already moved, each showing a pattern beyond Home Bank's:
   `onError`).
 - **site-blocking** (block list): `useRemoveSite` removes a row optimistically
   and puts it back on failure. Its extension connection stays in zustand, as
-  browser state.
+  browser state; Connect is two mutations (the token from the API, then handing
+  it to the extension through the store's `link`), like permesso's Telegram flow.
 - **permesso**: `useTelegramConnection` is a flow of two mutations, the API
   call and then waiting on a server-sent event.
 - **desktop-connection**: a pairing request is used once, so its query never

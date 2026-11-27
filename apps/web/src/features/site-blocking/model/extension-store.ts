@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { generateExtensionToken } from '../api/api'
 import { CONNECT_TIMEOUT_MS, PING_TIMEOUT_MS } from '../config/extension'
 import {
 	EXTENSION_MESSAGE,
@@ -13,21 +12,18 @@ import {
 import { postAndAwaitReply } from '../lib/request-reply'
 
 interface ExtensionState extends ExtensionSnapshot {
-	connecting: boolean
-	connectFailed: boolean
 	check: () => Promise<void>
-	connect: () => Promise<void>
+	/** Hands the token to the extension; throws when it refuses or never answers. */
+	link: (token: string) => Promise<void>
 	/** Applies an unprompted status message (MY_TIME_READY). */
 	applyReply: (reply: ExtensionStatusReply) => void
 }
 
 // A store (not per-component state) so the sidebar's update dot and the Site
 // Blocking page share one ping and always agree.
-export const useExtensionStore = create<ExtensionState>((set, get) => ({
+export const useExtensionStore = create<ExtensionState>((set) => ({
 	status: 'checking',
 	installedVersion: null,
-	connecting: false,
-	connectFailed: false,
 
 	check: async () => {
 		const reply = await postAndAwaitReply<ExtensionStatusReply>(
@@ -39,28 +35,16 @@ export const useExtensionStore = create<ExtensionState>((set, get) => ({
 		set(snapshotFromReply(reply))
 	},
 
-	connect: async () => {
-		if (get().connecting) return
-		set({ connecting: true, connectFailed: false })
-
-		const { data, error } = await generateExtensionToken()
-		if (error || !data) {
-			set({ connecting: false, connectFailed: true })
-			return
-		}
-
+	link: async (token) => {
 		const reply = await postAndAwaitReply<ExtensionConnectReply>(
 			window,
-			{ type: EXTENSION_MESSAGE.connect, token: data.token },
+			{ type: EXTENSION_MESSAGE.connect, token },
 			EXTENSION_MESSAGE.connectResult,
 			CONNECT_TIMEOUT_MS,
 		)
-		const success = reply?.success === true
-		set({
-			connecting: false,
-			connectFailed: !success,
-			...(success && { status: 'linked' }),
-		})
+		if (reply?.success !== true)
+			throw new Error('The extension did not accept the token')
+		set({ status: 'linked' })
 	},
 
 	applyReply: (reply) => set(snapshotFromReply(reply)),
