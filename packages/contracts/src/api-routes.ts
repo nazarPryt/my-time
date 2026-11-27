@@ -49,6 +49,16 @@ export const FEATURE_FLAGS_ROUTES = {
 	root: '/',
 } as const
 
+export const HOME_BANK_ROUTES = {
+	prefix: '/home-bank',
+	accounts: '/accounts',
+	accountById: '/accounts/:id',
+	categories: '/categories',
+	transactions: '/transactions',
+	transactionById: '/transactions/:id',
+	summary: '/summary',
+} as const
+
 export const SITE_BLOCKING_ROUTES = {
 	prefix: '/site-blocking',
 	root: '/',
