@@ -139,8 +139,8 @@ the better follow-up.
 
 ## Not migrated yet
 
-workout (`@my-time/client-features`) and feature-flags still use zustand or
-route context; mobile has its own stores. Each moves in its own
+workout (`@my-time/client-features`) still uses zustand; mobile has its own
+stores. Each moves in its own
 branch.
 
 Already moved, each showing a pattern beyond Home Bank's:
@@ -168,3 +168,8 @@ Already moved, each showing a pattern beyond Home Bank's:
   timer, `submitting`, errors, the stream's desktop status, and `loading` until
   the first snapshot. A new owner resets the entries (`resetQueries`, not
   `removeQueries`, so mounted components stay subscribed).
+- **dashboard session** (`/auth/me` and feature flags): the dashboard's
+  `beforeLoad` reads both with `queryClient.fetchQuery`, so navigating within
+  30 s reuses them, and a session ended elsewhere or a flag flipped in Unleash
+  shows up on the first navigation after that. Flags still reach the sidebar
+  and flagged routes through the route context.

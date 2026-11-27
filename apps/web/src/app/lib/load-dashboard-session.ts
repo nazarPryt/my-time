@@ -1,23 +1,36 @@
+import type { FeatureFlag } from '@my-time/contracts'
 import { DesktopPairingIdSchema } from '@my-time/contracts'
 import type { ParsedLocation } from '@tanstack/react-router'
 import { redirect } from '@tanstack/react-router'
-import { fetchMe } from '@/features/auth/shared/api'
-import { fetchFeatureFlags } from '@/features/feature-flags'
+import { authQueries } from '@/features/auth/shared/api'
+import { featureFlagsQueries } from '@/features/feature-flags'
 import { tokenStorage } from '@/shared/lib/token-storage'
+import { queryClient } from './query-client'
 
 /**
  * The dashboard's `beforeLoad`: checks the session and loads the user's
  * feature flags in parallel. Without a valid session it clears the tokens and
- * redirects to login. Runs on every dashboard navigation, so a flag flipped
- * in Unleash shows up on the next navigation or refresh.
+ * redirects to login. Both come from the cache while fresh (30 s), so a flag
+ * flipped in Unleash shows up on a navigation after that, or on refresh.
  */
 export async function loadDashboardSession(location: ParsedLocation) {
-	const [{ error }, featureFlags] = await Promise.all([
-		fetchMe(),
-		fetchFeatureFlags(),
+	const [signedIn, featureFlags] = await Promise.all([
+		queryClient.fetchQuery(authQueries.me()).then(
+			() => true,
+			() => false,
+		),
+		loadFeatureFlags(),
 	])
-	if (error) redirectToLogin(location)
+	if (!signedIn) redirectToLogin(location)
 	return { featureFlags }
+}
+
+/** None when the request fails: a flag only ever hides things. */
+function loadFeatureFlags(): Promise<FeatureFlag[]> {
+	return queryClient.fetchQuery(featureFlagsQueries.enabled()).then(
+		({ enabled }) => enabled,
+		() => [],
+	)
 }
 
 function redirectToLogin(location: ParsedLocation): never {
