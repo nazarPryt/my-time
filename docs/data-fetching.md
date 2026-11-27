@@ -7,8 +7,8 @@ the Eden `{ data, error }` check, guards against stale responses, a
 of these in one place, keyed by what was asked for, so a late response can't
 overwrite newer data.
 
-Home Bank (`apps/web/src/features/home-bank`) is the reference. The other
-features still use zustand stores and move over one branch each (see the end).
+Home Bank (`apps/web/src/features/home-bank`) is the reference. Every web
+feature now uses Query; the end lists what each one adds to Home Bank's patterns.
 
 ## The pieces
 

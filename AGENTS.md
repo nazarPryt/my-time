@@ -312,8 +312,8 @@ To share code between two slices, move it *down* a layer, don't import sideways.
   `<DashboardShell><Outlet/></DashboardShell>`. Add nav items to `NAV_ITEMS` in `dashboard-shell/nav-items.ts`.
 - **API client:** `src/shared/lib/api.ts` — Eden Treaty typed client (`treaty<App>`). The `App` type is imported from `@my-time/api` (the api package's public export). This gives end-to-end type safety with zero code generation.
 - **Data fetching:** TanStack Query is the one way features handle API data
-  (full guide: `docs/data-fetching.md`; Home Bank is the reference, the other
-  features still use zustand until migrated). The `QueryClient` and its
+  (full guide: `docs/data-fetching.md`; Home Bank is the reference, and every
+  web feature uses it). The `QueryClient` and its
   defaults live in `src/app/lib/query-client.ts`; helpers in `src/shared/lib/query/`.
   1. Data from the API lives only in TanStack Query, never copied into zustand.
   2. A feature's `api/` segment calls Eden only through `apiQueryOptions` /
