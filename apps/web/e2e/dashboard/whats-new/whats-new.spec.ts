@@ -1,5 +1,9 @@
 import { expect, test } from './whats-new.fixtures'
-import { LATEST_RELEASE, mockWhatsNewPage } from './whats-new.mocks'
+import {
+	holdFailingSeenSave,
+	LATEST_RELEASE,
+	mockWhatsNewPage,
+} from './whats-new.mocks'
 
 test.describe("What's new", () => {
 	test('shows the current version in the sidebar', async ({
@@ -45,5 +49,22 @@ test.describe("What's new", () => {
 		await expect(whatsNewPage.note(LATEST_RELEASE)).toBeVisible()
 		await expect(whatsNewPage.newBadges).toHaveCount(0)
 		expect(puts).toHaveLength(0)
+	})
+
+	test('hides the dot while saving and brings it back if the save fails', async ({
+		page,
+		whatsNewPage,
+	}) => {
+		await mockWhatsNewPage(page, null)
+		const save = await holdFailingSeenSave(page)
+		await whatsNewPage.goto()
+		await expect(whatsNewPage.unseenDot).toBeVisible()
+
+		await whatsNewPage.openReleaseNotes()
+		await whatsNewPage.closeReleaseNotes()
+		await expect(whatsNewPage.unseenDot).toBeHidden()
+
+		save.fail()
+		await expect(whatsNewPage.unseenDot).toBeVisible()
 	})
 })

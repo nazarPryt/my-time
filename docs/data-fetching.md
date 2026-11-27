@@ -124,6 +124,8 @@ the better follow-up.
 
 ## Not migrated yet
 
-permesso, site-blocking, workout (`@my-time/client-features`), releases,
-time-tracker and feature-flags still use zustand or route context; mobile has
-its own stores. Each moves in its own branch.
+permesso, site-blocking, workout (`@my-time/client-features`), time-tracker
+and feature-flags still use zustand or route context; mobile has its own
+stores. Each moves in its own branch. Releases has moved: its `useMarkSeen`
+shows an optimistic change shared by two mounted copies of a component
+(written into the cache in `onMutate`, undone in `onError`).
