@@ -1,9 +1,9 @@
-import { jwt } from '@elysiajs/jwt'
 import {
 	AUTH_ERRORS,
 	AUTH_ROUTES,
 	AuthErrorSchema,
 	AuthResponseSchema,
+	DesktopPairingApproveResponseSchema,
 	DesktopPairingInfoSchema,
 	DesktopPairingPollRequestSchema,
 	DesktopPairingPollSchema,
@@ -11,28 +11,26 @@ import {
 	DesktopPairingStartSchema,
 	ExchangeExtensionTokenRequestSchema,
 	ExtensionRefreshRequestSchema,
+	ExtensionTokenResponseSchema,
 	LoginRequestSchema,
 	MeResponseSchema,
+	REFRESH_TOKEN_COOKIE,
+	RefreshResponseSchema,
+	RefreshTokenCookieSchema,
 	RegisterRequestSchema,
+	TokenPairSchema,
 } from '@my-time/contracts'
-import { API_CONFIG } from '@shared/api-config'
 import { authMacro } from '@shared/auth-macro'
-import { type CookieOptions, Elysia, t } from 'elysia'
-import { REFRESH_TOKEN } from './constants'
+import { jwtPlugin } from '@shared/jwt'
+import { Elysia } from 'elysia'
+import {
+	NO_STORE_HEADERS,
+	REFRESH_COOKIE_OPTIONS,
+	UNKNOWN_CLIENT_ADDRESS,
+} from './constants'
 import { desktopPairingService } from './desktop-pairing'
+import { toAuthResponse } from './lib/responses'
 import { authService } from './service'
-
-const jwtPlugin = jwt({
-	name: 'jwt',
-	secret: API_CONFIG.JWT_SECRET,
-})
-const COOKIE_OPTIONS: CookieOptions = {
-	httpOnly: true,
-	secure: true,
-	sameSite: 'strict',
-	maxAge: 7 * 24 * 60 * 60, // 7 days
-	path: '/',
-}
 
 export const authPlugin = new Elysia({ prefix: AUTH_ROUTES.prefix })
 	.use(jwtPlugin)
@@ -40,217 +38,188 @@ export const authPlugin = new Elysia({ prefix: AUTH_ROUTES.prefix })
 	.post(
 		AUTH_ROUTES.register,
 		async ({ body, jwt, status, cookie }) => {
-			try {
-				const user = await authService.register(body)
-				const tokens = await authService.signAndSaveTokens(jwt, user.id)
-				cookie[REFRESH_TOKEN].set({
-					value: tokens.refreshToken,
-					...COOKIE_OPTIONS,
-				})
-				return AuthResponseSchema.parse({
-					user,
-					tokens: { accessToken: tokens.accessToken },
-				})
-			} catch (e: unknown) {
-				if (e instanceof Error && e.message === AUTH_ERRORS.EMAIL_TAKEN.code) {
-					return status('Conflict', AUTH_ERRORS.EMAIL_TAKEN)
-				}
-				throw e
-			}
+			const result = await authService.register(jwt, body)
+			if (!result.ok) return status('Conflict', AUTH_ERRORS.EMAIL_TAKEN)
+			cookie[REFRESH_TOKEN_COOKIE].set({
+				value: result.tokens.refreshToken,
+				...REFRESH_COOKIE_OPTIONS,
+			})
+			return toAuthResponse(result.user, result.tokens)
 		},
 		{
 			body: RegisterRequestSchema,
-			response: { Conflict: AuthErrorSchema },
+			response: { 200: AuthResponseSchema, 409: AuthErrorSchema },
 		},
 	)
 	.post(
 		AUTH_ROUTES.login,
 		async ({ body, jwt, status, cookie }) => {
-			const result = await authService.loginAndSignTokens(jwt, body)
-			if (!result.ok) {
+			const result = await authService.login(jwt, body)
+			if (!result.ok)
 				return status('Unauthorized', AUTH_ERRORS.INVALID_CREDENTIALS)
-			}
-			cookie[REFRESH_TOKEN].set({
+			cookie[REFRESH_TOKEN_COOKIE].set({
 				value: result.tokens.refreshToken,
-				...COOKIE_OPTIONS,
+				...REFRESH_COOKIE_OPTIONS,
 			})
-			return {
-				user: result.user,
-				tokens: { accessToken: result.tokens.accessToken },
-			}
+			return toAuthResponse(result.user, result.tokens)
 		},
 		{
 			body: LoginRequestSchema,
-			response: { Unauthorized: AuthErrorSchema },
+			response: { 200: AuthResponseSchema, 401: AuthErrorSchema },
 		},
 	)
 	.post(
 		AUTH_ROUTES.refresh,
-		async ({ jwt, status, cookie: { refreshToken: refreshCookie } }) => {
-			const token = refreshCookie.value
-			if (!token) {
+		async ({ jwt, status, cookie }) => {
+			const refreshCookie = cookie[REFRESH_TOKEN_COOKIE]
+			if (!refreshCookie.value)
 				return status('Unauthorized', AUTH_ERRORS.INVALID_TOKEN)
-			}
-			const outcome = await authService.refreshTokens(jwt, token)
-			if (!outcome.ok) {
-				return status('Unauthorized', AUTH_ERRORS.INVALID_TOKEN)
-			}
+			const result = await authService.refreshTokens(jwt, refreshCookie.value)
+			if (!result.ok) return status('Unauthorized', AUTH_ERRORS.INVALID_TOKEN)
 			refreshCookie.set({
-				value: outcome.tokens.refreshToken,
-				...COOKIE_OPTIONS,
+				value: result.tokens.refreshToken,
+				...REFRESH_COOKIE_OPTIONS,
 			})
-			return { tokens: { accessToken: outcome.tokens.accessToken } }
+			return { tokens: { accessToken: result.tokens.accessToken } }
 		},
 		{
-			cookie: t.Cookie({ refreshToken: t.Optional(t.String()) }),
-			response: { Unauthorized: AuthErrorSchema },
+			cookie: RefreshTokenCookieSchema,
+			response: { 200: RefreshResponseSchema, 401: AuthErrorSchema },
 		},
 	)
 	.post(
 		AUTH_ROUTES.logout,
-		async ({ cookie: { refreshToken: refreshCookie } }) => {
+		async ({ cookie }) => {
+			const refreshCookie = cookie[REFRESH_TOKEN_COOKIE]
 			await authService.logout(refreshCookie.value)
 			refreshCookie.remove()
 		},
-		{ cookie: t.Cookie({ refreshToken: t.Optional(t.String()) }) },
+		{ cookie: RefreshTokenCookieSchema },
 	)
 	.guard({ auth: true }, (app) =>
 		app
 			.get(
 				AUTH_ROUTES.me,
-				async ({ userId }) => {
-					const user = await authService.getById(userId)
-					return MeResponseSchema.parse(user)
-				},
+				async ({ userId, status }) =>
+					(await authService.getById(userId)) ??
+					status('Unauthorized', AUTH_ERRORS.UNAUTHORIZED),
 				{
-					response: { Unauthorized: AuthErrorSchema },
+					response: { 200: MeResponseSchema, 401: AuthErrorSchema },
 				},
 			)
-			// Generates a short-lived one-time token for passwordless extension auth.
-			// Requires a valid Bearer access token (user must be logged in on the web).
+			// Short-lived one-time token for passwordless extension login; the
+			// caller must already be signed in on the web.
 			.post(
 				AUTH_ROUTES.extensionToken,
-				async ({ userId }) => {
-					const token = await authService.createExtensionToken(userId)
-					return { token }
-				},
+				async ({ userId }) => ({
+					token: await authService.createExtensionToken(userId),
+				}),
 				{
-					response: { Unauthorized: AuthErrorSchema },
+					response: {
+						200: ExtensionTokenResponseSchema,
+						401: AuthErrorSchema,
+					},
 				},
 			),
 	)
-	.post(
-		AUTH_ROUTES.desktopPairingStart,
-		async ({ request, server, status, set }) => {
-			set.headers['Cache-Control'] = 'no-store'
-			const result = await desktopPairingService.start(
-				server?.requestIP(request)?.address ?? 'unknown',
-			)
-			return (
-				result ??
-				status('Too Many Requests', 'Wait a minute before trying again.')
-			)
+	.guard(
+		{
+			beforeHandle({ set }) {
+				Object.assign(set.headers, NO_STORE_HEADERS)
+			},
 		},
-		{ response: { 200: DesktopPairingStartSchema, 429: t.String() } },
-	)
-	.post(
-		AUTH_ROUTES.desktopPairingInfo,
-		async ({ body, status, set }) => {
-			set.headers['Cache-Control'] = 'no-store'
-			const result = await desktopPairingService.info(body.requestId)
-			return (
-				result ??
-				status(
-					'Not Found',
-					'This connection request expired. Start again from desktop Settings.',
+		(app) =>
+			app
+				.post(
+					AUTH_ROUTES.desktopPairingStart,
+					async ({ request, server, status }) =>
+						(await desktopPairingService.start(
+							server?.requestIP(request)?.address ?? UNKNOWN_CLIENT_ADDRESS,
+						)) ??
+						status(
+							'Too Many Requests',
+							AUTH_ERRORS.DESKTOP_PAIRING_RATE_LIMITED,
+						),
+					{
+						response: {
+							200: DesktopPairingStartSchema,
+							429: AuthErrorSchema,
+						},
+					},
 				)
-			)
-		},
-		{
-			auth: true,
-			body: DesktopPairingRequestSchema,
-			response: { 200: DesktopPairingInfoSchema, 404: t.String() },
-		},
+				.post(
+					AUTH_ROUTES.desktopPairingInfo,
+					async ({ body, status }) =>
+						(await desktopPairingService.info(body.requestId)) ??
+						status('Not Found', AUTH_ERRORS.DESKTOP_PAIRING_EXPIRED),
+					{
+						auth: true,
+						body: DesktopPairingRequestSchema,
+						response: {
+							200: DesktopPairingInfoSchema,
+							404: AuthErrorSchema,
+						},
+					},
+				)
+				.post(
+					AUTH_ROUTES.desktopPairingApprove,
+					async ({ body, userId, status }) =>
+						(await desktopPairingService.approve(body.requestId, userId))
+							? { connected: true as const }
+							: status('Not Found', AUTH_ERRORS.DESKTOP_PAIRING_NOT_APPROVABLE),
+					{
+						auth: true,
+						body: DesktopPairingRequestSchema,
+						response: {
+							200: DesktopPairingApproveResponseSchema,
+							404: AuthErrorSchema,
+						},
+					},
+				)
+				.post(
+					AUTH_ROUTES.desktopPairingPoll,
+					async ({ body, jwt }) =>
+						desktopPairingService.poll(jwt, body.requestId, body.deviceSecret),
+					{
+						body: DesktopPairingPollRequestSchema,
+						response: DesktopPairingPollSchema,
+					},
+				),
 	)
-	.post(
-		AUTH_ROUTES.desktopPairingApprove,
-		async ({ body, userId, status, set }) => {
-			set.headers['Cache-Control'] = 'no-store'
-			const approved = await desktopPairingService.approve(
-				body.requestId,
-				userId,
-			)
-			return approved
-				? { connected: true }
-				: status(
-						'Not Found',
-						'This connection request expired or was already approved.',
-					)
-		},
-		{ auth: true, body: DesktopPairingRequestSchema },
-	)
-	.post(
-		AUTH_ROUTES.desktopPairingPoll,
-		async ({ body, jwt, set }) => {
-			set.headers['Cache-Control'] = 'no-store'
-			return desktopPairingService.poll(jwt, body.requestId, body.deviceSecret)
-		},
-		{
-			body: DesktopPairingPollRequestSchema,
-			response: DesktopPairingPollSchema,
-		},
-	)
-	// Exchanges a one-time extension token for a JWT access + refresh token pair.
-	// Returns tokens in the response body (not cookies) for extension storage.
+	// Extension and desktop clients have no cookies: both tokens travel in the body.
 	.post(
 		AUTH_ROUTES.exchangeExtensionToken,
-		async ({ body, jwt, status }) => {
-			const tokens = await authService.exchangeExtensionToken(jwt, body.token)
-			if (!tokens) {
-				return status('Unauthorized', AUTH_ERRORS.INVALID_TOKEN)
-			}
-			return tokens
-		},
+		async ({ body, jwt, status }) =>
+			(await authService.exchangeExtensionToken(jwt, body.token)) ??
+			status('Unauthorized', AUTH_ERRORS.INVALID_TOKEN),
 		{
 			body: ExchangeExtensionTokenRequestSchema,
-			response: { Unauthorized: AuthErrorSchema },
+			response: { 200: TokenPairSchema, 401: AuthErrorSchema },
 		},
 	)
-	// Extension-specific login: returns both tokens in body (no cookies) so the
-	// extension can store them in browser.storage.local.
 	.post(
 		AUTH_ROUTES.loginExtension,
 		async ({ body, jwt, status }) => {
-			const result = await authService.loginAndSignTokens(jwt, body)
-			if (!result.ok) {
-				return status('Unauthorized', AUTH_ERRORS.INVALID_CREDENTIALS)
-			}
-			return {
-				accessToken: result.tokens.accessToken,
-				refreshToken: result.tokens.refreshToken,
-			}
+			const result = await authService.login(jwt, body)
+			return result.ok
+				? result.tokens
+				: status('Unauthorized', AUTH_ERRORS.INVALID_CREDENTIALS)
 		},
 		{
 			body: LoginRequestSchema,
-			response: { Unauthorized: AuthErrorSchema },
+			response: { 200: TokenPairSchema, 401: AuthErrorSchema },
 		},
 	)
-	// Extension-specific token refresh: accepts the refresh token in the request
-	// body and returns new tokens in the body (no cookies) for extension storage.
 	.post(
 		AUTH_ROUTES.refreshExtension,
 		async ({ body, jwt, status }) => {
-			const outcome = await authService.refreshTokens(jwt, body.refreshToken)
-			if (!outcome.ok) {
-				return status('Unauthorized', AUTH_ERRORS.INVALID_TOKEN)
-			}
-			return {
-				accessToken: outcome.tokens.accessToken,
-				refreshToken: outcome.tokens.refreshToken,
-			}
+			const result = await authService.refreshTokens(jwt, body.refreshToken)
+			return result.ok
+				? result.tokens
+				: status('Unauthorized', AUTH_ERRORS.INVALID_TOKEN)
 		},
 		{
 			body: ExtensionRefreshRequestSchema,
-			response: { Unauthorized: AuthErrorSchema },
+			response: { 200: TokenPairSchema, 401: AuthErrorSchema },
 		},
 	)

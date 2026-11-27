@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { TokenPairSchema } from './tokens'
 
 export const ExtensionTokenResponseSchema = z.object({
 	token: z.string().uuid(),
@@ -14,10 +15,7 @@ export type ExchangeExtensionTokenRequest = z.infer<
 	typeof ExchangeExtensionTokenRequestSchema
 >
 
-export const ExchangeExtensionTokenResponseSchema = z.object({
-	accessToken: z.string(),
-	refreshToken: z.string(),
-})
+export const ExchangeExtensionTokenResponseSchema = TokenPairSchema
 export type ExchangeExtensionTokenResponse = z.infer<
 	typeof ExchangeExtensionTokenResponseSchema
 >

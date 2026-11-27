@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ExchangeExtensionTokenResponseSchema } from './extension-token'
+import { TokenPairSchema } from './tokens'
 
 export const DesktopPairingIdSchema = z.uuid()
 export const DesktopPairingRequestSchema = z.object({
@@ -19,6 +19,9 @@ export const DesktopPairingPollRequestSchema =
 export const DesktopPairingInfoSchema = z.object({
 	confirmationCode: z.string().regex(/^[A-F0-9]{8}$/),
 })
+export const DesktopPairingApproveResponseSchema = z.object({
+	connected: z.literal(true),
+})
 export const DesktopPairingPollSchema = z.discriminatedUnion('status', [
 	z.object({ status: z.literal('pending') }),
 	z.object({ status: z.literal('slow_down') }),
@@ -26,7 +29,7 @@ export const DesktopPairingPollSchema = z.discriminatedUnion('status', [
 	z.object({
 		status: z.literal('connected'),
 		email: z.email(),
-		tokens: ExchangeExtensionTokenResponseSchema,
+		tokens: TokenPairSchema,
 	}),
 ])
 export type DesktopPairingStart = z.infer<typeof DesktopPairingStartSchema>

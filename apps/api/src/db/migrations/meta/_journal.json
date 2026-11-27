@@ -134,6 +134,13 @@
 			"when": 1795196615939,
 			"tag": "0018_open_ben_grimm",
 			"breakpoints": true
+		},
+		{
+			"idx": 19,
+			"version": "7",
+			"when": 1795795542930,
+			"tag": "0019_lowercase-user-emails",
+			"breakpoints": true
 		}
 	]
 }

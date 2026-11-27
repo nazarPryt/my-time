@@ -1,4 +1,6 @@
+import { AUTH_ERRORS } from '@my-time/contracts'
 import { api } from '@/shared/lib/api'
+import { getAuthErrorMessage } from '@/shared/lib/auth-error-message'
 
 export async function loadDesktopRequest(requestId: string) {
 	const [request, account] = await Promise.all([
@@ -7,7 +9,10 @@ export async function loadDesktopRequest(requestId: string) {
 	])
 	if (request.error || !request.data || account.error || !account.data)
 		throw new Error(
-			'This connection request is unavailable or expired. Start again from desktop Settings.',
+			getAuthErrorMessage(
+				request.error?.value,
+				AUTH_ERRORS.DESKTOP_PAIRING_EXPIRED.message,
+			),
 		)
 	return {
 		confirmationCode: request.data.confirmationCode,
@@ -17,8 +22,5 @@ export async function loadDesktopRequest(requestId: string) {
 
 export async function approveDesktopRequest(requestId: string) {
 	const result = await api.auth['desktop-pairing'].approve.post({ requestId })
-	if (result.error)
-		throw new Error(
-			'Unable to approve this connection. Start again from desktop Settings.',
-		)
+	if (result.error) throw new Error(getAuthErrorMessage(result.error.value))
 }
