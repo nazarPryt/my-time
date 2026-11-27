@@ -11,6 +11,7 @@ export class HomeBankLocators extends BaseLocators {
 	readonly dashboardHome: Locator
 	readonly loading: Locator
 	readonly error: Locator
+	readonly retry: Locator
 	readonly actionError: Locator
 	readonly addTransactionButton: Locator
 
@@ -28,7 +29,12 @@ export class HomeBankLocators extends BaseLocators {
 	readonly month: Locator
 	readonly previousMonth: Locator
 	readonly nextMonth: Locator
+	readonly monthTotals: Locator
+	readonly monthLoading: Locator
+	readonly monthError: Locator
+	readonly retryMonth: Locator
 
+	readonly transactionsSection: Locator
 	readonly transactions: Locator
 	readonly transactionsEmpty: Locator
 
@@ -53,6 +59,7 @@ export class HomeBankLocators extends BaseLocators {
 		this.dashboardHome = page.getByTestId(DASHBOARD_TEST_IDS.home)
 		this.loading = page.getByTestId(T.loading)
 		this.error = page.getByTestId(T.error)
+		this.retry = page.getByTestId(T.retry)
 		this.actionError = page.getByTestId(T.actionError)
 		this.addTransactionButton = page.getByTestId(T.addTransaction)
 
@@ -70,7 +77,12 @@ export class HomeBankLocators extends BaseLocators {
 		this.month = page.getByTestId(T.month)
 		this.previousMonth = page.getByTestId(T.previousMonth)
 		this.nextMonth = page.getByTestId(T.nextMonth)
+		this.monthTotals = page.getByTestId(T.monthTotals)
+		this.monthLoading = page.getByTestId(T.monthLoading)
+		this.monthError = page.getByTestId(T.monthError)
+		this.retryMonth = page.getByTestId(T.retryMonth)
 
+		this.transactionsSection = page.getByTestId(T.transactionsSection)
 		this.transactions = page.getByTestId(T.transactions)
 		this.transactionsEmpty = page.getByTestId(T.transactionsEmpty)
 

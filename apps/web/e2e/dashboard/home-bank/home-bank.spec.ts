@@ -1,11 +1,17 @@
 import { HOME_BANK_ERRORS } from '@my-time/contracts'
+import {
+	MOCK_LOGIN_SUCCESS,
+	mockLoginResponse,
+} from '../../auth/login/login.mocks'
+import { mockLogoutResponse } from '../../auth/logout/logout.mocks'
 import { DASHBOARD_PATH } from '../home/home-page'
 import { expect, test } from './home-bank.fixtures'
 import {
 	API_BANK_ACCOUNT_BY_ID,
 	API_BANK_ACCOUNTS,
-	API_BANK_TRANSACTIONS_OF_MONTH,
 	enableHomeBank,
+	holdBankResponse,
+	MOCK_ACCOUNTS,
 	MOCK_CARD,
 	MOCK_CASH,
 	MOCK_CATEGORIES,
@@ -231,18 +237,48 @@ test.describe('Home Bank overview', () => {
 		await expect(homeBankPage.account(MOCK_CASH.id)).toHaveCount(0)
 	})
 
-	test('shows an error with a retry when loading fails', async ({
+	test('shows an error with a retry when the balances fail to load', async ({
 		page,
 		homeBankPage,
 	}) => {
-		await mockBankResponse(
-			page,
-			API_BANK_TRANSACTIONS_OF_MONTH,
-			{},
-			{ status: 500 },
-		)
+		await mockBankResponse(page, API_BANK_ACCOUNTS, {}, { status: 500 })
 		await homeBankPage.goto()
 		await expect(homeBankPage.error).toBeVisible()
 		await expect(homeBankPage.firstAccount).toHaveCount(0)
+		await expect(homeBankPage.summary).toHaveCount(0)
+
+		await mockBankResponse(page, API_BANK_ACCOUNTS, MOCK_ACCOUNTS)
+		await homeBankPage.retry.click()
+		await expect(homeBankPage.account(MOCK_CARD.id)).toBeVisible()
+		await expect(homeBankPage.transaction(MOCK_WEEKLY_SHOP.id)).toBeVisible()
+		await expect(homeBankPage.error).toHaveCount(0)
+	})
+})
+
+test.describe('Home Bank after signing out', () => {
+	test.beforeEach(async ({ page }) => {
+		await enableHomeBank(page)
+		await mockLogoutResponse(page)
+		await mockLoginResponse(page, 200, MOCK_LOGIN_SUCCESS)
+	})
+
+	test('the next account never sees the previous one’s data', async ({
+		page,
+		homeBankPage,
+	}) => {
+		const theirs = { ...MOCK_CASH, id: 'a3333333-3333-4333-8333-333333333333' }
+		await homeBankPage.goto()
+		await expect(homeBankPage.account(MOCK_CARD.id)).toBeVisible()
+
+		await mockHomeBank(page, { accounts: [theirs], transactions: [] })
+		const accounts = await holdBankResponse(page, API_BANK_ACCOUNTS, [theirs])
+		await homeBankPage.switchAccount('other@example.com', 'password123')
+		await homeBankPage.navLink('home-bank').click()
+
+		await expect(homeBankPage.loading).toBeVisible()
+		await expect(homeBankPage.account(MOCK_CARD.id)).toHaveCount(0)
+		accounts.release()
+		await expect(homeBankPage.account(theirs.id)).toBeVisible()
+		await expect(homeBankPage.account(MOCK_CARD.id)).toHaveCount(0)
 	})
 })

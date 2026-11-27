@@ -8,12 +8,16 @@ import {
 	API_BANK_TRANSACTIONS_OF_MONTH,
 	emptySummary,
 	enableHomeBank,
+	holdBankResponse,
 	MOCK_CARD,
 	MOCK_CASH,
 	MOCK_GROCERIES,
+	MOCK_MONTH,
 	MOCK_RESTAURANTS,
 	MOCK_SALARY,
+	MOCK_SALARY_PAYMENT,
 	MOCK_TODAY,
+	MOCK_TRANSACTIONS,
 	MOCK_WEEKLY_SHOP,
 	mockBankResponse,
 	mockHomeBank,
@@ -270,5 +274,165 @@ test.describe('Month switcher', () => {
 		await homeBankPage.nextMonth.click()
 		await expect(homeBankPage.month).toHaveText('November 2026')
 		await expect(homeBankPage.transaction(MOCK_WEEKLY_SHOP.id)).toBeVisible()
+	})
+
+	test('a delete that finishes mid-switch leaves the new month shown, not dimmed', async ({
+		page,
+		homeBankPage,
+	}) => {
+		const deleted = await holdBankResponse(
+			page,
+			API_BANK_TRANSACTION_BY_ID,
+			undefined,
+			{ method: 'DELETE', status: 204 },
+		)
+		const october = await holdBankResponse(
+			page,
+			API_BANK_TRANSACTIONS_OF_MONTH,
+			[],
+			{ month: '2026-10' },
+		)
+		await mockBankResponse(page, API_BANK_SUMMARY, emptySummary('2026-10'), {
+			month: '2026-10',
+		})
+		await homeBankPage.goto()
+		await expect(homeBankPage.transaction(MOCK_WEEKLY_SHOP.id)).toBeVisible()
+
+		await mockBankResponse(
+			page,
+			API_BANK_TRANSACTIONS_OF_MONTH,
+			[MOCK_SALARY_PAYMENT],
+			{ month: MOCK_MONTH },
+		)
+		await homeBankPage.deleteTransaction(MOCK_WEEKLY_SHOP.id)
+		await homeBankPage.previousMonth.click()
+		await expect(homeBankPage.month).toHaveText('October 2026')
+		await expect(homeBankPage.monthTotals).toHaveAttribute('aria-busy', 'true')
+
+		const deleteDone = page.waitForResponse((r) =>
+			isWrite('DELETE')(r.request()),
+		)
+		deleted.release()
+		await deleteDone
+		october.release()
+
+		await expect(homeBankPage.transactionsEmpty).toBeVisible()
+		await expect(homeBankPage.month).toHaveText('October 2026')
+		await expect(homeBankPage.totalIncome('EUR')).toHaveText('€0.00')
+		await expect(homeBankPage.monthTotals).toHaveAttribute('aria-busy', 'false')
+		await expect(homeBankPage.transactionsSection).toHaveAttribute(
+			'aria-busy',
+			'false',
+		)
+
+		// Held, so a stale copy of November with the deleted row would stay on screen.
+		const november = await holdBankResponse(
+			page,
+			API_BANK_TRANSACTIONS_OF_MONTH,
+			[MOCK_SALARY_PAYMENT],
+			{ month: MOCK_MONTH },
+		)
+		await homeBankPage.nextMonth.click()
+		await expect(homeBankPage.month).toHaveText('November 2026')
+		await expect(homeBankPage.transaction(MOCK_WEEKLY_SHOP.id)).toHaveCount(0)
+		november.release()
+		await expect(homeBankPage.transaction(MOCK_SALARY_PAYMENT.id)).toBeVisible()
+		await expect(homeBankPage.transaction(MOCK_WEEKLY_SHOP.id)).toHaveCount(0)
+	})
+})
+
+test.describe('A month that fails to load', () => {
+	test('shows its error without rows, then loads on retry', async ({
+		page,
+		homeBankPage,
+	}) => {
+		await mockBankResponse(
+			page,
+			API_BANK_TRANSACTIONS_OF_MONTH,
+			{},
+			{ status: 500 },
+		)
+		await homeBankPage.goto()
+		await expect(homeBankPage.monthError).toBeVisible()
+		await expect(homeBankPage.account(MOCK_CARD.id)).toBeVisible()
+		await expect(homeBankPage.transactionsSection).toHaveCount(0)
+
+		const november = await holdBankResponse(
+			page,
+			API_BANK_TRANSACTIONS_OF_MONTH,
+			MOCK_TRANSACTIONS,
+		)
+		await homeBankPage.retryMonth.click()
+		await expect(homeBankPage.monthLoading).toBeVisible()
+		await expect(homeBankPage.loading).toHaveCount(0)
+		await expect(homeBankPage.account(MOCK_CARD.id)).toBeVisible()
+		november.release()
+		await expect(homeBankPage.transaction(MOCK_WEEKLY_SHOP.id)).toBeVisible()
+		await expect(homeBankPage.monthError).toHaveCount(0)
+	})
+
+	test('switching away keeps the balances on screen', async ({
+		page,
+		homeBankPage,
+	}) => {
+		await mockBankResponse(
+			page,
+			API_BANK_TRANSACTIONS_OF_MONTH,
+			{},
+			{ status: 500, month: MOCK_MONTH },
+		)
+		const october = await holdBankResponse(
+			page,
+			API_BANK_TRANSACTIONS_OF_MONTH,
+			[],
+			{ month: '2026-10' },
+		)
+		await mockBankResponse(page, API_BANK_SUMMARY, emptySummary('2026-10'), {
+			month: '2026-10',
+		})
+		await homeBankPage.goto()
+		await expect(homeBankPage.monthError).toBeVisible()
+
+		await homeBankPage.previousMonth.click()
+		await expect(homeBankPage.monthLoading).toBeVisible()
+		await expect(homeBankPage.loading).toHaveCount(0)
+		await expect(homeBankPage.account(MOCK_CARD.id)).toBeVisible()
+		october.release()
+		await expect(homeBankPage.month).toHaveText('October 2026')
+		await expect(homeBankPage.transactionsEmpty).toBeVisible()
+		await expect(homeBankPage.monthError).toHaveCount(0)
+	})
+
+	test('a reload that fails keeps the rows and offers a retry', async ({
+		page,
+		homeBankPage,
+	}) => {
+		await mockBankResponse(page, API_BANK_TRANSACTION_BY_ID, undefined, {
+			method: 'DELETE',
+			status: 204,
+		})
+		await homeBankPage.goto()
+		await expect(homeBankPage.transaction(MOCK_WEEKLY_SHOP.id)).toBeVisible()
+
+		await mockBankResponse(
+			page,
+			API_BANK_TRANSACTIONS_OF_MONTH,
+			{},
+			{ status: 500 },
+		)
+		await homeBankPage.deleteTransaction(MOCK_WEEKLY_SHOP.id)
+		await expect(homeBankPage.monthError).toBeVisible()
+		await expect(homeBankPage.transaction(MOCK_SALARY_PAYMENT.id)).toBeVisible()
+
+		const reload = await holdBankResponse(
+			page,
+			API_BANK_TRANSACTIONS_OF_MONTH,
+			[MOCK_SALARY_PAYMENT],
+		)
+		await homeBankPage.retryMonth.click()
+		await expect(homeBankPage.retryMonth).toBeDisabled()
+		reload.release()
+		await expect(homeBankPage.transaction(MOCK_WEEKLY_SHOP.id)).toHaveCount(0)
+		await expect(homeBankPage.monthError).toHaveCount(0)
 	})
 })

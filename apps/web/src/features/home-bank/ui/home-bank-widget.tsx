@@ -1,14 +1,18 @@
 import type { BankAccount, BankTransaction } from '@my-time/contracts'
 import { Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
-import { useHomeBankActions, useHomeBankState } from '../model/store'
+import { SkeletonStatus } from '@/shared/ui/skeleton'
+import { useDeleteActions } from '../model/use-delete-actions'
+import { useHomeBank } from '../model/use-home-bank'
 import { HOME_BANK_TEST_IDS as T } from '../test-ids'
 import { AccountCards } from './account-cards'
 import { AccountDialog, type AccountDialogTarget } from './account-dialog'
+import { ErrorWithRetry } from './error-with-retry'
 import { FirstAccountCard } from './first-account-card'
 import { HomeBankSkeleton } from './home-bank-skeleton'
+import { MonthSkeleton } from './month-skeleton'
 import { MonthSummary } from './month-summary'
 import {
 	TransactionDialog,
@@ -17,19 +21,8 @@ import {
 import { TransactionList } from './transaction-list'
 
 export function HomeBankWidget() {
-	const {
-		month,
-		accounts,
-		categories,
-		transactions,
-		summary,
-		loading,
-		loadingMonth,
-		error,
-		actionError,
-	} = useHomeBankState()
-	const { load, showMonth, deleteAccount, deleteTransaction } =
-		useHomeBankActions()
+	const bank = useHomeBank()
+	const deletes = useDeleteActions()
 	const [transactionTarget, setTransactionTarget] =
 		useState<TransactionDialogTarget | null>(null)
 	const [accountTarget, setAccountTarget] =
@@ -40,11 +33,8 @@ export function HomeBankWidget() {
 	const [deletingTransaction, setDeletingTransaction] =
 		useState<BankTransaction | null>(null)
 
-	useEffect(() => {
-		void load()
-	}, [load])
-
-	const hasAccounts = !loading && accounts.length > 0
+	const hasAccounts = bank.status === 'ready' && bank.accounts.length > 0
+	const inlineError = bank.error ?? deletes.error
 
 	return (
 		<div data-testid={T.page} className="h-full flex flex-col">
@@ -66,52 +56,73 @@ export function HomeBankWidget() {
 
 			<div className="flex-1 overflow-auto p-4 sm:p-8">
 				<div className="max-w-3xl mx-auto space-y-4 sm:space-y-6">
-					{loading ? (
+					{bank.status === 'loading' ? (
 						<HomeBankSkeleton />
-					) : accounts.length === 0 && error ? (
-						<div className="flex flex-col items-start gap-3">
-							<p data-testid={T.error} className="text-sm text-destructive">
-								{error}
-							</p>
-							<Button size="sm" variant="outline" onClick={() => void load()}>
-								Try again
-							</Button>
-						</div>
-					) : accounts.length === 0 ? (
+					) : bank.status === 'error' ? (
+						<ErrorWithRetry
+							testId={T.error}
+							retryTestId={T.retry}
+							onRetry={bank.retry}
+						>
+							{bank.error}
+						</ErrorWithRetry>
+					) : bank.accounts.length === 0 ? (
 						<FirstAccountCard />
 					) : (
 						<>
 							<AccountCards
-								accounts={accounts}
+								accounts={bank.accounts}
 								onAdd={() => setAccountTarget('create')}
 								onRename={setAccountTarget}
 								onDelete={setDeletingAccount}
 							/>
-							<MonthSummary
-								month={month}
-								summary={summary}
-								loading={loadingMonth}
-								onMonthChange={(next) => void showMonth(next)}
-							/>
-							{(error || actionError) && (
+							{bank.monthLoading ? (
+								<SkeletonStatus
+									label="Loading the month…"
+									data-testid={T.monthLoading}
+									className="space-y-4 sm:space-y-6"
+								>
+									<MonthSkeleton />
+								</SkeletonStatus>
+							) : (
+								<MonthSummary
+									month={bank.month}
+									summary={bank.summary}
+									loading={bank.monthDimmed}
+									onMonthChange={bank.showMonth}
+								/>
+							)}
+							{inlineError && (
 								<p
-									data-testid={error ? T.error : T.actionError}
+									data-testid={bank.error ? T.error : T.actionError}
 									role="alert"
 									className="text-sm text-destructive"
 								>
-									{error ?? actionError}
+									{inlineError}
 								</p>
 							)}
-							<TransactionList
-								month={month}
-								transactions={transactions}
-								accounts={accounts}
-								categories={categories}
-								loading={loadingMonth}
-								onAdd={() => setTransactionTarget('add')}
-								onEdit={setTransactionTarget}
-								onDelete={setDeletingTransaction}
-							/>
+							{bank.monthError && (
+								<ErrorWithRetry
+									testId={T.monthError}
+									retryTestId={T.retryMonth}
+									retrying={bank.retryingMonth}
+									onRetry={bank.retryMonth}
+								>
+									{bank.monthError}
+								</ErrorWithRetry>
+							)}
+							{bank.transactions && (
+								<TransactionList
+									month={bank.month}
+									transactions={bank.transactions}
+									accounts={bank.accounts}
+									categories={bank.categories}
+									loading={bank.monthDimmed}
+									onAdd={() => setTransactionTarget('add')}
+									onEdit={setTransactionTarget}
+									onDelete={setDeletingTransaction}
+								/>
+							)}
 						</>
 					)}
 				</div>
@@ -119,8 +130,8 @@ export function HomeBankWidget() {
 
 			<TransactionDialog
 				target={transactionTarget}
-				accounts={accounts}
-				categories={categories}
+				accounts={bank.accounts}
+				categories={bank.categories}
 				onClose={() => setTransactionTarget(null)}
 			/>
 			<AccountDialog
@@ -136,7 +147,7 @@ export function HomeBankWidget() {
 				variant="destructive"
 				onConfirm={() => {
 					if (deletingTransaction)
-						void deleteTransaction(deletingTransaction.id)
+						deletes.deleteTransaction(deletingTransaction.id)
 				}}
 			/>
 			<ConfirmDialog
@@ -147,7 +158,7 @@ export function HomeBankWidget() {
 				confirmLabel="Delete"
 				variant="destructive"
 				onConfirm={() => {
-					if (deletingAccount) void deleteAccount(deletingAccount.id)
+					if (deletingAccount) deletes.deleteAccount(deletingAccount.id)
 				}}
 			/>
 		</div>

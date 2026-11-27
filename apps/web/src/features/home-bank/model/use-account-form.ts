@@ -6,10 +6,10 @@ import {
 	DEFAULT_CURRENCY,
 	parseAmountToMinor,
 } from '@my-time/contracts'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import type { ActionResult } from './store'
+import { ERRORS } from './error-messages'
+import { useCreateAccount } from './use-home-bank-mutations'
 
 const AccountFormSchema = z.object({
 	name: BankAccountNameSchema,
@@ -24,29 +24,30 @@ const AccountFormSchema = z.object({
 })
 type AccountFormValues = z.infer<typeof AccountFormSchema>
 
-export function useAccountForm(
-	onSave: (input: CreateBankAccountRequest) => Promise<ActionResult>,
-) {
+/** Creates an account; `onCreated` runs once it shows in the balances. */
+export function useAccountForm(onCreated?: () => void) {
+	const createAccount = useCreateAccount()
 	const form = useForm<AccountFormValues>({
 		resolver: zodResolver(AccountFormSchema),
 		defaultValues: { name: '', currency: DEFAULT_CURRENCY, openingBalance: '' },
 	})
-	const [error, setError] = useState<string | null>(null)
 
-	const onSubmit = form.handleSubmit(async (values) => {
-		setError(null)
-		const result = await onSave({
+	const onSubmit = form.handleSubmit((values) => {
+		const input: CreateBankAccountRequest = {
 			name: values.name,
 			currency: values.currency,
 			openingBalanceMinor: parseAmountToMinor(values.openingBalance) ?? 0,
-		})
-		if (!result.ok) setError(result.error)
+		}
+		createAccount.mutate(input, { onSuccess: onCreated })
 	})
 
+	const { error } = createAccount
 	return {
 		form,
 		onSubmit,
-		error,
-		submitting: form.formState.isSubmitting,
+		error:
+			error &&
+			(error.status === 409 ? error.value.message : ERRORS.saveAccount),
+		submitting: createAccount.isPending,
 	}
 }

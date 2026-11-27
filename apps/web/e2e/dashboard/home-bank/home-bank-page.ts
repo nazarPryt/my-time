@@ -1,4 +1,5 @@
 import type { LinkProps } from '@tanstack/react-router'
+import { LoginPage } from '../../auth/login/login-page'
 import { HomeBankLocators } from './home-bank.locators'
 import { MOCK_NOW } from './home-bank.mocks'
 
@@ -37,6 +38,16 @@ export class HomeBankPage extends HomeBankLocators {
 		if (openingBalance !== undefined)
 			await this.accountOpeningBalance.fill(openingBalance)
 		await this.accountSubmit.click()
+	}
+
+	/** Signs out from the shell, then signs in as another account. */
+	async switchAccount(email: string, password: string) {
+		await this.signOutButton.click()
+		await this.confirmDialogConfirmBtn.click()
+		const login = new LoginPage(this.page)
+		await login.loginForm.waitFor({ state: 'visible' })
+		await login.fill(email, password)
+		await login.submit()
 	}
 
 	async renameAccount(id: string, name: string) {

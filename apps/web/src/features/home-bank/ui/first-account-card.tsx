@@ -6,13 +6,10 @@ import {
 	CardHeader,
 	CardTitle,
 } from '@/shared/ui/card'
-import { useHomeBankActions } from '../model/store'
 import { HOME_BANK_TEST_IDS } from '../test-ids'
 import { AccountForm } from './account-form'
 
 export function FirstAccountCard() {
-	const { createAccount } = useHomeBankActions()
-
 	return (
 		<Card data-testid={HOME_BANK_TEST_IDS.firstAccount}>
 			<CardHeader>
@@ -26,7 +23,8 @@ export function FirstAccountCard() {
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<AccountForm submitLabel="Create account" onSave={createAccount} />
+				{/* Once the account exists the page swaps this card for the balances. */}
+				<AccountForm submitLabel="Create account" />
 			</CardContent>
 		</Card>
 	)

@@ -1,8 +1,4 @@
-import {
-	type CreateBankAccountRequest,
-	type Currency,
-	HOME_BANK_CURRENCIES,
-} from '@my-time/contracts'
+import { type Currency, HOME_BANK_CURRENCIES } from '@my-time/contracts'
 import { Controller } from 'react-hook-form'
 import { Button } from '@/shared/ui/button'
 import { Field, FieldError, FieldLabel } from '@/shared/ui/field'
@@ -14,7 +10,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/shared/ui/select'
-import type { ActionResult } from '../model/store'
 import { useAccountForm } from '../model/use-account-form'
 import { HOME_BANK_TEST_IDS } from '../test-ids'
 
@@ -22,12 +17,12 @@ const T = HOME_BANK_TEST_IDS.accountForm
 
 type Props = {
 	submitLabel: string
-	onSave: (input: CreateBankAccountRequest) => Promise<ActionResult>
+	onCreated?: () => void
 }
 
 /** Name, currency and opening balance: the first-account card and the new-account dialog. */
-export function AccountForm({ submitLabel, onSave }: Props) {
-	const { form, onSubmit, error, submitting } = useAccountForm(onSave)
+export function AccountForm({ submitLabel, onCreated }: Props) {
+	const { form, onSubmit, error, submitting } = useAccountForm(onCreated)
 	const { errors } = form.formState
 
 	return (
