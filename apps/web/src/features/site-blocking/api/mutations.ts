@@ -8,4 +8,8 @@ export const siteBlockingMutations = {
 	removeSite: apiMutationOptions((id: string) =>
 		api['site-blocking']({ id }).delete(),
 	),
+	/** A fresh token the extension signs in with. */
+	createExtensionToken: apiMutationOptions(() =>
+		api.auth['extension-token'].post(),
+	),
 }
