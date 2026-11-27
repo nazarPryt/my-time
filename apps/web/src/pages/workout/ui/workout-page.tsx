@@ -1,38 +1,23 @@
-import { useEffect } from 'react'
 import {
 	HeroCounter,
 	QuickAddButtons,
 	RestTimer,
 	SetsLog,
 	useRestTimer,
-	useWorkoutStore,
+	useWorkout,
 	WORKOUT_TEST_IDS,
 	WorkoutHeader,
 	WorkoutSkeleton,
 } from '@/features/workout'
 
 export function WorkoutPage() {
-	const {
-		data,
-		loading,
-		submitting,
-		addSet,
-		deleteSet,
-		resetDay,
-		updateGoal,
-		load,
-	} = useWorkoutStore()
+	const { data, loading, submitting, addSet, deleteSet, resetDay, updateGoal } =
+		useWorkout()
 
 	const restTimer = useRestTimer()
 
-	useEffect(() => {
-		const controller = new AbortController()
-		void load(controller.signal)
-		return () => controller.abort()
-	}, [load])
-
 	const handleAddSet = (reps: number) => {
-		void addSet(reps)
+		addSet(reps)
 		restTimer.start()
 	}
 

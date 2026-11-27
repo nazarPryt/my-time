@@ -137,11 +137,10 @@ the better follow-up.
 - To test `staleTime`, `page.clock.install()` and then
   `page.clock.fastForward('00:31')` before going back to the page.
 
-## Not migrated yet
+## Migration status
 
-workout (`@my-time/client-features`) still uses zustand; mobile has its own
-stores. Each moves in its own
-branch.
+Every web feature now uses Query. Mobile keeps the workout store in
+`@my-time/client-features` and has its own stores.
 
 Already moved, each showing a pattern beyond Home Bank's:
 
@@ -173,3 +172,8 @@ Already moved, each showing a pattern beyond Home Bank's:
   30 s reuses them, and a session ended elsewhere or a flag flipped in Unleash
   shows up on the first navigation after that. Flags still reach the sidebar
   and flagged routes through the route context.
+- **workout** (web only): `useAddSet`, `useDeleteSet` and `useUpdateGoal`
+  change today's sets in `onMutate` and undo only their own change in
+  `onError` (functional updates, not a snapshot, so two changes in flight
+  don't undo each other). Each change invalidates every chart month
+  (`workoutKeys.allProgress`), since they include today.
