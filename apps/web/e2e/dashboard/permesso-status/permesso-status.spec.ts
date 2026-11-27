@@ -380,6 +380,7 @@ test.describe('Permesso status', () => {
 		await expect(permessoPage.error).toHaveText(
 			'Failed to load permesso status',
 		)
+		await expect(permessoPage.loading).toHaveCount(0)
 		await mockPermessoStatus(page)
 		await permessoPage.navLink('settings').click()
 		await page.goto(PERMESSO_PATH)
