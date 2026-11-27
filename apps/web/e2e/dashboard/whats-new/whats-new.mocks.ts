@@ -1,5 +1,8 @@
 import type { Page } from '@playwright/test'
-import { mockReleasesSeen } from '../../support/releases.mocks'
+import {
+	API_RELEASES_SEEN,
+	mockReleasesSeen,
+} from '../../support/releases.mocks'
 import { mockSettingsNavigation } from '../settings/settings.mocks'
 
 export { LATEST_RELEASE } from '../../support/releases.mocks'
@@ -11,4 +14,22 @@ export async function mockWhatsNewPage(
 ) {
 	await mockSettingsNavigation(page)
 	return mockReleasesSeen(page, lastSeenVersion)
+}
+
+/** Holds the next PUT `/releases/seen` until `fail()`, which answers 500. */
+export async function holdFailingSeenSave(page: Page) {
+	let fail!: () => void
+	const failed = new Promise<void>((resolve) => {
+		fail = resolve
+	})
+	await page.route(API_RELEASES_SEEN, async (route) => {
+		if (route.request().method() !== 'PUT') return route.fallback()
+		await failed
+		return route.fulfill({
+			status: 500,
+			contentType: 'application/json',
+			body: JSON.stringify({ message: 'Internal Server Error' }),
+		})
+	})
+	return { fail: () => fail() }
 }
