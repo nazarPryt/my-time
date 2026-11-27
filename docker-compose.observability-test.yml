@@ -35,6 +35,8 @@ services:
       TELEGRAM_BOT_TOKEN: "123:observability-test"
       TELEGRAM_WEBHOOK_SECRET: observability_test
       METRICS_PORT: 9464
+      # The traffic uses Home Bank, so its panels have data to check.
+      FEATURE_FLAGS_ENABLED: home-bank
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/v1/health"]
       interval: 3s

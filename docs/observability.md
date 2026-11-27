@@ -103,11 +103,18 @@ A 4xx response is **not** an error: it's visible on the access line through
 | `Telegram chat blocked the bot — disconnecting user` | warn | `userId`, `chatId` |
 | `client error reported`                | warn  | `source` (`web` \| `extension`), `message`, `stack?`, `url?`, `appVersion?`, `userAgent?`, `userId?` |
 | `site blocked` / `site removed`        | info  | `userId`, `domain`/`id` |
+| `bank account created`                 | info  | `userId`, `accountId`, `currency` |
+| `bank account renamed` / `bank account deleted` | info | `userId`, `accountId` |
+| `bank categories seeded`               | info  | `userId`, `count` (the starter set, with the first account) |
+| `bank category created`                | info  | `userId`, `categoryId`, `kind` (`income` \| `expense`) |
+| `bank transaction created` / `updated` / `deleted` | info | `userId`, `transactionId`, `accountId`, `kind`, `source` (`web` \| `telegram`) |
 | `offline work synchronized`            | info  | `userId`, `observations` |
 | `english quiz content synced`          | info  | counts |
 
 The API never logs passwords, tokens, cookies or raw emails (`redact` in
-`logger.ts`; emails are hashed).
+`logger.ts`; emails are hashed). Home Bank logs and metrics carry ids and
+kinds only: never amounts, notes, account or category names, and never a
+user id as a Loki or Prometheus label.
 
 ### nginx (web, english-quiz)
 
@@ -149,6 +156,7 @@ name. Everything else from the api (and `up{job="api"}`) has `job="api"`.
 | `client_errors_total` | counter | `source` | |
 | `feature_flag_provider_up` | gauge | `provider` (`unleash`\|`memory`) | 1 = reachable; 0 = flags keep their last known state (off before the first sync). Only the running provider has a series |
 | `feature_flag_updates_total` | counter | `provider`, `source` (`poll`) | flag definition changes received |
+| `bank_transactions_total` | counter | `action` (`created`\|`updated`\|`deleted`), `kind` (`income`\|`expense`), `source` (`web`\|`telegram`) | Home Bank; every combination starts at 0 |
 | `app_info` | gauge (1) | `version` | |
 | `process_*`, `nodejs_*` | | | prom-client default metrics (memory, CPU, event-loop lag, handles) |
 
@@ -188,7 +196,7 @@ They still run on the VPS itself; see the external uptime check below for
 |-----|-------|---------|
 | `my-time-api-overview` | API overview | Is the API healthy? traffic, errors, latency, slow routes, recent errors |
 | `my-time-jobs` | Jobs & integrations | Did cron jobs run? permesso checks, Telegram, SSE connections, LISTEN reconnects, feature flag provider |
-| `my-time-activity` | Users & activity | Sign-ups, logins, failed logins, active users, client errors |
+| `my-time-activity` | Users & activity | Sign-ups, logins, failed logins, active users, client errors, Home Bank transactions |
 | `my-time-infrastructure` | Infrastructure | Host CPU/memory/disk, containers, Postgres, TLS/uptime probes, observability stack itself |
 | `my-time-logs` | Logs explorer | Search any service's logs by level, text or requestId |
 

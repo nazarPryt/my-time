@@ -28,6 +28,13 @@ export const FEATURE_REQUESTS = {
 	permesso: 2,
 }
 
+// What useHomeBank does per user (Home Bank panels).
+export const HOME_BANK_CHANGES = {
+	created: { expense: 1, income: 1 },
+	updated: 1,
+	deleted: 1,
+}
+
 const PASSWORD = 'Password123!'
 
 /** The first requests of every feature page, so feature and route panels fill up. */
@@ -52,6 +59,44 @@ async function useFeatures(token: string) {
 	const { id } = (await started.json()) as { id: string }
 	await expectStatus(`/time-tracker/${id}/end`, 200, { method: 'PATCH', token })
 	await touchStream('/time-tracker/events', token)
+}
+
+/** One account, an expense and an income, then one edit and one delete. */
+async function useHomeBank(token: string) {
+	await expectStatus('/home-bank/accounts', 201, {
+		method: 'POST',
+		token,
+		body: jsonBody({ name: 'Card', currency: 'EUR', openingBalanceMinor: 0 }),
+	})
+	const accounts = await expectStatus('/home-bank/accounts', 200, { token })
+	const [account] = (await accounts.json()) as { id: string }[]
+	const categories = await expectStatus('/home-bank/categories', 200, { token })
+	const list = (await categories.json()) as { id: string; kind: string }[]
+	const save = async (kind: string) => {
+		const response = await expectStatus('/home-bank/transactions', 201, {
+			method: 'POST',
+			token,
+			body: jsonBody({
+				accountId: account?.id,
+				categoryId: list.find((c) => c.kind === kind)?.id,
+				kind,
+				amountMinor: 1250,
+				occurredOn: '2026-01-15',
+			}),
+		})
+		return ((await response.json()) as { id: string }).id
+	}
+	const expense = await save('expense')
+	const income = await save('income')
+	await expectStatus(`/home-bank/transactions/${expense}`, 200, {
+		method: 'PATCH',
+		token,
+		body: jsonBody({ amountMinor: 990 }),
+	})
+	await expectStatus(`/home-bank/transactions/${income}`, 204, {
+		method: 'DELETE',
+		token,
+	})
 }
 
 /** Sends a known mix of traffic to the test API and counts every event. */
@@ -82,6 +127,7 @@ export async function generateTraffic(
 			tokens: { accessToken: string }
 		}
 		await useFeatures(tokens.accessToken)
+		await useHomeBank(tokens.accessToken)
 		await expectStatus('/auth/logout', 200, {
 			method: 'POST',
 			cookie: refreshCookie(registered),

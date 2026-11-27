@@ -1019,6 +1019,179 @@
 				"h": 8
 			},
 			"id": 16
+		},
+		{
+			"type": "row",
+			"title": "Home Bank",
+			"collapsed": false,
+			"panels": [],
+			"gridPos": {
+				"x": 0,
+				"y": 42,
+				"w": 24,
+				"h": 1
+			},
+			"id": 17
+		},
+		{
+			"type": "timeseries",
+			"title": "Home Bank transactions",
+			"description": "Income and expenses recorded in each time bucket (5 minutes on short ranges), by where they were entered: the web page or the Telegram bot. The bucket in progress appears when it ends.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum by (kind, source) ((bank_transactions_total{action=\"created\"} offset -$__interval - bank_transactions_total{action=\"created\"}) >= 0 or bank_transactions_total{action=\"created\"} offset -$__interval)",
+					"legendFormat": "{{kind}} · {{source}}",
+					"editorMode": "code",
+					"range": true,
+					"instant": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"color": {
+						"mode": "palette-classic"
+					},
+					"custom": {
+						"drawStyle": "bars",
+						"lineWidth": 1,
+						"fillOpacity": 70,
+						"gradientMode": "none",
+						"showPoints": "never",
+						"spanNulls": false,
+						"axisSoftMin": 0,
+						"lineInterpolation": "linear",
+						"stacking": {
+							"mode": "normal",
+							"group": "A"
+						},
+						"thresholdsStyle": {
+							"mode": "off"
+						},
+						"insertNulls": false
+					},
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "green",
+								"value": null
+							}
+						]
+					},
+					"decimals": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom",
+					"showLegend": true,
+					"calcs": []
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"interval": "5m",
+			"gridPos": {
+				"x": 0,
+				"y": 43,
+				"w": 12,
+				"h": 8
+			},
+			"id": 18
+		},
+		{
+			"type": "timeseries",
+			"title": "Home Bank edits and deletes",
+			"description": "Transactions changed or deleted after they were recorded, in each time bucket. The bucket in progress appears when it ends.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum by (action) ((bank_transactions_total{action=~\"updated|deleted\"} offset -$__interval - bank_transactions_total{action=~\"updated|deleted\"}) >= 0 or bank_transactions_total{action=~\"updated|deleted\"} offset -$__interval)",
+					"legendFormat": "{{action}}",
+					"editorMode": "code",
+					"range": true,
+					"instant": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"color": {
+						"mode": "palette-classic"
+					},
+					"custom": {
+						"drawStyle": "bars",
+						"lineWidth": 1,
+						"fillOpacity": 70,
+						"gradientMode": "none",
+						"showPoints": "never",
+						"spanNulls": false,
+						"axisSoftMin": 0,
+						"lineInterpolation": "linear",
+						"stacking": {
+							"mode": "normal",
+							"group": "A"
+						},
+						"thresholdsStyle": {
+							"mode": "off"
+						},
+						"insertNulls": false
+					},
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "green",
+								"value": null
+							}
+						]
+					},
+					"decimals": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom",
+					"showLegend": true,
+					"calcs": []
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"interval": "5m",
+			"gridPos": {
+				"x": 12,
+				"y": 43,
+				"w": 12,
+				"h": 8
+			},
+			"id": 19
 		}
 	]
 }
