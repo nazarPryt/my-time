@@ -121,9 +121,17 @@ the better follow-up.
   flight, hold its response (`holdBankResponse` in
   `e2e/dashboard/home-bank/home-bank.mocks.ts`) and `release()` it when the
   test is ready; the month-switch and sign-out specs show both.
+- A paused Playwright clock (`page.clock.pauseAt`) also holds back query
+  results, because Query hands them to React on a `setTimeout`. Such a test
+  waits for something that doesn't come from a query (see the "checking"
+  badge test in `e2e/dashboard/site-blocking/extension.spec.ts`).
+- To test `staleTime`, `page.clock.install()` and then
+  `page.clock.fastForward('00:31')` before going back to the page.
 
 ## Not migrated yet
 
-permesso, site-blocking, workout (`@my-time/client-features`), releases,
-time-tracker and feature-flags still use zustand or route context; mobile has
-its own stores. Each moves in its own branch.
+permesso, workout (`@my-time/client-features`), releases, time-tracker and
+feature-flags still use zustand or route context; mobile has its own stores.
+Each moves in its own branch. Site-blocking's block list has moved (its
+`useRemoveSite` removes a row optimistically and puts it back on failure); its
+extension connection stays in zustand, as browser state.
