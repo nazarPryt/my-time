@@ -307,6 +307,22 @@ To share code between two slices, move it *down* a layer, don't import sideways.
   sidebar + mobile nav; the layout route `src/app/routes/dashboard.tsx` renders
   `<DashboardShell><Outlet/></DashboardShell>`. Add nav items to `NAV_ITEMS` in `dashboard-shell/nav-items.ts`.
 - **API client:** `src/shared/lib/api.ts` — Eden Treaty typed client (`treaty<App>`). The `App` type is imported from `@my-time/api` (the api package's public export). This gives end-to-end type safety with zero code generation.
+- **Data fetching:** TanStack Query is the one way features handle API data
+  (full guide: `docs/data-fetching.md`; Home Bank is the reference, the other
+  features still use zustand until migrated). The `QueryClient` and its
+  defaults live in `src/app/lib/query-client.ts`; helpers in `src/shared/lib/query/`.
+  1. Data from the API lives only in TanStack Query, never copied into zustand.
+  2. A feature's `api/` segment calls Eden only through `apiQueryOptions` /
+     `apiMutationOptions`, which `unwrap` the response and carry the route's
+     exact error type.
+  3. Query keys start with the feature name (`['home-bank', …]`, defined in
+     `api/keys.ts`); a change invalidates the keys it affects, or writes the
+     server's response with `setQueryData`, never a hand-written refresh.
+  4. Errors are handled by checking `error.status`, which narrows
+     `error.value` to the contracts' error schema; show its `message`, with a
+     fallback for other statuses.
+  5. Zustand is for browser-only state (timers, extension connection, drafts);
+     server-sent events write into the cache with `setQueryData`.
 - **Time-tracker synchronization:** The feature receives session snapshots from
   `/time-tracker/events` through an authenticated fetch SSE stream. Reuse the
   shared token-refresh handler; streaming requests time out connection setup,
@@ -329,6 +345,6 @@ To share code between two slices, move it *down* a layer, don't import sideways.
 1. **Schema:** Add Zod schema(s) to `packages/contracts/src/features/<feature>/`.
 2. **API route:** Create `apps/api/src/features/<feature>/routes.ts` as an Elysia plugin, wire it into `apps/api/src/app.ts`.
 3. **DB (if needed):** Add Drizzle table to `apps/api/src/db/schema/`, run `db:generate` + `db:migrate`.
-4. **Web feature:** Create `apps/web/src/features/<feature>/` with `ui/`, `model/`, `api/` segments and an `index.ts` barrel (copy an existing slice like `time-tracker`).
+4. **Web feature:** Create `apps/web/src/features/<feature>/` with `ui/`, `model/`, `api/` segments and an `index.ts` barrel (copy `home-bank`): `api/` holds query keys, query options and mutation options; `model/` holds the hooks that call `useQuery`/`useMutation` and invalidate; `ui/` calls model hooks only.
 5. **Web page:** Create `apps/web/src/pages/<feature>/ui/<Feature>Page.tsx` + `index.ts`, composing the feature's barrel. Add a thin route in `apps/web/src/app/routes/dashboard/<feature>.tsx` that renders the page, and a nav item to `NAV_ITEMS` in `src/app/ui/dashboard-shell/nav-items.ts`. The route tree regenerates on next `dev` run.
-6. **API calls:** Use `api.<resource>.<method>()` from the Eden Treaty client (`@/shared/lib/api`) inside the feature's `api/` segment — types flow automatically from the `App` type.
+6. **API calls:** In the feature's `api/` segment, wrap `api.<resource>.<method>()` from the Eden Treaty client (`@/shared/lib/api`) in `apiQueryOptions` / `apiMutationOptions` (`@/shared/lib/query`) — data and error types flow automatically from the `App` type. Follow the rules under "Data fetching" above.
