@@ -2,8 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { type RegisterRequest, RegisterRequestSchema } from '@my-time/contracts'
 import { useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
+import { getAuthErrorMessage } from '@/shared/lib/auth-error-message'
 import { tokenStorage } from '@/shared/lib/token-storage'
-import { getAuthErrorMessage } from '../../shared/lib/auth-error-handler'
 import { registerUser } from '../api/register'
 
 export function useRegister() {

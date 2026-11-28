@@ -1,9 +1,10 @@
 name: CI
 
+# Runs once per release, on the dev → main PR. No run on the push to main:
+# the "nazar-dev" ruleset requires these checks with "up to date" enforced,
+# so the merged commit is exactly the tree this PR run already tested.
 on:
   pull_request:
-    branches: [main]
-  push:
     branches: [main]
 
 concurrency:
@@ -37,7 +38,6 @@ jobs:
   # release notes (see "Releasing" in AGENTS.md).
   release-check:
     name: Release version
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -201,6 +201,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: playwright-${{ runner.os }}-
       - run: bunx playwright install --with-deps chromium
         working-directory: apps/web
       # e2e specs mock every API call via page.route(...) — Playwright's own
@@ -279,3 +280,27 @@ jobs:
       # by the same images that run them (scripts/check-observability.ts).
       - run: bun run check:observability
       - run: docker compose -f docker-compose.prod.yml build
+
+  # The one required check in the main ruleset. A job skipped because a job it
+  # needs failed counts as passing there, so this fails unless all succeeded.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs:
+      - lint
+      - release-check
+      - typecheck
+      - extension
+      - test-api
+      - test-web
+      - test-desktop
+      - test-web-e2e
+      - test-cross-client-e2e
+      - build
+      - docker
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: |
+          echo "Some CI jobs did not succeed: ${{ join(needs.*.result, ', ') }}"
+          exit 1

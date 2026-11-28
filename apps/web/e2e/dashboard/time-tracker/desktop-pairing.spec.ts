@@ -1,3 +1,4 @@
+import { AUTH_ERRORS } from '@my-time/contracts'
 import {
 	mockLoginResponse,
 	mockRefreshResponse,
@@ -48,7 +49,9 @@ test('expired requests cannot be approved', async ({
 }) => {
 	await mockDesktopRequest(page, 404)
 	await timeTrackerPage.connectDesktop(DESKTOP_REQUEST_ID)
-	await expect(timeTrackerPage.desktopError).toContainText('expired')
+	await expect(timeTrackerPage.desktopError).toHaveText(
+		AUTH_ERRORS.DESKTOP_PAIRING_EXPIRED.message,
+	)
 	await expect(timeTrackerPage.desktopConnect).toBeHidden()
 })
 
@@ -60,7 +63,9 @@ test('failed approval shows a retry message', async ({
 	await mockDesktopApproval(page, 404)
 	await timeTrackerPage.connectDesktop(DESKTOP_REQUEST_ID)
 	await timeTrackerPage.approveDesktop()
-	await expect(timeTrackerPage.desktopError).toContainText('Unable to connect')
+	await expect(timeTrackerPage.desktopError).toHaveText(
+		AUTH_ERRORS.DESKTOP_PAIRING_NOT_APPROVABLE.message,
+	)
 })
 
 test('web login preserves the pending desktop request', async ({
@@ -124,7 +129,9 @@ test('dismisses an expired request and removes it from the URL', async ({
 }) => {
 	await mockDesktopRequest(page, 404)
 	await timeTrackerPage.connectDesktop(DESKTOP_REQUEST_ID)
-	await expect(timeTrackerPage.desktopError).toContainText('expired')
+	await expect(timeTrackerPage.desktopError).toHaveText(
+		AUTH_ERRORS.DESKTOP_PAIRING_EXPIRED.message,
+	)
 	await timeTrackerPage.desktopDismiss.click()
 	await expect(page).toHaveURL('/dashboard/time-tracker')
 	await expect(timeTrackerPage.desktopCard).toBeHidden()

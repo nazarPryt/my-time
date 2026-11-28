@@ -1,5 +1,5 @@
 {
-	"id": "5e6f02b7-97c7-4fd9-9d08-37169c6923ca",
+	"id": "5cd56f36-fbac-4604-9723-75b55eec9148",
 	"prevId": "d77a7dd7-807e-4c80-8790-bb30932ee08b",
 	"version": "7",
 	"dialect": "postgresql",
@@ -47,28 +47,28 @@
 						}
 					],
 					"isUnique": false,
-					"concurrently": false,
+					"with": {},
 					"method": "btree",
-					"with": {}
+					"concurrently": false
 				}
 			},
 			"foreignKeys": {
 				"blocked_sites_user_id_users_id_fk": {
 					"name": "blocked_sites_user_id_users_id_fk",
 					"tableFrom": "blocked_sites",
-					"tableTo": "users",
 					"columnsFrom": ["user_id"],
+					"tableTo": "users",
 					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
+					"onUpdate": "no action",
+					"onDelete": "cascade"
 				}
 			},
 			"compositePrimaryKeys": {},
 			"uniqueConstraints": {
 				"uq_blocked_sites_user_domain": {
 					"name": "uq_blocked_sites_user_domain",
-					"nullsNotDistinct": false,
-					"columns": ["user_id", "domain"]
+					"columns": ["user_id", "domain"],
+					"nullsNotDistinct": false
 				}
 			},
 			"policies": {},
@@ -141,20 +141,20 @@
 						}
 					],
 					"isUnique": false,
-					"concurrently": false,
+					"with": {},
 					"method": "btree",
-					"with": {}
+					"concurrently": false
 				}
 			},
 			"foreignKeys": {
 				"desktop_pairings_user_id_users_id_fk": {
 					"name": "desktop_pairings_user_id_users_id_fk",
 					"tableFrom": "desktop_pairings",
-					"tableTo": "users",
 					"columnsFrom": ["user_id"],
+					"tableTo": "users",
 					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
+					"onUpdate": "no action",
+					"onDelete": "cascade"
 				}
 			},
 			"compositePrimaryKeys": {},
@@ -204,9 +204,9 @@
 						}
 					],
 					"isUnique": false,
-					"concurrently": false,
+					"with": {},
 					"method": "btree",
-					"with": {}
+					"concurrently": false
 				},
 				"desktop_presence_expiry_idx": {
 					"name": "desktop_presence_expiry_idx",
@@ -219,20 +219,20 @@
 						}
 					],
 					"isUnique": false,
-					"concurrently": false,
+					"with": {},
 					"method": "btree",
-					"with": {}
+					"concurrently": false
 				}
 			},
 			"foreignKeys": {
 				"desktop_presence_user_id_users_id_fk": {
 					"name": "desktop_presence_user_id_users_id_fk",
 					"tableFrom": "desktop_presence",
-					"tableTo": "users",
 					"columnsFrom": ["user_id"],
+					"tableTo": "users",
 					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
+					"onUpdate": "no action",
+					"onDelete": "cascade"
 				}
 			},
 			"compositePrimaryKeys": {},
@@ -306,20 +306,20 @@
 						}
 					],
 					"isUnique": false,
-					"concurrently": false,
+					"with": {},
 					"method": "btree",
-					"with": {}
+					"concurrently": false
 				}
 			},
 			"foreignKeys": {
 				"english_quiz_sentences_topic_id_english_quiz_topics_id_fk": {
 					"name": "english_quiz_sentences_topic_id_english_quiz_topics_id_fk",
 					"tableFrom": "english_quiz_sentences",
-					"tableTo": "english_quiz_topics",
 					"columnsFrom": ["topic_id"],
+					"tableTo": "english_quiz_topics",
 					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
+					"onUpdate": "no action",
+					"onDelete": "cascade"
 				}
 			},
 			"compositePrimaryKeys": {},
@@ -413,404 +413,23 @@
 				"extension_tokens_user_id_users_id_fk": {
 					"name": "extension_tokens_user_id_users_id_fk",
 					"tableFrom": "extension_tokens",
-					"tableTo": "users",
 					"columnsFrom": ["user_id"],
+					"tableTo": "users",
 					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
+					"onUpdate": "no action",
+					"onDelete": "cascade"
 				}
 			},
 			"compositePrimaryKeys": {},
 			"uniqueConstraints": {
 				"extension_tokens_token_unique": {
 					"name": "extension_tokens_token_unique",
-					"nullsNotDistinct": false,
-					"columns": ["token"]
+					"columns": ["token"],
+					"nullsNotDistinct": false
 				}
 			},
 			"policies": {},
 			"checkConstraints": {},
-			"isRLSEnabled": false
-		},
-		"public.bank_accounts": {
-			"name": "bank_accounts",
-			"schema": "",
-			"columns": {
-				"id": {
-					"name": "id",
-					"type": "uuid",
-					"primaryKey": true,
-					"notNull": true,
-					"default": "gen_random_uuid()"
-				},
-				"user_id": {
-					"name": "user_id",
-					"type": "uuid",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"name": {
-					"name": "name",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"currency": {
-					"name": "currency",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": true,
-					"default": "'EUR'"
-				},
-				"opening_balance_minor": {
-					"name": "opening_balance_minor",
-					"type": "bigint",
-					"primaryKey": false,
-					"notNull": true,
-					"default": 0
-				},
-				"is_default": {
-					"name": "is_default",
-					"type": "boolean",
-					"primaryKey": false,
-					"notNull": true,
-					"default": false
-				},
-				"created_at": {
-					"name": "created_at",
-					"type": "timestamp",
-					"primaryKey": false,
-					"notNull": true,
-					"default": "now()"
-				},
-				"updated_at": {
-					"name": "updated_at",
-					"type": "timestamp",
-					"primaryKey": false,
-					"notNull": true,
-					"default": "now()"
-				}
-			},
-			"indexes": {
-				"uq_bank_accounts_user_name": {
-					"name": "uq_bank_accounts_user_name",
-					"columns": [
-						{
-							"expression": "user_id",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						},
-						{
-							"expression": "lower(\"name\")",
-							"asc": true,
-							"isExpression": true,
-							"nulls": "last"
-						}
-					],
-					"isUnique": true,
-					"concurrently": false,
-					"method": "btree",
-					"with": {}
-				},
-				"uq_bank_accounts_user_default": {
-					"name": "uq_bank_accounts_user_default",
-					"columns": [
-						{
-							"expression": "user_id",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						}
-					],
-					"isUnique": true,
-					"where": "\"bank_accounts\".\"is_default\"",
-					"concurrently": false,
-					"method": "btree",
-					"with": {}
-				}
-			},
-			"foreignKeys": {
-				"bank_accounts_user_id_users_id_fk": {
-					"name": "bank_accounts_user_id_users_id_fk",
-					"tableFrom": "bank_accounts",
-					"tableTo": "users",
-					"columnsFrom": ["user_id"],
-					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
-				}
-			},
-			"compositePrimaryKeys": {},
-			"uniqueConstraints": {},
-			"policies": {},
-			"checkConstraints": {},
-			"isRLSEnabled": false
-		},
-		"public.bank_categories": {
-			"name": "bank_categories",
-			"schema": "",
-			"columns": {
-				"id": {
-					"name": "id",
-					"type": "uuid",
-					"primaryKey": true,
-					"notNull": true,
-					"default": "gen_random_uuid()"
-				},
-				"user_id": {
-					"name": "user_id",
-					"type": "uuid",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"name": {
-					"name": "name",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"kind": {
-					"name": "kind",
-					"type": "bank_transaction_kind",
-					"typeSchema": "public",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"created_at": {
-					"name": "created_at",
-					"type": "timestamp",
-					"primaryKey": false,
-					"notNull": true,
-					"default": "now()"
-				}
-			},
-			"indexes": {
-				"uq_bank_categories_user_kind_name": {
-					"name": "uq_bank_categories_user_kind_name",
-					"columns": [
-						{
-							"expression": "user_id",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						},
-						{
-							"expression": "kind",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						},
-						{
-							"expression": "lower(\"name\")",
-							"asc": true,
-							"isExpression": true,
-							"nulls": "last"
-						}
-					],
-					"isUnique": true,
-					"concurrently": false,
-					"method": "btree",
-					"with": {}
-				}
-			},
-			"foreignKeys": {
-				"bank_categories_user_id_users_id_fk": {
-					"name": "bank_categories_user_id_users_id_fk",
-					"tableFrom": "bank_categories",
-					"tableTo": "users",
-					"columnsFrom": ["user_id"],
-					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
-				}
-			},
-			"compositePrimaryKeys": {},
-			"uniqueConstraints": {},
-			"policies": {},
-			"checkConstraints": {},
-			"isRLSEnabled": false
-		},
-		"public.bank_transactions": {
-			"name": "bank_transactions",
-			"schema": "",
-			"columns": {
-				"id": {
-					"name": "id",
-					"type": "uuid",
-					"primaryKey": true,
-					"notNull": true,
-					"default": "gen_random_uuid()"
-				},
-				"user_id": {
-					"name": "user_id",
-					"type": "uuid",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"account_id": {
-					"name": "account_id",
-					"type": "uuid",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"category_id": {
-					"name": "category_id",
-					"type": "uuid",
-					"primaryKey": false,
-					"notNull": false
-				},
-				"kind": {
-					"name": "kind",
-					"type": "bank_transaction_kind",
-					"typeSchema": "public",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"amount_minor": {
-					"name": "amount_minor",
-					"type": "bigint",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"occurred_on": {
-					"name": "occurred_on",
-					"type": "date",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"note": {
-					"name": "note",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": false
-				},
-				"source": {
-					"name": "source",
-					"type": "bank_transaction_source",
-					"typeSchema": "public",
-					"primaryKey": false,
-					"notNull": true,
-					"default": "'web'"
-				},
-				"telegram_message_id": {
-					"name": "telegram_message_id",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": false
-				},
-				"created_at": {
-					"name": "created_at",
-					"type": "timestamp",
-					"primaryKey": false,
-					"notNull": true,
-					"default": "now()"
-				},
-				"updated_at": {
-					"name": "updated_at",
-					"type": "timestamp",
-					"primaryKey": false,
-					"notNull": true,
-					"default": "now()"
-				}
-			},
-			"indexes": {
-				"idx_bank_transactions_user_occurred_on": {
-					"name": "idx_bank_transactions_user_occurred_on",
-					"columns": [
-						{
-							"expression": "user_id",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						},
-						{
-							"expression": "occurred_on",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						}
-					],
-					"isUnique": false,
-					"concurrently": false,
-					"method": "btree",
-					"with": {}
-				},
-				"idx_bank_transactions_account_id": {
-					"name": "idx_bank_transactions_account_id",
-					"columns": [
-						{
-							"expression": "account_id",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						}
-					],
-					"isUnique": false,
-					"concurrently": false,
-					"method": "btree",
-					"with": {}
-				},
-				"uq_bank_transactions_user_telegram_message": {
-					"name": "uq_bank_transactions_user_telegram_message",
-					"columns": [
-						{
-							"expression": "user_id",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						},
-						{
-							"expression": "telegram_message_id",
-							"isExpression": false,
-							"asc": true,
-							"nulls": "last"
-						}
-					],
-					"isUnique": true,
-					"concurrently": false,
-					"method": "btree",
-					"with": {}
-				}
-			},
-			"foreignKeys": {
-				"bank_transactions_user_id_users_id_fk": {
-					"name": "bank_transactions_user_id_users_id_fk",
-					"tableFrom": "bank_transactions",
-					"tableTo": "users",
-					"columnsFrom": ["user_id"],
-					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
-				},
-				"bank_transactions_account_id_bank_accounts_id_fk": {
-					"name": "bank_transactions_account_id_bank_accounts_id_fk",
-					"tableFrom": "bank_transactions",
-					"tableTo": "bank_accounts",
-					"columnsFrom": ["account_id"],
-					"columnsTo": ["id"],
-					"onDelete": "no action",
-					"onUpdate": "no action"
-				},
-				"bank_transactions_category_id_bank_categories_id_fk": {
-					"name": "bank_transactions_category_id_bank_categories_id_fk",
-					"tableFrom": "bank_transactions",
-					"tableTo": "bank_categories",
-					"columnsFrom": ["category_id"],
-					"columnsTo": ["id"],
-					"onDelete": "set null",
-					"onUpdate": "no action"
-				}
-			},
-			"compositePrimaryKeys": {},
-			"uniqueConstraints": {},
-			"policies": {},
-			"checkConstraints": {
-				"bank_transactions_amount_positive": {
-					"name": "bank_transactions_amount_positive",
-					"value": "\"bank_transactions\".\"amount_minor\" > 0"
-				}
-			},
 			"isRLSEnabled": false
 		},
 		"public.permesso_checks": {
@@ -869,11 +488,11 @@
 				"permesso_checks_user_id_users_id_fk": {
 					"name": "permesso_checks_user_id_users_id_fk",
 					"tableFrom": "permesso_checks",
-					"tableTo": "users",
 					"columnsFrom": ["user_id"],
+					"tableTo": "users",
 					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
+					"onUpdate": "no action",
+					"onDelete": "cascade"
 				}
 			},
 			"compositePrimaryKeys": {},
@@ -969,24 +588,24 @@
 				"permesso_subscriptions_user_id_users_id_fk": {
 					"name": "permesso_subscriptions_user_id_users_id_fk",
 					"tableFrom": "permesso_subscriptions",
-					"tableTo": "users",
 					"columnsFrom": ["user_id"],
+					"tableTo": "users",
 					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
+					"onUpdate": "no action",
+					"onDelete": "cascade"
 				}
 			},
 			"compositePrimaryKeys": {},
 			"uniqueConstraints": {
 				"permesso_subscriptions_user_id_unique": {
 					"name": "permesso_subscriptions_user_id_unique",
-					"nullsNotDistinct": false,
-					"columns": ["user_id"]
+					"columns": ["user_id"],
+					"nullsNotDistinct": false
 				},
 				"permesso_subscriptions_telegram_link_token_unique": {
 					"name": "permesso_subscriptions_telegram_link_token_unique",
-					"nullsNotDistinct": false,
-					"columns": ["telegram_link_token"]
+					"columns": ["telegram_link_token"],
+					"nullsNotDistinct": false
 				}
 			},
 			"policies": {},
@@ -1035,19 +654,19 @@
 				"refresh_tokens_user_id_users_id_fk": {
 					"name": "refresh_tokens_user_id_users_id_fk",
 					"tableFrom": "refresh_tokens",
-					"tableTo": "users",
 					"columnsFrom": ["user_id"],
+					"tableTo": "users",
 					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
+					"onUpdate": "no action",
+					"onDelete": "cascade"
 				}
 			},
 			"compositePrimaryKeys": {},
 			"uniqueConstraints": {
 				"refresh_tokens_token_unique": {
 					"name": "refresh_tokens_token_unique",
-					"nullsNotDistinct": false,
-					"columns": ["token"]
+					"columns": ["token"],
+					"nullsNotDistinct": false
 				}
 			},
 			"policies": {},
@@ -1117,9 +736,9 @@
 						}
 					],
 					"isUnique": false,
-					"concurrently": false,
+					"with": {},
 					"method": "btree",
-					"with": {}
+					"concurrently": false
 				},
 				"idx_time_sessions_user_started": {
 					"name": "idx_time_sessions_user_started",
@@ -1138,9 +757,9 @@
 						}
 					],
 					"isUnique": false,
-					"concurrently": false,
+					"with": {},
 					"method": "btree",
-					"with": {}
+					"concurrently": false
 				},
 				"idx_time_sessions_one_active_per_user": {
 					"name": "idx_time_sessions_one_active_per_user",
@@ -1153,21 +772,21 @@
 						}
 					],
 					"isUnique": true,
-					"where": "\"time_sessions\".\"ended_at\" is null and \"time_sessions\".\"abandoned_at\" is null",
-					"concurrently": false,
+					"with": {},
 					"method": "btree",
-					"with": {}
+					"where": "\"time_sessions\".\"ended_at\" is null and \"time_sessions\".\"abandoned_at\" is null",
+					"concurrently": false
 				}
 			},
 			"foreignKeys": {
 				"time_sessions_user_id_users_id_fk": {
 					"name": "time_sessions_user_id_users_id_fk",
 					"tableFrom": "time_sessions",
-					"tableTo": "users",
 					"columnsFrom": ["user_id"],
+					"tableTo": "users",
 					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
+					"onUpdate": "no action",
+					"onDelete": "cascade"
 				}
 			},
 			"compositePrimaryKeys": {},
@@ -1232,8 +851,8 @@
 			"uniqueConstraints": {
 				"users_email_unique": {
 					"name": "users_email_unique",
-					"nullsNotDistinct": false,
-					"columns": ["email"]
+					"columns": ["email"],
+					"nullsNotDistinct": false
 				}
 			},
 			"policies": {},
@@ -1284,19 +903,19 @@
 				"workout_goals_user_id_users_id_fk": {
 					"name": "workout_goals_user_id_users_id_fk",
 					"tableFrom": "workout_goals",
-					"tableTo": "users",
 					"columnsFrom": ["user_id"],
+					"tableTo": "users",
 					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
+					"onUpdate": "no action",
+					"onDelete": "cascade"
 				}
 			},
 			"compositePrimaryKeys": {},
 			"uniqueConstraints": {
 				"workout_goals_user_id_exercise_type_unique": {
 					"name": "workout_goals_user_id_exercise_type_unique",
-					"nullsNotDistinct": false,
-					"columns": ["user_id", "exercise_type"]
+					"columns": ["user_id", "exercise_type"],
+					"nullsNotDistinct": false
 				}
 			},
 			"policies": {},
@@ -1353,9 +972,9 @@
 						}
 					],
 					"isUnique": false,
-					"concurrently": false,
+					"with": {},
 					"method": "btree",
-					"with": {}
+					"concurrently": false
 				},
 				"idx_workout_sets_user_exercise": {
 					"name": "idx_workout_sets_user_exercise",
@@ -1374,20 +993,20 @@
 						}
 					],
 					"isUnique": false,
-					"concurrently": false,
+					"with": {},
 					"method": "btree",
-					"with": {}
+					"concurrently": false
 				}
 			},
 			"foreignKeys": {
 				"workout_sets_user_id_users_id_fk": {
 					"name": "workout_sets_user_id_users_id_fk",
 					"tableFrom": "workout_sets",
-					"tableTo": "users",
 					"columnsFrom": ["user_id"],
+					"tableTo": "users",
 					"columnsTo": ["id"],
-					"onDelete": "cascade",
-					"onUpdate": "no action"
+					"onUpdate": "no action",
+					"onDelete": "cascade"
 				}
 			},
 			"compositePrimaryKeys": {},
@@ -1398,16 +1017,6 @@
 		}
 	},
 	"enums": {
-		"public.bank_transaction_kind": {
-			"name": "bank_transaction_kind",
-			"schema": "public",
-			"values": ["income", "expense"]
-		},
-		"public.bank_transaction_source": {
-			"name": "bank_transaction_source",
-			"schema": "public",
-			"values": ["web", "telegram"]
-		},
 		"public.permesso_check_trigger": {
 			"name": "permesso_check_trigger",
 			"schema": "public",
@@ -1420,10 +1029,10 @@
 		}
 	},
 	"schemas": {},
+	"views": {},
 	"sequences": {},
 	"roles": {},
 	"policies": {},
-	"views": {},
 	"_meta": {
 		"columns": {},
 		"schemas": {},

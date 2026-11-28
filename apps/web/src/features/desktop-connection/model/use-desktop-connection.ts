@@ -1,7 +1,8 @@
+import { AUTH_ERRORS } from '@my-time/contracts'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { getAuthErrorMessage } from '@/shared/lib/auth-error-message'
 import { desktopConnectionMutations } from '../api/mutations'
 import { desktopConnectionQueries } from '../api/queries'
-import { ERRORS } from './error-messages'
 
 export type DesktopRequest = { confirmationCode: string; email: string }
 
@@ -19,8 +20,12 @@ export function useDesktopConnection(
 	const approve = useMutation(desktopConnectionMutations.approve)
 
 	function error(): string {
-		if (approve.isError) return ERRORS.approve
-		if (request.isError) return ERRORS.load
+		if (approve.error) return getAuthErrorMessage(approve.error.value)
+		if (request.error)
+			return getAuthErrorMessage(
+				request.error.value,
+				AUTH_ERRORS.DESKTOP_PAIRING_EXPIRED.message,
+			)
 		return ''
 	}
 

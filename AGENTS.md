@@ -141,7 +141,9 @@ versions for their update prompts.
   the whole release, notes and the `dev → main` PR included.
 - CI's `Release version` job (`bun run release:check`) fails a PR into main
   whose version isn't newer than main's or lacks a newest notes entry.
-- After the merge passes CI on main, `.github/workflows/release.yml` creates
+- CI runs once, on the release PR; the push to main doesn't re-run it (the
+  ruleset requires its checks on an up-to-date PR). On that push
+  `.github/workflows/release.yml` creates
   the tag and GitHub Release, then fast-forwards `dev` to `main` so it gets
   the PR's merge commit. Pull `dev` locally afterwards. If `dev` gained
   commits meanwhile, the job only warns; merge `main` into `dev` by hand.

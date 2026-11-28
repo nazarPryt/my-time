@@ -138,8 +138,15 @@
 		{
 			"idx": 19,
 			"version": "7",
-			"when": 1795732208901,
-			"tag": "0019_hard_salo",
+			"when": 1795795542930,
+			"tag": "0019_lowercase-user-emails",
+			"breakpoints": true
+		},
+		{
+			"idx": 20,
+			"version": "7",
+			"when": 1795861205769,
+			"tag": "0020_hard_salo",
 			"breakpoints": true
 		}
 	]
