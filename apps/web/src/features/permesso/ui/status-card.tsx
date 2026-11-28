@@ -52,7 +52,7 @@ export function StatusCard({ status, checking, onCheck }: Props) {
 function LastChecked({
 	checkedAt,
 }: {
-	checkedAt: PermessoStatusResponse['lastCheckedAt'] | Date
+	checkedAt: PermessoStatusResponse['lastCheckedAt']
 }) {
 	if (!checkedAt) return null
 

@@ -2,6 +2,7 @@ import {
 	CLIENT_ERROR_REPORTS,
 	type Counts,
 	FEATURE_REQUESTS,
+	HOME_BANK_CHANGES,
 } from '../traffic/traffic'
 
 /**
@@ -104,5 +105,23 @@ export const EXPECTATIONS: Expectation[] = [
 		panel: 'Failed logins and refresh failures',
 		reduce: 'rows',
 		expected: (c) => c.loginFailed + c.refreshFailed,
+	},
+	{
+		dashboard: 'my-time-activity',
+		panel: 'Home Bank transactions',
+		reduce: { sumBy: 'kind' },
+		expected: (c) => ({
+			expense: HOME_BANK_CHANGES.created.expense * c.users,
+			income: HOME_BANK_CHANGES.created.income * c.users,
+		}),
+	},
+	{
+		dashboard: 'my-time-activity',
+		panel: 'Home Bank edits and deletes',
+		reduce: { sumBy: 'action' },
+		expected: (c) => ({
+			updated: HOME_BANK_CHANGES.updated * c.users,
+			deleted: HOME_BANK_CHANGES.deleted * c.users,
+		}),
 	},
 ]

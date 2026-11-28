@@ -10,5 +10,7 @@ const client = treaty<App>(WEB_CONFIG.API_URL, {
 		return token ? { authorization: `Bearer ${token}` } : {}
 	},
 	fetcher: fetchWithRefresh,
+	// The contracts type dates as strings; without this Eden turns them into Date objects.
+	parseDate: false,
 })
 export const api = client.api.v1

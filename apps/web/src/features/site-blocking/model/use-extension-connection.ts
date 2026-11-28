@@ -1,6 +1,8 @@
 import { EXTENSION_VERSION } from '@my-time/contracts'
+import { useMutation } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useShallow } from 'zustand/react/shallow'
+import { siteBlockingMutations } from '../api/mutations'
 import {
 	EXTENSION_MESSAGE,
 	type ExtensionStatusReply,
@@ -35,22 +37,42 @@ function startWatching() {
 	})
 }
 
+/** Connect asks the API for a token, then hands it to the extension. */
+function useConnect() {
+	const createToken = useMutation(siteBlockingMutations.createExtensionToken)
+	const link = useMutation({
+		mutationFn: (token: string) => useExtensionStore.getState().link(token),
+	})
+	const connecting = createToken.isPending || link.isPending
+
+	return {
+		connecting,
+		connectFailed: createToken.isError || link.isError,
+		connect: () => {
+			if (connecting) return
+			if (link.isError) link.reset()
+			createToken.mutate(undefined, {
+				onSuccess: ({ token }) => link.mutate(token),
+			})
+		},
+	}
+}
+
 /** Everything the Site Blocking page needs to show and drive the extension. */
 export function useExtensionConnection() {
 	useEffect(startWatching, [])
+	const connection = useConnect()
 
 	const state = useExtensionStore(
 		useShallow((s) => ({
 			status: s.status,
 			installedVersion: s.installedVersion,
-			connecting: s.connecting,
-			connectFailed: s.connectFailed,
-			connect: s.connect,
 		})),
 	)
 
 	return {
 		...state,
+		...connection,
 		updateAvailable: isUpdateAvailable(state, EXTENSION_VERSION),
 		latestVersion: EXTENSION_VERSION,
 	}

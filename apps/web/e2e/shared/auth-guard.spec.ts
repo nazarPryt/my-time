@@ -10,6 +10,7 @@ import { DASHBOARD_PATH, HomePage } from '../dashboard/home/home-page'
 import { mockWorkoutProgress } from '../dashboard/workout/workout.mocks'
 import { seedAccessToken } from '../support/access-token'
 import { expect, test } from '../support/base.fixtures'
+import { mockFeatureFlags } from '../support/feature-flags.mocks'
 import { mockReleasesSeen } from '../support/releases.mocks'
 
 const DASHBOARD_URL = new RegExp(`${DASHBOARD_PATH}?$`)
@@ -23,6 +24,8 @@ test.describe('Auth guard', () => {
 	test('unauthenticated: /dashboard redirects to login', async ({ page }) => {
 		await mockAuthenticatedAccount(page)
 		await mockRefreshResponse(page, 401)
+		// The dashboard loads flags alongside the session check.
+		await mockFeatureFlags(page)
 		await page.goto(DASHBOARD_PATH)
 		await expect(page).toHaveURL(LOGIN_PATH)
 	})
@@ -34,6 +37,7 @@ test.describe('Auth guard', () => {
 			await mockTimeTrackerWeekly(page)
 			await mockWorkoutProgress(page)
 			await mockReleasesSeen(page)
+			await mockFeatureFlags(page)
 		})
 
 		for (const path of ['/', LOGIN_PATH, REGISTER_PATH] as const) {

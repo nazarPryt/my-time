@@ -1,8 +1,5 @@
-import type {
-	SessionResponse,
-	TimerSnapshot,
-	TodaySummaryResponse,
-} from '@my-time/contracts'
+import type { SessionResponse, TimerSnapshot } from '@my-time/contracts'
+import type { QueryClient } from '@tanstack/react-query'
 
 export type TimeChartEntry = {
 	date: string
@@ -20,20 +17,17 @@ export type DesktopStatus =
 export interface TimeTrackerState {
 	desktopStatus: DesktopStatus
 	applyDesktopPresence(connected: boolean): void
-	activeSession: SessionResponse | null
-	todaySummary: TodaySummaryResponse | null
 	loading: boolean
 	submitting: boolean
 	elapsed: number
 	dailySeconds: number | null
 	error: string | null
-	weeklyData: TimeChartEntry[]
-	weeklyLoading: boolean
 	applySnapshot(
 		activeSession: SessionResponse | null,
 		timer?: TimerSnapshot,
 	): void
-	beginSync(signal: AbortSignal): void
+	/** Starts a new owner whose confirmed state goes into `queryClient`. */
+	beginSync(signal: AbortSignal, queryClient: QueryClient): void
 	endSync(): void
 	disconnectStream(): void
 	refreshSummary(signal?: AbortSignal): Promise<void>
@@ -41,7 +35,6 @@ export interface TimeTrackerState {
 	startWork(): Promise<void>
 	stopWork(): Promise<void>
 	abandonSession(id: string): Promise<void>
-	loadWeekly(signal?: AbortSignal): Promise<void>
 }
 
 export type SetTrackerState = (state: Partial<TimeTrackerState>) => void

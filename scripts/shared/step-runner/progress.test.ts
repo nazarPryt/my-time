@@ -4,6 +4,7 @@ import {
 	fit,
 	formatDuration,
 	lastLine,
+	link,
 	progressBar,
 	renderLines,
 	type StepState,
@@ -126,5 +127,15 @@ describe('renderLines', () => {
 		expect(lines.length).toBeLessThanOrEqual(12)
 		expect(lines.some((line) => line.includes('Step 20'))).toBe(true)
 		expect(lines.some((line) => line.includes('Step 0 '))).toBe(false)
+	})
+})
+
+describe('link', () => {
+	test('wraps blue underlined text in an OSC 8 hyperlink that takes the text width', () => {
+		const text = link('http://localhost:5173')
+		expect(text).toBe(
+			'\x1b]8;;http://localhost:5173\x1b\\\x1b[34;4mhttp://localhost:5173\x1b[0m\x1b]8;;\x1b\\',
+		)
+		expect(Bun.stringWidth(text)).toBe('http://localhost:5173'.length)
 	})
 })

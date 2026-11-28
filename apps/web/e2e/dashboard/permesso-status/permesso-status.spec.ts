@@ -1,3 +1,4 @@
+import { PERMESSO_ERRORS } from '@my-time/contracts'
 import { expect, test } from './permesso-status.fixtures'
 import {
 	API_PERMESSO,
@@ -143,6 +144,24 @@ test.describe('Permesso status', () => {
 		await permessoPage.checkButton.click()
 		await expect(permessoPage.error).toHaveCount(0)
 	})
+	test('a check without a practice number shows the server reason', async ({
+		page,
+		permessoPage,
+	}) => {
+		await mockPermessoStatus(page, MOCK_PERMESSO_CHECKED)
+		await mockPermessoHistory(page, MOCK_PERMESSO_HISTORY)
+		await mockPermessoResponse(
+			page,
+			API_PERMESSO_CHECK,
+			PERMESSO_ERRORS.PRACTICE_NUMBER_REQUIRED_FOR_CHECK,
+			409,
+		)
+		await permessoPage.goto()
+		await permessoPage.checkButton.click()
+		await expect(permessoPage.error).toHaveText(
+			PERMESSO_ERRORS.PRACTICE_NUMBER_REQUIRED_FOR_CHECK.message,
+		)
+	})
 	test('renders a failed scheduled check from history', async ({
 		page,
 		permessoPage,
@@ -275,6 +294,22 @@ test.describe('Permesso status', () => {
 		await expect(permessoPage.telegramConnect).toBeEnabled()
 		await expect(permessoPage.telegramError).toHaveCount(0)
 	})
+	test('Telegram not configured on the server shows that reason', async ({
+		page,
+		permessoPage,
+	}) => {
+		await mockPermessoResponse(
+			page,
+			API_PERMESSO_LINK,
+			PERMESSO_ERRORS.TELEGRAM_NOT_CONFIGURED,
+			503,
+		)
+		await permessoPage.goto()
+		await permessoPage.telegramConnect.click()
+		await expect(permessoPage.telegramError).toHaveText(
+			PERMESSO_ERRORS.TELEGRAM_NOT_CONFIGURED.message,
+		)
+	})
 	test('disconnecting Telegram requires confirmation and recovers after failure', async ({
 		page,
 		permessoPage,
@@ -380,6 +415,7 @@ test.describe('Permesso status', () => {
 		await expect(permessoPage.error).toHaveText(
 			'Failed to load permesso status',
 		)
+		await expect(permessoPage.loading).toHaveCount(0)
 		await mockPermessoStatus(page)
 		await permessoPage.navLink('settings').click()
 		await page.goto(PERMESSO_PATH)

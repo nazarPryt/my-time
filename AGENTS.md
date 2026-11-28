@@ -15,6 +15,10 @@ All commands run from the monorepo root using `bun`.
 # Dev servers
 bun run web:dev          # Vite dev server (http://localhost:5173)
 bun run api:dev          # Bun/Elysia API with --watch (http://localhost:3000)
+bun run dev              # Docker → .env → Postgres → api + web + quiz, with a live step list
+bun run dev:unleash      # …plus feature flags from a local Unleash (http://localhost:4242)
+bun run dev:grafana      # …plus Grafana/Loki/Prometheus watching the dev servers (http://localhost:3001)
+bun run dev:all          # …with both (scripts/dev/; flags: --unleash --grafana)
 bun run extension:dev    # Browser extension (WXT)
 bun run quiz:dev         # English quiz micro frontend alone (http://localhost:5174/remotes/english-quiz/)
 bun run gnome-time-tracker:build   # GNOME time-tracker extension (Ubuntu / GNOME 46)
@@ -240,6 +244,18 @@ the Module Federation runtime. Full guide: `docs/micro-frontends.md`.
   the origin, token and refresh); request/response shapes still come from
   `@my-time/contracts`.
 
+### Feature flags
+
+Unfinished features hide behind per-user flags; full guide: `docs/feature-flags.md`.
+
+- Flag names live in `FEATURE_FLAGS` (`@my-time/contracts`). The API reads them
+  only through `FeatureFlagProvider` (`apps/api/src/shared/feature-flags/`).
+  `unleash-provider.ts` is the only file allowed to import `unleash-client`.
+- Flagged API routes use `featureMacro` (`{ feature: '<flag>' }`), which
+  answers 404 while the flag is off. Web hides nav items with `flag` and
+  guards routes with `requireFeatureFlag`. The API guard is what protects data.
+- Tests and local dev use the memory provider (`FEATURE_FLAG_PROVIDER=memory`).
+
 ### Date & time
 
 Always use **`date-fns`** (installed in both `apps/api` and `apps/web`) for any date/time formatting, parsing, comparison, or manipulation. Never use raw `Date` methods like `toLocaleDateString` or `toLocaleTimeString`.
@@ -297,6 +313,22 @@ To share code between two slices, move it *down* a layer, don't import sideways.
   sidebar + mobile nav; the layout route `src/app/routes/dashboard.tsx` renders
   `<DashboardShell><Outlet/></DashboardShell>`. Add nav items to `NAV_ITEMS` in `dashboard-shell/nav-items.ts`.
 - **API client:** `src/shared/lib/api.ts` — Eden Treaty typed client (`treaty<App>`). The `App` type is imported from `@my-time/api` (the api package's public export). This gives end-to-end type safety with zero code generation.
+- **Data fetching:** TanStack Query is the one way features handle API data
+  (full guide: `docs/data-fetching.md`; Home Bank is the reference, and every
+  web feature uses it). The `QueryClient` and its
+  defaults live in `src/app/lib/query-client.ts`; helpers in `src/shared/lib/query/`.
+  1. Data from the API lives only in TanStack Query, never copied into zustand.
+  2. A feature's `api/` segment calls Eden only through `apiQueryOptions` /
+     `apiMutationOptions`, which `unwrap` the response and carry the route's
+     exact error type.
+  3. Query keys start with the feature name (`['home-bank', …]`, defined in
+     `api/keys.ts`); a change invalidates the keys it affects, or writes the
+     server's response with `setQueryData`, never a hand-written refresh.
+  4. Errors are handled by checking `error.status`, which narrows
+     `error.value` to the contracts' error schema; show its `message`, with a
+     fallback for other statuses.
+  5. Zustand is for browser-only state (timers, extension connection, drafts);
+     server-sent events write into the cache with `setQueryData`.
 - **Time-tracker synchronization:** The feature receives session snapshots from
   `/time-tracker/events` through an authenticated fetch SSE stream. Reuse the
   shared token-refresh handler; streaming requests time out connection setup,
@@ -319,6 +351,6 @@ To share code between two slices, move it *down* a layer, don't import sideways.
 1. **Schema:** Add Zod schema(s) to `packages/contracts/src/features/<feature>/`.
 2. **API route:** Create `apps/api/src/features/<feature>/routes.ts` as an Elysia plugin, wire it into `apps/api/src/app.ts`.
 3. **DB (if needed):** Add Drizzle table to `apps/api/src/db/schema/`, run `db:generate` + `db:migrate`.
-4. **Web feature:** Create `apps/web/src/features/<feature>/` with `ui/`, `model/`, `api/` segments and an `index.ts` barrel (copy an existing slice like `time-tracker`).
+4. **Web feature:** Create `apps/web/src/features/<feature>/` with `ui/`, `model/`, `api/` segments and an `index.ts` barrel (copy `home-bank`): `api/` holds query keys, query options and mutation options; `model/` holds the hooks that call `useQuery`/`useMutation` and invalidate; `ui/` calls model hooks only.
 5. **Web page:** Create `apps/web/src/pages/<feature>/ui/<Feature>Page.tsx` + `index.ts`, composing the feature's barrel. Add a thin route in `apps/web/src/app/routes/dashboard/<feature>.tsx` that renders the page, and a nav item to `NAV_ITEMS` in `src/app/ui/dashboard-shell/nav-items.ts`. The route tree regenerates on next `dev` run.
-6. **API calls:** Use `api.<resource>.<method>()` from the Eden Treaty client (`@/shared/lib/api`) inside the feature's `api/` segment — types flow automatically from the `App` type.
+6. **API calls:** In the feature's `api/` segment, wrap `api.<resource>.<method>()` from the Eden Treaty client (`@/shared/lib/api`) in `apiQueryOptions` / `apiMutationOptions` (`@/shared/lib/query`) — data and error types flow automatically from the `App` type. Follow the rules under "Data fetching" above.

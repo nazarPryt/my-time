@@ -1,8 +1,10 @@
-import { checkDatabaseHealth } from '@db/connect'
 import cors from '@elysiajs/cors'
 import { authPlugin } from '@features/auth/routes'
 import { clientErrorsPlugin } from '@features/client-errors/routes'
 import { englishQuizPlugin } from '@features/english-quiz/routes'
+import { featureFlagsPlugin } from '@features/feature-flags/routes'
+import { healthPlugin } from '@features/health/routes'
+import { homeBankPlugin } from '@features/home-bank/routes'
 import { permessoPlugin } from '@features/permesso/routes'
 import { releasesPlugin } from '@features/releases/routes'
 import { siteBlockingPlugin } from '@features/site-blocking/routes'
@@ -30,13 +32,9 @@ export const app = new Elysia({ prefix: API_PREFIX })
 	.use(releasesPlugin)
 	.use(englishQuizPlugin)
 	.use(clientErrorsPlugin)
+	.use(featureFlagsPlugin)
+	.use(homeBankPlugin)
+	.use(healthPlugin)
 	.get('/', () => '✅ my-time api — up and running')
-	.get('/health', async ({ status }) =>
-		(await checkDatabaseHealth())
-			? { status: 'ok' as const }
-			: status('Service Unavailable', {
-					status: 'database unavailable' as const,
-				}),
-	)
 
 export type App = typeof app
