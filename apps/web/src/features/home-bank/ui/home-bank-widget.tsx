@@ -11,6 +11,7 @@ import { AccountCards } from './account-cards'
 import { AccountDialog, type AccountDialogTarget } from './account-dialog'
 import { ErrorWithRetry } from './error-with-retry'
 import { FirstAccountCard } from './first-account-card'
+import { HomeBankLayout } from './home-bank-layout'
 import { HomeBankSkeleton } from './home-bank-skeleton'
 import { MonthSkeleton } from './month-skeleton'
 import { MonthSummary } from './month-summary'
@@ -37,96 +38,92 @@ export function HomeBankWidget() {
 	const inlineError = bank.error ?? deletes.error
 
 	return (
-		<div data-testid={T.page} className="h-full flex flex-col">
-			<header className="h-14 flex items-center justify-between gap-4 px-4 sm:px-8 border-b border-border shrink-0">
-				<h1 className="text-sm font-semibold text-foreground tracking-tight">
-					Home Bank
-				</h1>
-				{hasAccounts && (
-					<Button
-						size="sm"
-						data-testid={T.addTransaction}
-						onClick={() => setTransactionTarget('add')}
-					>
-						<Plus />
-						Add
-					</Button>
-				)}
-			</header>
-
-			<div className="flex-1 overflow-auto p-4 sm:p-8">
-				<div className="max-w-3xl mx-auto space-y-4 sm:space-y-6">
-					{bank.status === 'loading' ? (
-						<HomeBankSkeleton />
-					) : bank.status === 'error' ? (
-						<ErrorWithRetry
-							testId={T.error}
-							retryTestId={T.retry}
-							onRetry={bank.retry}
+		<>
+			<HomeBankLayout
+				data-testid={T.page}
+				actions={
+					hasAccounts && (
+						<Button
+							size="sm"
+							data-testid={T.addTransaction}
+							onClick={() => setTransactionTarget('add')}
 						>
-							{bank.error}
-						</ErrorWithRetry>
-					) : bank.accounts.length === 0 ? (
-						<FirstAccountCard />
-					) : (
-						<>
-							<AccountCards
-								accounts={bank.accounts}
-								onAdd={() => setAccountTarget('create')}
-								onRename={setAccountTarget}
-								onDelete={setDeletingAccount}
+							<Plus />
+							Add
+						</Button>
+					)
+				}
+			>
+				{bank.status === 'loading' ? (
+					<HomeBankSkeleton />
+				) : bank.status === 'error' ? (
+					<ErrorWithRetry
+						testId={T.error}
+						retryTestId={T.retry}
+						onRetry={bank.retry}
+					>
+						{bank.error}
+					</ErrorWithRetry>
+				) : bank.accounts.length === 0 ? (
+					<FirstAccountCard />
+				) : (
+					<>
+						<AccountCards
+							accounts={bank.accounts}
+							onAdd={() => setAccountTarget('create')}
+							onRename={setAccountTarget}
+							onDelete={setDeletingAccount}
+						/>
+						{bank.monthLoading ? (
+							<SkeletonStatus
+								label="Loading the month…"
+								data-testid={T.monthLoading}
+								className="space-y-4 sm:space-y-6"
+							>
+								<MonthSkeleton />
+							</SkeletonStatus>
+						) : (
+							<MonthSummary
+								month={bank.month}
+								summary={bank.summary}
+								loading={bank.monthDimmed}
+								onMonthChange={bank.showMonth}
 							/>
-							{bank.monthLoading ? (
-								<SkeletonStatus
-									label="Loading the month…"
-									data-testid={T.monthLoading}
-									className="space-y-4 sm:space-y-6"
-								>
-									<MonthSkeleton />
-								</SkeletonStatus>
-							) : (
-								<MonthSummary
-									month={bank.month}
-									summary={bank.summary}
-									loading={bank.monthDimmed}
-									onMonthChange={bank.showMonth}
-								/>
-							)}
-							{inlineError && (
-								<p
-									data-testid={bank.error ? T.error : T.actionError}
-									role="alert"
-									className="text-sm text-destructive"
-								>
-									{inlineError}
-								</p>
-							)}
-							{bank.monthError && (
-								<ErrorWithRetry
-									testId={T.monthError}
-									retryTestId={T.retryMonth}
-									retrying={bank.retryingMonth}
-									onRetry={bank.retryMonth}
-								>
-									{bank.monthError}
-								</ErrorWithRetry>
-							)}
-							{bank.transactions && (
-								<TransactionList
-									month={bank.month}
-									transactions={bank.transactions}
-									accounts={bank.accounts}
-									categories={bank.categories}
-									loading={bank.monthDimmed}
-									onAdd={() => setTransactionTarget('add')}
-									onEdit={setTransactionTarget}
-									onDelete={setDeletingTransaction}
-								/>
-							)}
-						</>
-					)}
-				</div>
-			</div>
+						)}
+						{inlineError && (
+							<p
+								data-testid={bank.error ? T.error : T.actionError}
+								role="alert"
+								className="text-sm text-destructive"
+							>
+								{inlineError}
+							</p>
+						)}
+						{bank.monthError && (
+							<ErrorWithRetry
+								testId={T.monthError}
+								retryTestId={T.retryMonth}
+								retrying={bank.retryingMonth}
+								onRetry={bank.retryMonth}
+							>
+								{bank.monthError}
+							</ErrorWithRetry>
+						)}
+						{bank.transactions && (
+							<TransactionList
+								month={bank.month}
+								transactions={bank.transactions}
+								accounts={bank.accounts}
+								categories={bank.categories}
+								loading={bank.monthDimmed}
+								onAdd={() => setTransactionTarget('add')}
+								onEdit={setTransactionTarget}
+								onDelete={setDeletingTransaction}
+							/>
+						)}
+					</>
+				)}
+			</HomeBankLayout>
 
 			<TransactionDialog
 				target={transactionTarget}
@@ -161,6 +158,6 @@ export function HomeBankWidget() {
 					if (deletingAccount) deletes.deleteAccount(deletingAccount.id)
 				}}
 			/>
-		</div>
+		</>
 	)
 }

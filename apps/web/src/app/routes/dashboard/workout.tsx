@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { WorkoutPage } from '@/pages/workout'
+import { WorkoutPage, WorkoutPageSkeleton } from '@/pages/workout'
 
 export const Route = createFileRoute('/dashboard/workout')({
+	staticData: { pageSkeleton: WorkoutPageSkeleton },
 	component: WorkoutPage,
 })

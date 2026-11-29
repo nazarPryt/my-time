@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import { type ComponentProps, useLayoutEffect, useState } from 'react'
 import { cn } from '@/shared/lib/cn'
 
 /**
@@ -18,10 +18,14 @@ function Skeleton({ className, ...props }: ComponentProps<'div'>) {
 	)
 }
 
+// Skeletons on screen; one that replaces another (route pending → page loading) must not fade in again.
+let mountedSkeletons = 0
+
 /**
  * Accessible container for a skeleton layout: announces `label` to assistive
  * tech, marks the region busy, and fades in after a short delay so fast
- * responses never flash a skeleton.
+ * responses never flash a skeleton. It skips the fade when a skeleton is
+ * already showing, so swapping one for another doesn't blink.
  */
 function SkeletonStatus({
 	label = 'Loading…',
@@ -29,11 +33,19 @@ function SkeletonStatus({
 	children,
 	...props
 }: ComponentProps<'output'> & { label?: string }) {
+	const [fadeIn] = useState(() => mountedSkeletons === 0)
+	useLayoutEffect(() => {
+		mountedSkeletons++
+		return () => {
+			mountedSkeletons--
+		}
+	}, [])
+
 	return (
 		<output
 			data-slot="skeleton-status"
 			aria-busy="true"
-			className={cn('skeleton-fade-in block', className)}
+			className={cn(fadeIn && 'skeleton-fade-in', 'block', className)}
 			{...props}
 		>
 			<span className="sr-only">{label}</span>

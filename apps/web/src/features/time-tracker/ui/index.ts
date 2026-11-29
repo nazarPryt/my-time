@@ -1,5 +1,6 @@
 export { SessionList } from './session-list'
 export { SessionRow } from './session-row'
 export { TimeProgressChart } from './time-progress-chart'
+export { TimeTrackerPageSkeleton } from './time-tracker-page-skeleton'
 export { TimeTrackerWidget } from './time-tracker-widget'
 export { TodayStats } from './today-stats'
