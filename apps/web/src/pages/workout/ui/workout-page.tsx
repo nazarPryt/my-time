@@ -21,29 +21,31 @@ export function WorkoutPage() {
 		restTimer.start()
 	}
 
-	return (
-		<WorkoutLayout data-testid={WORKOUT_TEST_IDS.page}>
-			{loading || !data ? (
+	if (loading || !data) {
+		return (
+			<WorkoutLayout testId={WORKOUT_TEST_IDS.page}>
 				<WorkoutSkeleton />
-			) : (
-				<>
-					<HeroCounter
-						total={data.total}
-						goal={data.goal.targetReps}
-						onGoalChange={updateGoal}
-					/>
-					<QuickAddButtons onAdd={handleAddSet} disabled={submitting} />
-					<RestTimer
-						active={restTimer.active}
-						done={restTimer.done}
-						elapsed={restTimer.elapsed}
-						progress={restTimer.progress}
-						targetSeconds={restTimer.targetSeconds}
-						onTargetChange={restTimer.changeTarget}
-					/>
-					<SetsLog sets={data.sets} onDelete={deleteSet} onReset={resetDay} />
-				</>
-			)}
+			</WorkoutLayout>
+		)
+	}
+
+	return (
+		<WorkoutLayout testId={WORKOUT_TEST_IDS.page}>
+			<HeroCounter
+				total={data.total}
+				goal={data.goal.targetReps}
+				onGoalChange={updateGoal}
+			/>
+			<QuickAddButtons onAdd={handleAddSet} disabled={submitting} />
+			<RestTimer
+				active={restTimer.active}
+				done={restTimer.done}
+				elapsed={restTimer.elapsed}
+				progress={restTimer.progress}
+				targetSeconds={restTimer.targetSeconds}
+				onTargetChange={restTimer.changeTarget}
+			/>
+			<SetsLog sets={data.sets} onDelete={deleteSet} onReset={resetDay} />
 		</WorkoutLayout>
 	)
 }

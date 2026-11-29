@@ -1,16 +1,7 @@
-import type { ReactNode } from 'react'
 import { WorkoutHeader } from '@/features/workout'
+import type { PageLayoutProps } from '@/shared/types'
 
-interface WorkoutLayoutProps {
-	children: ReactNode
-	'data-testid'?: string
-}
-
-/** Header and content column shared by the page and its skeleton. */
-export function WorkoutLayout({
-	children,
-	'data-testid': testId,
-}: WorkoutLayoutProps) {
+export function WorkoutLayout({ children, testId }: PageLayoutProps) {
 	return (
 		<div data-testid={testId} className="h-full flex flex-col">
 			<WorkoutHeader />

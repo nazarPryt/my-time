@@ -9,7 +9,9 @@ import { useMarkSeen } from './use-mark-seen'
 export function useWhatsNew() {
 	const { data: seen } = useQuery(releasesQueries.seen())
 	const markSeen = useMarkSeen()
+
 	const notes = useMemo(() => releasedNotes(RELEASE_NOTES, APP_VERSION), [])
+
 	// Captured on open, so "New" badges don't vanish while the dialog is showing.
 	const [highlighted, setHighlighted] = useState<Set<string>>(new Set())
 

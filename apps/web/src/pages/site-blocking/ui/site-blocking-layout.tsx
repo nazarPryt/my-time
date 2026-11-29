@@ -1,17 +1,10 @@
-import type { ReactNode } from 'react'
+import type { PageLayoutProps } from '@/shared/types'
 
-interface SiteBlockingLayoutProps {
-	badge: ReactNode
-	children: ReactNode
-	'data-testid'?: string
-}
-
-/** Header and content column shared by the page and its skeleton. */
 export function SiteBlockingLayout({
 	badge,
 	children,
-	'data-testid': testId,
-}: SiteBlockingLayoutProps) {
+	testId,
+}: PageLayoutProps) {
 	return (
 		<div className="h-full flex flex-col" data-testid={testId}>
 			<header className="h-14 flex items-center justify-between px-4 sm:px-8 border-b border-border shrink-0">

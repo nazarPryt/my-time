@@ -1,10 +1,13 @@
-import { TimeTrackerPageSkeleton as WidgetSkeleton } from '@/features/time-tracker'
+import { TimeTrackerSkeleton } from '@/features/time-tracker'
+import { Skeleton } from '@/shared/ui/skeleton'
+import { TimeTrackerLayout } from './time-tracker-layout'
 
-/** Mirrors `TimeTrackerPage` while the session loads. */
 export function TimeTrackerPageSkeleton() {
 	return (
 		<div className="space-y-6">
-			<WidgetSkeleton />
+			<TimeTrackerLayout badge={<Skeleton className="h-6 w-40 rounded-full" />}>
+				<TimeTrackerSkeleton />
+			</TimeTrackerLayout>
 		</div>
 	)
 }

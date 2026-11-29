@@ -1,17 +1,10 @@
-import type { ReactNode } from 'react'
+import type { PageLayoutProps } from '@/shared/types'
 
-interface TimeTrackerLayoutProps {
-	badge: ReactNode
-	children: ReactNode
-	'data-testid'?: string
-}
-
-/** Header and content column shared by the widget and its page skeleton. */
 export function TimeTrackerLayout({
 	badge,
 	children,
-	'data-testid': testId,
-}: TimeTrackerLayoutProps) {
+	testId,
+}: PageLayoutProps) {
 	return (
 		<div className="h-full flex flex-col" data-testid={testId}>
 			<div className="min-h-14 flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-8 border-b border-border shrink-0">

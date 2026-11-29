@@ -40,3 +40,5 @@ export function useDeleteActions() {
 		error: error(),
 	}
 }
+
+export type DeleteActions = ReturnType<typeof useDeleteActions>

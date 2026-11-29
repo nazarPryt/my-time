@@ -5,7 +5,6 @@ import { MonthSkeleton } from './month-skeleton'
 
 const ACCOUNT_CARDS = ['w-24', 'w-16'] as const
 
-/** Mirrors the loaded page: account cards, the month summary, the transaction list. */
 export function HomeBankSkeleton() {
 	return (
 		<SkeletonStatus

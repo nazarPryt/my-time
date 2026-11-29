@@ -1,6 +1,7 @@
+export { DesktopStatusBadge } from './desktop-status-badge'
 export { SessionList } from './session-list'
 export { SessionRow } from './session-row'
 export { TimeProgressChart } from './time-progress-chart'
-export { TimeTrackerPageSkeleton } from './time-tracker-page-skeleton'
+export { TimeTrackerSkeleton } from './time-tracker-skeleton'
 export { TimeTrackerWidget } from './time-tracker-widget'
 export { TodayStats } from './today-stats'

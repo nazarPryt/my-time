@@ -10,6 +10,19 @@ export function useRestTimer() {
 	})
 	const [elapsed, setElapsed] = useState(0)
 
+	const active = startedAt !== null
+
+	const done = active && elapsed >= targetSeconds
+
+	const progress = active ? Math.min(elapsed / targetSeconds, 1) : 0
+
+	const start = () => setStartedAt(Date.now())
+
+	const changeTarget = (s: number) => {
+		setTargetSeconds(s)
+		localStorage.setItem(STORAGE_KEY, String(s))
+	}
+
 	useEffect(() => {
 		if (startedAt === null) {
 			setElapsed(0)
@@ -20,17 +33,6 @@ export function useRestTimer() {
 		const id = setInterval(tick, 500)
 		return () => clearInterval(id)
 	}, [startedAt])
-
-	const active = startedAt !== null
-	const done = active && elapsed >= targetSeconds
-	const progress = active ? Math.min(elapsed / targetSeconds, 1) : 0
-
-	const start = () => setStartedAt(Date.now())
-
-	const changeTarget = (s: number) => {
-		setTargetSeconds(s)
-		localStorage.setItem(STORAGE_KEY, String(s))
-	}
 
 	return {
 		startedAt,

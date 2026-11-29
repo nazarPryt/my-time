@@ -1,5 +1,6 @@
 // Public API of the site-blocking slice.
 
+export { SITE_BLOCKING_TEST_IDS } from './test-ids'
 export { BlockListEditor } from './ui/block-list/block-list-editor'
 export { BlockListEditorSkeleton } from './ui/block-list/block-list-editor-skeleton'
 export { ExtensionPanel } from './ui/extension-panel'

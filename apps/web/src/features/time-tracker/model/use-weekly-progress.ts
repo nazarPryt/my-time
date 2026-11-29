@@ -21,5 +21,6 @@ function toChart(weekly: WeeklySummaryResponse): TimeChartEntry[] {
 /** The last 30 days; a failed first read shows as empty, a failed reload keeps the last days. */
 export function useWeeklyProgress() {
 	const weekly = useQuery({ ...timeTrackerQueries.weekly(), select: toChart })
+
 	return { data: weekly.data ?? [], loading: weekly.isPending }
 }

@@ -1,7 +1,6 @@
 import type { PermessoStatusResponse } from '@my-time/contracts'
 import { Send } from 'lucide-react'
 import { useState } from 'react'
-import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import {
 	Card,
@@ -13,6 +12,7 @@ import {
 } from '@/shared/ui/card'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { PERMESSO_TEST_IDS } from '../test-ids'
+import { TelegramStatus } from './telegram-status'
 
 type Props = {
 	status: PermessoStatusResponse
@@ -70,28 +70,10 @@ export function TelegramCard({
 					</CardAction>
 				</CardHeader>
 				<CardContent className="space-y-2">
-					{status.telegramConnected ? (
-						<Badge
-							data-testid={PERMESSO_TEST_IDS.telegramStatus}
-							variant="success"
-						>
-							Connected
-						</Badge>
-					) : connecting ? (
-						<p
-							data-testid={PERMESSO_TEST_IDS.telegramPending}
-							className="text-sm text-muted-foreground"
-						>
-							Opened Telegram — tap "Start" in the chat to finish connecting.
-						</p>
-					) : (
-						<Badge
-							data-testid={PERMESSO_TEST_IDS.telegramStatus}
-							variant="destructive"
-						>
-							Not connected
-						</Badge>
-					)}
+					<TelegramStatus
+						connected={status.telegramConnected}
+						connecting={connecting}
+					/>
 					{error && (
 						<p
 							data-testid={PERMESSO_TEST_IDS.telegramError}

@@ -20,6 +20,7 @@ export function useRenameAccountForm(account: BankAccount, onDone: () => void) {
 	})
 
 	const { error } = renameAccount
+
 	return {
 		form,
 		onSubmit,

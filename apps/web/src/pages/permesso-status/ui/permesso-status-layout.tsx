@@ -1,15 +1,6 @@
-import type { ReactNode } from 'react'
+import type { PageLayoutProps } from '@/shared/types'
 
-interface PermessoLayoutProps {
-	children: ReactNode
-	'data-testid'?: string
-}
-
-/** Header and content column shared by the widget and its page skeleton. */
-export function PermessoLayout({
-	children,
-	'data-testid': testId,
-}: PermessoLayoutProps) {
+export function PermessoStatusLayout({ children, testId }: PageLayoutProps) {
 	return (
 		<div data-testid={testId} className="h-full flex flex-col">
 			<header className="h-14 flex items-center px-4 sm:px-8 border-b border-border shrink-0">

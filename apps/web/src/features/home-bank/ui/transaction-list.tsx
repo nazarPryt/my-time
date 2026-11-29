@@ -22,6 +22,48 @@ type Props = {
 	onDelete: (transaction: BankTransaction) => void
 }
 
+function TransactionsBody({
+	month,
+	transactions,
+	accounts,
+	categories,
+	onAdd,
+	onEdit,
+	onDelete,
+}: Omit<Props, 'loading'>) {
+	if (transactions.length === 0) {
+		return (
+			<div
+				data-testid={T.transactionsEmpty}
+				className="px-4 py-10 flex flex-col items-center gap-3 text-center"
+			>
+				<p className="text-sm text-muted-foreground">
+					Nothing recorded in {formatMonth(month)}.
+				</p>
+				<Button size="sm" variant="outline" onClick={onAdd}>
+					<Plus />
+					Add a transaction
+				</Button>
+			</div>
+		)
+	}
+
+	return (
+		<ul data-testid={T.transactions} className="divide-y divide-border">
+			{transactions.map((transaction) => (
+				<TransactionRow
+					key={transaction.id}
+					transaction={transaction}
+					account={accounts.find((a) => a.id === transaction.accountId)}
+					category={categories.find((c) => c.id === transaction.categoryId)}
+					onEdit={() => onEdit(transaction)}
+					onDelete={() => onDelete(transaction)}
+				/>
+			))}
+		</ul>
+	)
+}
+
 export function TransactionList({
 	month,
 	transactions,
@@ -42,36 +84,24 @@ export function TransactionList({
 				loading && 'opacity-50',
 			)}
 		>
-			<h2 className="px-4 py-3.5 border-b border-border text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-				Transactions
-			</h2>
-			{transactions.length === 0 ? (
-				<div
-					data-testid={T.transactionsEmpty}
-					className="px-4 py-10 flex flex-col items-center gap-3 text-center"
-				>
-					<p className="text-sm text-muted-foreground">
-						Nothing recorded in {formatMonth(month)}.
-					</p>
-					<Button size="sm" variant="outline" onClick={onAdd}>
-						<Plus />
-						Add a transaction
-					</Button>
-				</div>
-			) : (
-				<ul data-testid={T.transactions} className="divide-y divide-border">
-					{transactions.map((transaction) => (
-						<TransactionRow
-							key={transaction.id}
-							transaction={transaction}
-							account={accounts.find((a) => a.id === transaction.accountId)}
-							category={categories.find((c) => c.id === transaction.categoryId)}
-							onEdit={() => onEdit(transaction)}
-							onDelete={() => onDelete(transaction)}
-						/>
-					))}
-				</ul>
-			)}
+			<div className="flex items-center justify-between gap-4 px-4 py-2.5 border-b border-border">
+				<h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+					Transactions
+				</h2>
+				<Button size="sm" data-testid={T.addTransaction} onClick={onAdd}>
+					<Plus />
+					Add
+				</Button>
+			</div>
+			<TransactionsBody
+				month={month}
+				transactions={transactions}
+				accounts={accounts}
+				categories={categories}
+				onAdd={onAdd}
+				onEdit={onEdit}
+				onDelete={onDelete}
+			/>
 		</section>
 	)
 }

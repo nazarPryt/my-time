@@ -34,6 +34,7 @@ function SkeletonStatus({
 	...props
 }: ComponentProps<'output'> & { label?: string }) {
 	const [fadeIn] = useState(() => mountedSkeletons === 0)
+
 	useLayoutEffect(() => {
 		mountedSkeletons++
 		return () => {

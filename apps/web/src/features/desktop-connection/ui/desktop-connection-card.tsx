@@ -18,6 +18,7 @@ export function DesktopConnectionCard({
 		requestId,
 		onApproved,
 	)
+
 	return (
 		<Card className="border-primary/40" data-testid={DC.card}>
 			<DesktopConnectionHeader approved={approved} />

@@ -42,6 +42,7 @@ export function useAccountForm(onCreated?: () => void) {
 	})
 
 	const { error } = createAccount
+
 	return {
 		form,
 		onSubmit,

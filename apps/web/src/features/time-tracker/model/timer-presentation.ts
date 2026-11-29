@@ -13,15 +13,17 @@ export function createTimerPresentation(
 	let tick: ReturnType<typeof setInterval> | undefined
 	const checkClock = createClockCheck(() => performance.now(), onNewDay)
 
+	function elapsedSeconds(): number {
+		if (display) return display.sessionSeconds()
+		const active = activeSession()
+		if (!active) return 0
+		return Math.max(0, differenceInSeconds(new Date(), active.startedAt))
+	}
+
 	function render(): void {
 		checkClock()
-		const active = activeSession()
 		set({
-			elapsed: display
-				? display.sessionSeconds()
-				: active
-					? Math.max(0, differenceInSeconds(new Date(), active.startedAt))
-					: 0,
+			elapsed: elapsedSeconds(),
 			dailySeconds: display?.dailySeconds() ?? null,
 		})
 	}

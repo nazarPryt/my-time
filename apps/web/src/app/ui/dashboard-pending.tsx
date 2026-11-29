@@ -57,7 +57,6 @@ export function DashboardPending() {
 	)
 }
 
-// For a dashboard route that doesn't name a `pageSkeleton`.
 function GenericPageSkeleton() {
 	return (
 		<div className="h-full flex flex-col">

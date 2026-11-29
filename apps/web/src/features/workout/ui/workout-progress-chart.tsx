@@ -1,23 +1,42 @@
 import { format } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import {
-	Bar,
-	BarChart,
-	CartesianGrid,
-	Rectangle,
-	ReferenceLine,
-	ResponsiveContainer,
-	Tooltip,
-	XAxis,
-	YAxis,
-} from 'recharts'
 import { ChartSkeleton } from '@/shared/ui/chart-skeleton'
 import { Skeleton } from '@/shared/ui/skeleton'
-import {
-	type ChartEntry,
-	useWorkoutProgress,
-} from '../model/use-workout-progress'
+import { useWorkoutProgress } from '../model/use-workout-progress'
 import { WORKOUT_TEST_IDS } from '../test-ids'
+import {
+	WorkoutChartBars,
+	type WorkoutChartBarsProps,
+} from './workout-chart-bars'
+
+interface ChartBodyProps extends WorkoutChartBarsProps {
+	loading: boolean
+	empty: boolean
+	monthLabel: string
+}
+
+function ChartBody({ loading, empty, monthLabel, ...bars }: ChartBodyProps) {
+	if (loading) {
+		return (
+			<ChartSkeleton
+				label="Loading push-ups…"
+				data-testid={WORKOUT_TEST_IDS.chartLoading}
+			/>
+		)
+	}
+
+	if (empty) {
+		return (
+			<div className="h-full flex items-center justify-center">
+				<span className="text-xs text-muted-foreground">
+					No push-ups logged in {monthLabel}
+				</span>
+			</div>
+		)
+	}
+
+	return <WorkoutChartBars {...bars} />
+}
 
 export function WorkoutProgressChart() {
 	const { data, loading, goalReps, cursor, prevMonth, nextMonth } =
@@ -81,93 +100,14 @@ export function WorkoutProgressChart() {
 
 			{/* Chart */}
 			<div className="h-40">
-				{loading ? (
-					<ChartSkeleton
-						label="Loading push-ups…"
-						data-testid={WORKOUT_TEST_IDS.chartLoading}
-					/>
-				) : totalReps === 0 ? (
-					<div className="h-full flex items-center justify-center">
-						<span className="text-xs text-muted-foreground">
-							No push-ups logged in {monthLabel}
-						</span>
-					</div>
-				) : (
-					<ResponsiveContainer width="100%" height={160}>
-						<BarChart data={data} barCategoryGap="20%">
-							<CartesianGrid
-								vertical={false}
-								strokeDasharray="3 3"
-								stroke="var(--border)"
-							/>
-							<XAxis
-								dataKey="day"
-								tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
-								axisLine={false}
-								tickLine={false}
-								interval="preserveStartEnd"
-								minTickGap={12}
-							/>
-							<YAxis
-								tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
-								axisLine={false}
-								tickLine={false}
-								width={30}
-								domain={[0, (dataMax: number) => Math.max(dataMax, goalReps)]}
-							/>
-							{goalReps > 0 && (
-								<ReferenceLine
-									y={goalReps}
-									stroke="hsl(142 71% 45%)"
-									strokeDasharray="4 4"
-									strokeOpacity={0.8}
-								/>
-							)}
-							<Tooltip
-								cursor={{ fill: 'var(--muted)', opacity: 0.5 }}
-								content={({ active, payload }) => {
-									if (!active || !payload?.length) return null
-									const entry = payload[0].payload as ChartEntry
-									return (
-										<div className="rounded-lg border border-border bg-card px-3 py-2 shadow-md text-xs">
-											<p className="font-semibold text-foreground">
-												{entry.date}
-											</p>
-											<p className="text-muted-foreground">
-												{entry.total} reps
-												{entry.total >= goalReps && (
-													<span className="ml-1 text-green-500">✓ goal</span>
-												)}
-											</p>
-										</div>
-									)
-								}}
-							/>
-							<Bar
-								dataKey="total"
-								// biome-ignore lint/suspicious/noExplicitAny: recharts spreads data keys into shape props but doesn't type them
-								shape={(props: any) => {
-									const { day, total } = props as ChartEntry
-									const fill =
-										day === todayDay
-											? 'var(--primary)'
-											: total >= goalReps
-												? 'hsl(142 71% 45%)'
-												: 'var(--muted-foreground)'
-									const opacity = day === todayDay ? 1 : total > 0 ? 0.75 : 0.2
-									return (
-										<Rectangle
-											{...props}
-											fill={fill}
-											opacity={opacity}
-											radius={[3, 3, 0, 0]}
-										/>
-									)
-								}}
-							/>
-						</BarChart>
-					</ResponsiveContainer>
-				)}
+				<ChartBody
+					loading={loading}
+					empty={totalReps === 0}
+					monthLabel={monthLabel}
+					data={data}
+					goalReps={goalReps}
+					todayDay={todayDay}
+				/>
 			</div>
 
 			{/* Legend */}

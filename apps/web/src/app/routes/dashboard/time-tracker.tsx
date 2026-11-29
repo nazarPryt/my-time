@@ -15,5 +15,6 @@ export const Route = createFileRoute('/dashboard/time-tracker')({
 
 function TimeTrackerRoute() {
 	const { desktopRequest } = Route.useSearch()
+
 	return <TimeTrackerPage desktopRequest={desktopRequest} />
 }

@@ -1,11 +1,24 @@
 import { Link } from '@tanstack/react-router'
+import type { VariantProps } from 'class-variance-authority'
 import { Monitor } from 'lucide-react'
-import { Badge } from '@/shared/ui'
+import { Badge, type badgeVariants } from '@/shared/ui/badge'
+import type { DesktopStatus } from '../model/types'
 import { useDesktopStatus } from '../model/use-desktop-status'
 import { TIME_TRACKER_TEST_IDS as TT } from '../test-ids'
 
+const VARIANTS = {
+	checking: 'outline',
+	connected: 'success',
+	disconnected: 'outline',
+	unknown: 'warning',
+} as const satisfies Record<
+	DesktopStatus,
+	VariantProps<typeof badgeVariants>['variant']
+>
+
 export function DesktopStatusBadge() {
 	const status = useDesktopStatus()
+
 	const labels = {
 		checking: 'Checking desktop…',
 		connected: 'Desktop connected · Synced',
@@ -19,16 +32,11 @@ export function DesktopStatusBadge() {
 			{labels[status]}
 		</>
 	)
+
 	return (
 		<Badge
 			asChild={!connected}
-			variant={
-				status === 'connected'
-					? 'success'
-					: status === 'unknown'
-						? 'warning'
-						: 'outline'
-			}
+			variant={VARIANTS[status]}
 			className={`h-6 gap-1.5 px-2.5${connected ? '' : ' hover:bg-muted'}`}
 			data-testid={TT.desktopStatusBadge}
 			title={

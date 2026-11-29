@@ -2,8 +2,8 @@ import {
 	BlockListEditor,
 	ExtensionPanel,
 	ExtensionStatusBadge,
+	SITE_BLOCKING_TEST_IDS as SB,
 } from '@/features/site-blocking'
-import { SITE_BLOCKING_TEST_IDS as SB } from '@/features/site-blocking/test-ids'
 import { useIsMobileDevice } from '@/shared/lib/use-is-mobile-device'
 import { SiteBlockingLayout } from './site-blocking-layout'
 
@@ -12,7 +12,7 @@ export function SiteBlockingPage() {
 
 	return (
 		<SiteBlockingLayout
-			data-testid={SB.page}
+			testId={SB.page}
 			badge={!isMobileDevice && <ExtensionStatusBadge />}
 		>
 			{!isMobileDevice && <ExtensionPanel />}

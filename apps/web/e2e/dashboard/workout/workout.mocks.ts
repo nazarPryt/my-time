@@ -43,10 +43,17 @@ export const MOCK_TODAY_WITH_SETS: TodayResponse = {
 	total: 25,
 }
 
+function mockDayTotal(index: number): number {
+	if (index === 13) return 25
+	if (index % 5 === 0) return 110
+	if (index % 3 === 0) return 60
+	return 0
+}
+
 export const MOCK_PROGRESS: ProgressResponse = {
 	days: Array.from({ length: 30 }, (_, i) => ({
 		date: `2026-04-${String(i + 1).padStart(2, '0')}`,
-		total: i === 13 ? 25 : i % 5 === 0 ? 110 : i % 3 === 0 ? 60 : 0,
+		total: mockDayTotal(i),
 	})),
 	goal: { exerciseType: 'pushups', targetReps: 100 },
 }

@@ -1,16 +1,7 @@
-import type { ReactNode } from 'react'
 import { EnglishQuizHeader } from '@/features/english-quiz'
+import type { PageLayoutProps } from '@/shared/types'
 
-interface EnglishQuizLayoutProps {
-	children: ReactNode
-	'data-testid'?: string
-}
-
-/** Header and content column shared by the page and its skeleton. */
-export function EnglishQuizLayout({
-	children,
-	'data-testid': testId,
-}: EnglishQuizLayoutProps) {
+export function EnglishQuizLayout({ children, testId }: PageLayoutProps) {
 	return (
 		<div data-testid={testId} className="h-full flex flex-col">
 			<EnglishQuizHeader />

@@ -7,6 +7,7 @@ import { permessoQueries } from '../api/queries'
 /** Most changes answer with the new status, so no refetch is needed. */
 function useSetStatus() {
 	const queryClient = useQueryClient()
+
 	return (status: PermessoStatusResponse) => {
 		queryClient.setQueryData(permessoQueries.status().queryKey, status)
 	}
@@ -14,6 +15,7 @@ function useSetStatus() {
 
 export function useSavePracticeNumber() {
 	const setStatus = useSetStatus()
+
 	return useMutation({
 		...permessoMutations.savePracticeNumber,
 		onSuccess: (status) => setStatus(status),
@@ -22,6 +24,7 @@ export function useSavePracticeNumber() {
 
 export function useUpdateSchedule() {
 	const setStatus = useSetStatus()
+
 	return useMutation({
 		...permessoMutations.updateSchedule,
 		onSuccess: (status) => setStatus(status),
@@ -30,6 +33,7 @@ export function useUpdateSchedule() {
 
 export function useRunCheck() {
 	const queryClient = useQueryClient()
+
 	return useMutation({
 		...permessoMutations.runCheck,
 		// Stays pending until the new status and history are on screen.
@@ -43,6 +47,7 @@ export function useRunCheck() {
 
 export function useDisconnectTelegram() {
 	const setStatus = useSetStatus()
+
 	return useMutation({
 		...permessoMutations.disconnectTelegram,
 		onSuccess: (status) => setStatus(status),
@@ -52,6 +57,7 @@ export function useDisconnectTelegram() {
 export function useResetPermesso() {
 	const queryClient = useQueryClient()
 	const setStatus = useSetStatus()
+
 	return useMutation({
 		...permessoMutations.reset,
 		onSuccess: (status) => {

@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import {
-	PermessoPageSkeleton,
 	PermessoStatusPage,
+	PermessoStatusPageSkeleton,
 } from '@/pages/permesso-status'
 
 export const Route = createFileRoute('/dashboard/permesso-status')({
-	staticData: { pageSkeleton: PermessoPageSkeleton },
+	staticData: { pageSkeleton: PermessoStatusPageSkeleton },
 	component: PermessoStatusPage,
 })

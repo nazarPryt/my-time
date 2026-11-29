@@ -16,8 +16,10 @@ export type HomeBankStatus = 'loading' | 'error' | 'ready'
 /** Balances, categories and the month on screen; every visit starts on this month. */
 export function useHomeBank() {
 	const queryClient = useQueryClient()
+
 	const [openedOn] = useState<Month>(currentMonth)
 	const [month, setMonth] = useState(openedOn)
+
 	const accounts = useQuery(homeBankQueries.accounts())
 	const categories = useQuery(homeBankQueries.categories())
 	// During a switch the last month stays on screen, dimmed, until the new one arrives.
@@ -34,6 +36,7 @@ export function useHomeBank() {
 			return 'loading'
 		return 'ready'
 	}
+
 	const pageStatus = status()
 
 	function error(): string | null {
@@ -65,3 +68,5 @@ export function useHomeBank() {
 		summary: shown.data?.summary ?? null,
 	}
 }
+
+export type HomeBank = ReturnType<typeof useHomeBank>

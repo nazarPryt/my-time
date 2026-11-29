@@ -37,15 +37,17 @@ export function RemoteApp<Props extends RemoteBaseProps>({
 	className,
 	testId,
 }: RemoteAppProps<Props>) {
-	const containerRef = useRef<HTMLDivElement>(null)
-	const mountedRef = useRef<MountedRemote<Props> | null>(null)
 	const [status, setStatus] = useState<RemoteStatus>({ kind: 'loading' })
 	const [attempt, setAttempt] = useState(0)
 
+	const containerRef = useRef<HTMLDivElement>(null)
+	const mountedRef = useRef<MountedRemote<Props> | null>(null)
 	// Latest props for mount() and for the error callback, without making
 	// every prop change remount the remote.
 	const propsRef = useRef(props)
 	propsRef.current = props
+
+	const module = status.kind === 'ready' ? status.module : null
 
 	const fail = useCallback((error: Error) => {
 		console.error('[micro-frontend]', error)
@@ -62,6 +64,8 @@ export function RemoteApp<Props extends RemoteBaseProps>({
 		}),
 		[fail],
 	)
+
+	const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` re-runs the load on retry
 	useEffect(() => {
@@ -81,8 +85,6 @@ export function RemoteApp<Props extends RemoteBaseProps>({
 			cancelled = true
 		}
 	}, [load, fail, attempt])
-
-	const module = status.kind === 'ready' ? status.module : null
 
 	useEffect(() => {
 		const container = containerRef.current
@@ -105,8 +107,6 @@ export function RemoteApp<Props extends RemoteBaseProps>({
 	useEffect(() => {
 		mountedRef.current?.update(withHostCallbacks(props))
 	}, [props, withHostCallbacks])
-
-	const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
 	return (
 		<div className={className} data-testid={testId}>

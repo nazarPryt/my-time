@@ -1,4 +1,3 @@
-import type { BankAccount } from '@my-time/contracts'
 import {
 	Dialog,
 	DialogContent,
@@ -6,35 +5,39 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/shared/ui/dialog'
+import type { AccountDialogTarget } from '../model/use-home-bank-dialogs'
 import { HOME_BANK_TEST_IDS } from '../test-ids'
 import { AccountForm } from './account-form'
 import { RenameAccountForm } from './rename-account-form'
-
-/** `create` adds an account; an account renames that one. */
-export type AccountDialogTarget = 'create' | BankAccount
 
 type Props = {
 	target: AccountDialogTarget | null
 	onClose: () => void
 }
 
+function AccountDialogBody({ target, onClose }: Props) {
+	if (target === null) return null
+	if (target !== 'create')
+		return <RenameAccountForm account={target} onDone={onClose} />
+
+	return (
+		<>
+			<DialogHeader>
+				<DialogTitle>New account</DialogTitle>
+				<DialogDescription>
+					Enter what the account holds today.
+				</DialogDescription>
+			</DialogHeader>
+			<AccountForm submitLabel="Create account" onCreated={onClose} />
+		</>
+	)
+}
+
 export function AccountDialog({ target, onClose }: Props) {
 	return (
 		<Dialog open={target !== null} onOpenChange={(open) => !open && onClose()}>
 			<DialogContent data-testid={HOME_BANK_TEST_IDS.accountDialog}>
-				{target === 'create' ? (
-					<>
-						<DialogHeader>
-							<DialogTitle>New account</DialogTitle>
-							<DialogDescription>
-								Enter what the account holds today.
-							</DialogDescription>
-						</DialogHeader>
-						<AccountForm submitLabel="Create account" onCreated={onClose} />
-					</>
-				) : (
-					target && <RenameAccountForm account={target} onDone={onClose} />
-				)}
+				<AccountDialogBody target={target} onClose={onClose} />
 			</DialogContent>
 		</Dialog>
 	)

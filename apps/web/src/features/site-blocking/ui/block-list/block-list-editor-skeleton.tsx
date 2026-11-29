@@ -1,7 +1,6 @@
 import { Skeleton } from '@/shared/ui/skeleton'
 import { SiteListSkeleton } from './site-list-skeleton'
 
-/** Mirrors `BlockListEditor` while the list loads: add form and list card. */
 export function BlockListEditorSkeleton() {
 	return (
 		<>

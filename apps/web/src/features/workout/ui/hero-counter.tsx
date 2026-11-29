@@ -1,6 +1,5 @@
-import { Target } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
 import { WORKOUT_TEST_IDS } from '../test-ids'
+import { GoalEditor } from './goal-editor'
 
 interface HeroCounterProps {
 	total: number
@@ -9,27 +8,8 @@ interface HeroCounterProps {
 }
 
 export function HeroCounter({ total, goal, onGoalChange }: HeroCounterProps) {
-	const [editingGoal, setEditingGoal] = useState(false)
-	const [goalInput, setGoalInput] = useState('')
-	const inputRef = useRef<HTMLInputElement>(null)
-
-	useEffect(() => {
-		if (editingGoal) {
-			inputRef.current?.focus()
-		}
-	}, [editingGoal])
-
 	const pct = Math.min(Math.round((total / goal) * 100), 100)
 	const done = total >= goal
-
-	const commitGoal = () => {
-		const g = parseInt(goalInput, 10)
-		if (!Number.isNaN(g) && g > 0) {
-			onGoalChange(g)
-		}
-		setEditingGoal(false)
-		setGoalInput('')
-	}
 
 	return (
 		<div
@@ -76,43 +56,7 @@ export function HeroCounter({ total, goal, onGoalChange }: HeroCounterProps) {
 						)}
 					</span>
 
-					{editingGoal ? (
-						<div className="flex items-center gap-1.5">
-							<input
-								data-testid={WORKOUT_TEST_IDS.goalInput}
-								ref={inputRef}
-								type="number"
-								value={goalInput}
-								onChange={(e) => setGoalInput(e.target.value)}
-								onKeyDown={(e) => {
-									if (e.key === 'Enter') commitGoal()
-									if (e.key === 'Escape') setEditingGoal(false)
-								}}
-								className="w-20 h-6 rounded border border-border bg-background px-2 text-xs text-foreground outline-none focus:border-foreground/40 tabular-nums"
-							/>
-							<button
-								data-testid={WORKOUT_TEST_IDS.goalSetBtn}
-								type="button"
-								onClick={commitGoal}
-								className="text-xs font-medium text-foreground hover:opacity-70 transition-opacity"
-							>
-								Set
-							</button>
-						</div>
-					) : (
-						<button
-							data-testid={WORKOUT_TEST_IDS.goalDisplayBtn}
-							type="button"
-							onClick={() => {
-								setEditingGoal(true)
-								setGoalInput(String(goal))
-							}}
-							className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-						>
-							<Target size={10} strokeWidth={2} />
-							{goal}
-						</button>
-					)}
+					<GoalEditor goal={goal} onGoalChange={onGoalChange} />
 				</div>
 			</div>
 		</div>

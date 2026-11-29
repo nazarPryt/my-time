@@ -1,2 +1,2 @@
-export * from './permesso-page-skeleton'
+export { PermessoSkeleton } from './permesso-skeleton'
 export * from './permesso-status-widget'
