@@ -5,7 +5,9 @@ import { releasesQueries } from '../api/queries'
 /** Hides the dot at once, in every sidebar; a failed save brings it back. */
 export function useMarkSeen() {
 	const queryClient = useQueryClient()
+
 	const { queryKey } = releasesQueries.seen()
+
 	return useMutation({
 		...releasesMutations.markSeen,
 		onMutate: async (version) => {

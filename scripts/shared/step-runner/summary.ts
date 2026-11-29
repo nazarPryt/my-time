@@ -3,6 +3,18 @@ import { formatDuration, paint } from './progress'
 
 export type RunResult = 'passed' | 'failed' | 'interrupted'
 
+const BORDERS: Record<RunResult, (text: string) => string> = {
+	passed: paint.green,
+	interrupted: paint.yellow,
+	failed: paint.red,
+}
+
+export function runResult(passed: boolean, signal?: unknown): RunResult {
+	if (passed) return 'passed'
+	if (signal) return 'interrupted'
+	return 'failed'
+}
+
 /** Prints a task line, runs it, then rewrites the line with ✓/✗ and its duration. */
 export async function cleanupTask(label: string, task: () => Promise<boolean>) {
 	const started = Date.now()
@@ -29,12 +41,7 @@ export function printSummaryBox(
 	lines: string[],
 	{ result, exitCode }: { result: RunResult; exitCode: number },
 ) {
-	const border =
-		result === 'passed'
-			? paint.green
-			: result === 'interrupted'
-				? paint.yellow
-				: paint.red
+	const border = BORDERS[result]
 	const box = drawBox(lines, {
 		maxWidth: Math.min((process.stdout.columns ?? 80) - 1, 100),
 		border,

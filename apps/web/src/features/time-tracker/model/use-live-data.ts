@@ -7,6 +7,7 @@ export function useLiveSession() {
 	const session = useQuery(liveQueries.session())
 	const syncLoading = useTimeTrackerStore((s) => s.loading)
 	const failed = useTimeTrackerStore((s) => s.error !== null)
+
 	return {
 		activeSession: session.data ?? null,
 		// The cache hands data to React a tick after the store flips `loading`.

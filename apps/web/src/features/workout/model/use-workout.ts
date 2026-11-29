@@ -15,6 +15,7 @@ export function useWorkout() {
 	const deleteSet = useDeleteSet()
 	const clearSets = useClearSets()
 	const updateGoal = useUpdateGoal()
+
 	const submitting = addSet.isPending || deleteSet.isPending
 
 	return {

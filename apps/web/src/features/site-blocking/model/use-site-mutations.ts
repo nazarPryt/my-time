@@ -6,6 +6,7 @@ import { reinsertAt } from '../lib/reinsert-at'
 
 export function useAddSite() {
 	const queryClient = useQueryClient()
+
 	return useMutation({
 		...siteBlockingMutations.addSite,
 		// The response is the new site, so no refetch is needed.
@@ -22,7 +23,9 @@ export function useAddSite() {
 /** The row goes at once and comes back where it was if the server fails. */
 export function useRemoveSite() {
 	const queryClient = useQueryClient()
+
 	const { queryKey } = siteBlockingQueries.sites()
+
 	return useMutation({
 		...siteBlockingMutations.removeSite,
 		onMutate: async (id) => {

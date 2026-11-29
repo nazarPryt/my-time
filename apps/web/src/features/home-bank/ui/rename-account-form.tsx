@@ -23,6 +23,7 @@ export function RenameAccountForm({
 		account,
 		onDone,
 	)
+
 	const nameError = form.formState.errors.name
 
 	return (

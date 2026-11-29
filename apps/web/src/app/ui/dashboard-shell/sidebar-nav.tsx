@@ -7,6 +7,7 @@ const dashboardRoute = getRouteApi('/dashboard')
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 	const { featureFlags } = dashboardRoute.useRouteContext()
+
 	const items = filterByFeatureFlags(NAV_ITEMS, featureFlags)
 
 	return (

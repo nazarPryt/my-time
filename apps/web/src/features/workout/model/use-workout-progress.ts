@@ -23,6 +23,7 @@ function toChart(progress: ProgressResponse) {
 /** One month of daily totals; the arrows move a month at a time. */
 export function useWorkoutProgress() {
 	const [cursor, setCursor] = useState(() => new Date())
+
 	const progress = useQuery({
 		...workoutQueries.progress(
 			EXERCISE_TYPE,

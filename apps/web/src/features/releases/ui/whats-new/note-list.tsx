@@ -1,5 +1,6 @@
 export function NoteList({ title, items }: { title: string; items: string[] }) {
 	if (items.length === 0) return null
+
 	return (
 		<div>
 			<p className="text-muted-foreground mb-1 text-xs font-medium">{title}</p>

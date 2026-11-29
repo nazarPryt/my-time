@@ -5,7 +5,9 @@ import { SITE_BLOCKING_TEST_IDS as SB } from '../test-ids'
 // noticed from any page — not only when the user opens Site Blocking.
 export function ExtensionUpdateDot() {
 	const updateAvailable = useExtensionUpdateAvailable()
+
 	if (!updateAvailable) return null
+
 	return (
 		<span
 			className="ml-auto flex items-center"

@@ -58,7 +58,9 @@ export function BlockedSiteItem({ site, onRemove }: Props) {
 /** Renders nothing once the icon fails to load, rather than a broken image. */
 function SiteFavicon({ domain }: { domain: string }) {
 	const favicon = useFavicon(domain)
+
 	if (!favicon.src) return null
+
 	return (
 		<img
 			src={favicon.src}

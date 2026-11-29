@@ -7,6 +7,7 @@ import { SITE_BLOCKING_TEST_IDS as SB } from '../test-ids'
 /** Header badge summarising the extension: checking / missing / unlinked / active / outdated. */
 export function ExtensionStatusBadge() {
 	const { status, updateAvailable } = useExtensionConnection()
+
 	const { label, variant } = statusBadgeFor(status, updateAvailable)
 
 	return (

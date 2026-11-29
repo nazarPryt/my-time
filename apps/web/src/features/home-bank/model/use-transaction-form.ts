@@ -79,6 +79,7 @@ export function useTransactionForm({
 		resolver: zodResolver(TransactionFormSchema),
 		defaultValues: initialValues(transaction, accounts),
 	})
+
 	const kind = form.watch('kind')
 
 	/** A category belongs to one kind, so switching kind drops a mismatched one. */
@@ -111,6 +112,7 @@ export function useTransactionForm({
 	})
 
 	const { error } = saveTransaction
+
 	return {
 		form,
 		kind,

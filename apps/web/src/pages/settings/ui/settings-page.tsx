@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { SETTINGS_TEST_IDS } from '../test-ids'
+import { SettingsLayout } from './settings-layout'
 
 function SettingsSection({
 	title,
@@ -43,45 +44,33 @@ function Placeholder({ label }: { label: string }) {
 
 export function SettingsPage() {
 	return (
-		<div data-testid={SETTINGS_TEST_IDS.page} className="h-full flex flex-col">
-			{/* Page header */}
-			<header className="h-14 flex items-center px-4 sm:px-8 border-b border-border shrink-0">
-				<h1 className="text-sm font-semibold text-foreground tracking-tight">
-					Settings
-				</h1>
-			</header>
-
-			{/* Content */}
-			<div className="flex-1 overflow-auto px-4 sm:px-8 py-2">
-				<div className="max-w-2xl">
-					<SettingsSection
-						title="Profile"
-						description="Your name and account details."
-					>
-						<div className="space-y-2">
-							<Placeholder label="Display name" />
-							<Placeholder label="Email address" />
-						</div>
-					</SettingsSection>
-
-					<SettingsSection
-						title="Preferences"
-						description="Timezone and display options."
-					>
-						<div className="space-y-2">
-							<Placeholder label="Timezone" />
-							<Placeholder label="Week starts on" />
-						</div>
-					</SettingsSection>
-
-					<SettingsSection
-						title="Appearance"
-						description="Theme and visual options."
-					>
-						<Placeholder label="Theme (light / dark)" />
-					</SettingsSection>
+		<SettingsLayout testId={SETTINGS_TEST_IDS.page}>
+			<SettingsSection
+				title="Profile"
+				description="Your name and account details."
+			>
+				<div className="space-y-2">
+					<Placeholder label="Display name" />
+					<Placeholder label="Email address" />
 				</div>
-			</div>
-		</div>
+			</SettingsSection>
+
+			<SettingsSection
+				title="Preferences"
+				description="Timezone and display options."
+			>
+				<div className="space-y-2">
+					<Placeholder label="Timezone" />
+					<Placeholder label="Week starts on" />
+				</div>
+			</SettingsSection>
+
+			<SettingsSection
+				title="Appearance"
+				description="Theme and visual options."
+			>
+				<Placeholder label="Theme (light / dark)" />
+			</SettingsSection>
+		</SettingsLayout>
 	)
 }

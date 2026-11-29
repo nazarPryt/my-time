@@ -5,6 +5,7 @@ import { useAuth } from '@/shared/lib/auth-context'
 
 export default function DashboardScreen() {
 	const { user, logout } = useAuth()
+
 	const [isLoggingOut, setIsLoggingOut] = useState(false)
 
 	async function handleLogout() {

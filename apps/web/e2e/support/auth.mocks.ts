@@ -20,3 +20,20 @@ export async function mockAuth(page: Page, user = MOCK_USER) {
 		}),
 	)
 }
+
+/** Holds `/auth/me` until `release()`, keeping the dashboard on its pending screen. */
+export async function holdAuth(page: Page, user = MOCK_USER) {
+	let release = () => {}
+	const released = new Promise<void>((resolve) => {
+		release = resolve
+	})
+	await page.route(API_ME, async (route) => {
+		await released
+		await route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify(user),
+		})
+	})
+	return { release }
+}

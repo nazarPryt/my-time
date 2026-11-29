@@ -28,6 +28,7 @@ export function SetsLog({ sets, onDelete, onReset }: SetsLogProps) {
 			</div>
 		)
 	}
+
 	return (
 		<div
 			data-testid={WORKOUT_TEST_IDS.setsLog}

@@ -9,6 +9,7 @@ const todayKey = workoutKeys.today(EXERCISE_TYPE)
 /** Edits today's sets in the cache; functional, so concurrent changes don't undo each other. */
 function useEditToday() {
 	const queryClient = useQueryClient()
+
 	return {
 		queryClient,
 		/** Waits out a reload that would bring the old sets back. */
@@ -26,6 +27,7 @@ function useEditToday() {
 /** Shows the set at once under a temporary id, then swaps in the saved one. */
 export function useAddSet() {
 	const { hold, edit, staleChart } = useEditToday()
+
 	return useMutation({
 		...workoutMutations.addSet,
 		onMutate: async ({ exerciseType, reps, tempId }) => {
@@ -61,6 +63,7 @@ export function useAddSet() {
 /** Removes the set at once; a failure puts it back. */
 export function useDeleteSet() {
 	const { hold, edit, staleChart } = useEditToday()
+
 	return useMutation({
 		...workoutMutations.deleteSet,
 		onMutate: async (id) => {
@@ -92,6 +95,7 @@ export function useDeleteSet() {
 /** Clears the day, then reloads it whether or not that worked. */
 export function useClearSets() {
 	const { queryClient, staleChart } = useEditToday()
+
 	return useMutation({
 		...workoutMutations.clearSets,
 		onSettled: () => {
@@ -104,6 +108,7 @@ export function useClearSets() {
 /** Shows the new goal at once; a failure brings the saved one back. */
 export function useUpdateGoal() {
 	const { hold, edit, staleChart } = useEditToday()
+
 	return useMutation({
 		...workoutMutations.updateGoal,
 		onMutate: async ({ targetReps }) => {

@@ -1,8 +1,4 @@
-import type {
-	BankAccount,
-	BankCategory,
-	BankTransaction,
-} from '@my-time/contracts'
+import type { BankAccount, BankCategory } from '@my-time/contracts'
 import {
 	Dialog,
 	DialogContent,
@@ -10,11 +6,9 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/shared/ui/dialog'
+import type { TransactionDialogTarget } from '../model/use-home-bank-dialogs'
 import { HOME_BANK_TEST_IDS } from '../test-ids'
 import { TransactionForm } from './transaction-form'
-
-/** `add` opens an empty form; a transaction opens it for editing. */
-export type TransactionDialogTarget = 'add' | BankTransaction
 
 type Props = {
 	target: TransactionDialogTarget | null

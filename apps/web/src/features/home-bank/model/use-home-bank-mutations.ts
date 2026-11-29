@@ -22,6 +22,7 @@ function invalidateMoney(queryClient: QueryClient) {
 
 export function useCreateAccount() {
 	const queryClient = useQueryClient()
+
 	return useMutation({
 		...homeBankMutations.createAccount,
 		onSuccess: () =>
@@ -36,6 +37,7 @@ export function useCreateAccount() {
 
 export function useRenameAccount() {
 	const queryClient = useQueryClient()
+
 	return useMutation({
 		...homeBankMutations.renameAccount,
 		// The response is the renamed account, so no refetch is needed.
@@ -53,6 +55,7 @@ export function useRenameAccount() {
 
 export function useDeleteAccount() {
 	const queryClient = useQueryClient()
+
 	return useMutation({
 		...homeBankMutations.deleteAccount,
 		onSuccess: () => invalidateMoney(queryClient),
@@ -61,6 +64,7 @@ export function useDeleteAccount() {
 
 export function useCreateCategory() {
 	const queryClient = useQueryClient()
+
 	return useMutation({
 		...homeBankMutations.createCategory,
 		onSuccess: (category) => {
@@ -74,6 +78,7 @@ export function useCreateCategory() {
 
 export function useSaveTransaction() {
 	const queryClient = useQueryClient()
+
 	return useMutation({
 		...homeBankMutations.saveTransaction,
 		onSuccess: () => invalidateMoney(queryClient),
@@ -82,6 +87,7 @@ export function useSaveTransaction() {
 
 export function useDeleteTransaction() {
 	const queryClient = useQueryClient()
+
 	return useMutation({
 		...homeBankMutations.deleteTransaction,
 		onSuccess: () => invalidateMoney(queryClient),

@@ -4,7 +4,6 @@ import { TIME_TRACKER_TEST_IDS } from '../test-ids'
 const STAT_LABEL_WIDTHS = ['w-10', 'w-14', 'w-12'] as const
 const SESSION_ROWS = ['w-14', 'w-12', 'w-16'] as const
 
-/** Mirrors the loaded widget: timer card, today's stats and the session list. */
 export function TimeTrackerSkeleton() {
 	return (
 		<SkeletonStatus

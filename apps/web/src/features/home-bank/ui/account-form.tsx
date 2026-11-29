@@ -23,6 +23,7 @@ type Props = {
 /** Name, currency and opening balance: the first-account card and the new-account dialog. */
 export function AccountForm({ submitLabel, onCreated }: Props) {
 	const { form, onSubmit, error, submitting } = useAccountForm(onCreated)
+
 	const { errors } = form.formState
 
 	return (

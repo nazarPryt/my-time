@@ -18,7 +18,7 @@ What it provides:
   tail printed on failure.
 - Preflight checks (`checkDocker`, `checkPorts`, `checkPlaywrightChromium`,
   `checkBrowser`) and `formatFailures` to list every problem with its fix.
-- `cleanupTask`, `summaryRow`, `printSummaryBox` — the cleanup lines and the
+- `cleanupTask`, `summaryRow`, `runResult`, `printSummaryBox` — the cleanup lines and the
   closing box.
 
 A new runner follows `scripts/observability-test/run-observability-test.ts`:

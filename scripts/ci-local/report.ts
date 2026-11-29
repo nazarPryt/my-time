@@ -3,6 +3,7 @@ import {
 	paint,
 	printSummaryBox,
 	readLogTail,
+	runResult,
 	type StepState,
 	summaryRow,
 } from '../shared/step-runner'
@@ -70,7 +71,7 @@ export function reportSummary(summary: Summary) {
 		)
 	}
 	printSummaryBox(lines, {
-		result: passed ? 'passed' : summary.signal ? 'interrupted' : 'failed',
+		result: runResult(passed, summary.signal),
 		exitCode: summary.exitCode,
 	})
 }

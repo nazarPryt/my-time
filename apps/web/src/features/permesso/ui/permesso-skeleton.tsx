@@ -47,7 +47,6 @@ function CardHeaderSkeleton({
 	)
 }
 
-/** Mirrors the loaded page: status, Telegram, practice number and history. */
 export function PermessoSkeleton() {
 	return (
 		<SkeletonStatus

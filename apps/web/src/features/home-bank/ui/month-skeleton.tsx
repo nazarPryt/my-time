@@ -4,7 +4,7 @@ import { Skeleton } from '@/shared/ui/skeleton'
 const TOTALS = ['income', 'expenses', 'net'] as const
 const ROWS = ['w-2/5', 'w-1/3', 'w-1/2', 'w-1/4'] as const
 
-/** Mirrors the month summary and the transaction list; the caller wraps it in a `SkeletonStatus`. */
+// The caller wraps it in a `SkeletonStatus`.
 export function MonthSkeleton() {
 	return (
 		<>
@@ -25,8 +25,9 @@ export function MonthSkeleton() {
 			</Card>
 
 			<div className="rounded-xl border border-border bg-card overflow-hidden">
-				<div className="px-4 py-3.5 border-b border-border">
+				<div className="flex items-center justify-between gap-4 px-4 py-2.5 border-b border-border">
 					<Skeleton className="h-2.5 w-24" />
+					<Skeleton className="h-8 w-16" />
 				</div>
 				<ul aria-hidden="true" className="divide-y divide-border">
 					{ROWS.map((width) => (

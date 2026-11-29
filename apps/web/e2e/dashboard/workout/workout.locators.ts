@@ -6,6 +6,8 @@ export class WorkoutLocators extends BaseLocators {
 	// Page container
 	readonly workoutPage: Locator
 	readonly workoutLoading: Locator
+	/** The skeleton the dashboard shows before the page itself mounts. */
+	readonly pendingSkeleton: Locator
 
 	// Header
 	readonly header: Locator
@@ -36,6 +38,7 @@ export class WorkoutLocators extends BaseLocators {
 
 		this.workoutPage = page.getByTestId(WORKOUT_TEST_IDS.page)
 		this.workoutLoading = this.workoutPage.getByTestId(WORKOUT_TEST_IDS.loading)
+		this.pendingSkeleton = page.getByTestId(WORKOUT_TEST_IDS.loading)
 
 		this.header = this.workoutPage.getByTestId(WORKOUT_TEST_IDS.header)
 		this.dateLabel = this.header.getByTestId(WORKOUT_TEST_IDS.date)

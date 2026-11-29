@@ -46,7 +46,9 @@ export function TransactionForm({
 		error,
 		submitting,
 	} = useTransactionForm({ transaction, accounts, categories, onSaved })
+
 	const [addingCategory, setAddingCategory] = useState(false)
+
 	const { errors } = form.formState
 
 	return (

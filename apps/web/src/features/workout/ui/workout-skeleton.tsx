@@ -5,7 +5,6 @@ const QUICK_ADD_SLOTS = [5, 10, 15, 20] as const
 const REST_PRESETS = ['w-9', 'w-8', 'w-9', 'w-8', 'w-8'] as const
 const SET_ROWS = [0, 1, 2] as const
 
-/** Mirrors the loaded workout page: counter, quick-add, rest timer, sets log. */
 export function WorkoutSkeleton() {
 	return (
 		<SkeletonStatus

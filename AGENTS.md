@@ -175,6 +175,50 @@ must not contradict these.
   PascalCase or camelCase file fails `lint:check`/CI. Biome does not check folder
   names; keep them kebab-case by hand and in review.
 
+### Branching — early returns, no nested ternaries
+
+- When a component or function shows or returns different things by state,
+  return early, one `if` per case, instead of chaining ternaries:
+
+  ```tsx
+  function HomeBankContent({ bank }: Props) {
+  	if (bank.status === 'loading') return <HomeBankSkeleton />
+  	if (bank.status === 'error') return <ErrorWithRetry … />
+  	if (bank.accounts.length === 0) return <FirstAccountCard />
+  	return <HomeBankOverview … />
+  }
+  ```
+
+- In JSX, a ternary that switches between whole sections becomes a small
+  component with early returns (`HomeBankContent`, `TimerControls`,
+  `GoalEditor`). One `a ? b : c` for a value, a label or an icon is fine.
+- A value chosen from a known set (a status, a result) is a lookup object
+  (`VARIANTS[status]`); a value from several conditions is a small helper
+  function with early returns.
+- Nested ternaries are never allowed: Biome's `style/noNestedTernary`
+  (root `biome.jsonc`) fails `lint`/CI. Biome doesn't read Vue `<template>`
+  blocks; follow the same rule there by hand.
+
+### React component and hook bodies — fixed order, groups apart
+
+Inside a component or custom hook, statements go in this order, with one blank
+line between groups (statements of the same kind, e.g. several `useState`,
+stay together; multi-line handlers and effects are also separated from each
+other):
+
+1. Hooks from outside: router, query, store, custom hooks (`useNavigate`, `useHomeBank`)
+2. `useState` / `useReducer`
+3. `useRef` (with its `ref.current = …` line)
+4. Derived values and `useMemo`
+5. Handlers and `useCallback`
+6. `useEffect` / `useLayoutEffect`
+7. Early returns
+8. `return` JSX
+
+A hook that needs an earlier value may follow it (`useQuery(month)` after the
+`useState` that holds `month`). Biome has no rule for this, so keep it by hand
+and in review.
+
 ## Architecture
 
 ### Monorepo layout
@@ -352,5 +396,5 @@ To share code between two slices, move it *down* a layer, don't import sideways.
 2. **API route:** Create `apps/api/src/features/<feature>/routes.ts` as an Elysia plugin, wire it into `apps/api/src/app.ts`.
 3. **DB (if needed):** Add Drizzle table to `apps/api/src/db/schema/`, run `db:generate` + `db:migrate`.
 4. **Web feature:** Create `apps/web/src/features/<feature>/` with `ui/`, `model/`, `api/` segments and an `index.ts` barrel (copy `home-bank`): `api/` holds query keys, query options and mutation options; `model/` holds the hooks that call `useQuery`/`useMutation` and invalidate; `ui/` calls model hooks only.
-5. **Web page:** Create `apps/web/src/pages/<feature>/ui/<Feature>Page.tsx` + `index.ts`, composing the feature's barrel. Add a thin route in `apps/web/src/app/routes/dashboard/<feature>.tsx` that renders the page, and a nav item to `NAV_ITEMS` in `src/app/ui/dashboard-shell/nav-items.ts`. The route tree regenerates on next `dev` run.
+5. **Web page:** Every dashboard page has one shape (copy `site-blocking`): `pages/<page>/ui/<page>-layout.tsx` (header + content column), `<page>-page.tsx` (layout + the feature's widgets) and `<page>-page-skeleton.tsx` (layout + the feature's skeleton), with `index.ts` exporting the page and its skeleton. Features render content only, never the page header. Add a thin route in `apps/web/src/app/routes/dashboard/<feature>.tsx` that renders the page and names its skeleton (`staticData: { pageSkeleton: <Feature>PageSkeleton }`, shown on a cold load while the dashboard checks the session; it must be a separate component, since route code-splitting moves `component` out of the file), and a nav item to `NAV_ITEMS` in `src/app/ui/dashboard-shell/nav-items.ts`. The route tree regenerates on next `dev` run.
 6. **API calls:** In the feature's `api/` segment, wrap `api.<resource>.<method>()` from the Eden Treaty client (`@/shared/lib/api`) in `apiQueryOptions` / `apiMutationOptions` (`@/shared/lib/query`) — data and error types flow automatically from the `App` type. Follow the rules under "Data fetching" above.

@@ -17,12 +17,6 @@ export function useSiteBlocking(active: boolean): UseSiteBlockingReturn {
 	const [blockedCount, setBlockedCount] = useState<number | null>(null)
 	const [syncing, setSyncing] = useState(false)
 
-	// Load the cached count whenever the dashboard becomes visible
-	useEffect(() => {
-		if (!active) return
-		getCachedBlockedSites().then((sites) => setBlockedCount(sites.length))
-	}, [active])
-
 	const sync = useCallback(async () => {
 		setSyncing(true)
 		const message: ExtensionMessage = { type: 'SYNC' }
@@ -33,6 +27,12 @@ export function useSiteBlocking(active: boolean): UseSiteBlockingReturn {
 		setBlockedCount(response?.count ?? 0)
 		setSyncing(false)
 	}, [])
+
+	// Load the cached count whenever the dashboard becomes visible
+	useEffect(() => {
+		if (!active) return
+		getCachedBlockedSites().then((sites) => setBlockedCount(sites.length))
+	}, [active])
 
 	return { blockedCount, syncing, sync }
 }

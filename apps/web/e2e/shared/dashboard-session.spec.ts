@@ -3,8 +3,12 @@ import { mockRefreshResponse } from '../auth/login/login.mocks'
 import { LOGIN_PATH } from '../auth/login/login-page'
 import { mockTimeTrackerWeekly } from '../dashboard/home/home.mocks'
 import { HomePage } from '../dashboard/home/home-page'
-import { mockWorkoutProgress } from '../dashboard/workout/workout.mocks'
-import { API_ME } from '../support/auth.mocks'
+import {
+	mockWorkoutProgress,
+	mockWorkoutToday,
+} from '../dashboard/workout/workout.mocks'
+import { WORKOUT_PATH, WorkoutPage } from '../dashboard/workout/workout-page'
+import { API_ME, holdAuth } from '../support/auth.mocks'
 import { expect, test } from '../support/dashboard.fixtures'
 import { mockFeatureFlags } from '../support/feature-flags.mocks'
 
@@ -57,5 +61,18 @@ test.describe('Dashboard session check', () => {
 		await page.clock.fastForward('00:31')
 		await homePage.navLink('settings').click()
 		await expect(homePage.navLink('home-bank')).toBeVisible()
+	})
+
+	test("a cold load shows the opened page's own skeleton during the check", async ({
+		page,
+	}) => {
+		await mockWorkoutToday(page)
+		const auth = await holdAuth(page)
+		const workoutPage = new WorkoutPage(page)
+		await page.goto(WORKOUT_PATH)
+		await expect(workoutPage.pendingSkeleton).toBeVisible()
+		await expect(workoutPage.workoutPage).toHaveCount(0)
+		auth.release()
+		await expect(workoutPage.heroCounter).toBeVisible()
 	})
 })

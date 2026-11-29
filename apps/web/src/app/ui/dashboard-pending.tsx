@@ -1,5 +1,4 @@
 import { useRouterState } from '@tanstack/react-router'
-import { DashboardHomeSkeleton } from '@/pages/dashboard-home'
 import { Logo } from '@/shared/ui/logo'
 import { Skeleton, SkeletonStatus } from '@/shared/ui/skeleton'
 import { NAV_ITEMS } from './dashboard-shell/nav-items'
@@ -13,8 +12,10 @@ const NAV_ROWS = NAV_ITEMS.filter((item) => !item.flag)
  * replaces it without a jump.
  */
 export function DashboardPending() {
-	const pathname = useRouterState({ select: (s) => s.location.pathname })
-	const isHome = pathname === '/dashboard' || pathname === '/dashboard/'
+	// The page being opened is the deepest match; its route names its skeleton.
+	const PageSkeleton = useRouterState({
+		select: (s) => s.matches.at(-1)?.staticData.pageSkeleton,
+	})
 
 	return (
 		<SkeletonStatus
@@ -50,14 +51,13 @@ export function DashboardPending() {
 			</aside>
 
 			<main className="flex-1 min-w-0 overflow-hidden">
-				{isHome ? <DashboardHomeSkeleton /> : <PageSkeleton />}
+				{PageSkeleton ? <PageSkeleton /> : <GenericPageSkeleton />}
 			</main>
 		</SkeletonStatus>
 	)
 }
 
-// Generic page body for dashboard pages without a skeleton of their own here.
-function PageSkeleton() {
+function GenericPageSkeleton() {
 	return (
 		<div className="h-full flex flex-col">
 			<div className="h-14 flex items-center gap-3 px-4 sm:px-8 border-b border-border shrink-0">

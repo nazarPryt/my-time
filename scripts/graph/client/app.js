@@ -186,10 +186,15 @@ function renderTree() {
 	tree.querySelector('.selected')?.scrollIntoView({ block: 'nearest' })
 }
 
+function caretFor(id, hasKids) {
+	if (!hasKids) return ''
+	return state.open.has(id) ? '▾' : '▸'
+}
+
 function treeRow(id, depth, selected, sub) {
 	const node = state.byId.get(id)
 	const hasKids = state.children.has(id)
-	const caret = hasKids ? (state.open.has(id) ? '▾' : '▸') : ''
+	const caret = caretFor(id, hasKids)
 	const onclick = (event) => {
 		const onCaret = event.target.classList.contains('caret')
 		if (hasKids && (onCaret || id === selected)) {
@@ -382,6 +387,8 @@ function fileName(id) {
 
 // ---------- focus view ----------
 
+const LEVEL_WORDS = { app: 'apps', feature: 'modules' }
+
 function renderFocus(main, id) {
 	const node = state.byId.get(id)
 	const { usedBy, dependsOn, internal } = neighbours(id)
@@ -410,8 +417,7 @@ function renderFocus(main, id) {
 			: h('span', { class: 'badge' }, `${internal} imports inside`),
 	]
 
-	const levelWord =
-		node.type === 'app' ? 'apps' : node.type === 'feature' ? 'modules' : 'files'
+	const levelWord = LEVEL_WORDS[node.type] ?? 'files'
 	const flow = h(
 		'div',
 		{ class: 'flow' },

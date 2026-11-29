@@ -5,6 +5,7 @@ import { useTimeTrackerStore } from './store'
 
 export function useTimeTrackerSync(): void {
 	const queryClient = useQueryClient()
+
 	useEffect(
 		() => startTimeTrackerSync(useTimeTrackerStore.getState(), queryClient),
 		[queryClient],

@@ -43,6 +43,7 @@ function useConnect() {
 	const link = useMutation({
 		mutationFn: (token: string) => useExtensionStore.getState().link(token),
 	})
+
 	const connecting = createToken.isPending || link.isPending
 
 	return {
@@ -60,7 +61,6 @@ function useConnect() {
 
 /** Everything the Site Blocking page needs to show and drive the extension. */
 export function useExtensionConnection() {
-	useEffect(startWatching, [])
 	const connection = useConnect()
 
 	const state = useExtensionStore(
@@ -69,6 +69,8 @@ export function useExtensionConnection() {
 			installedVersion: s.installedVersion,
 		})),
 	)
+
+	useEffect(startWatching, [])
 
 	return {
 		...state,
@@ -81,5 +83,6 @@ export function useExtensionConnection() {
 /** Narrow subscription for the sidebar dot — re-renders only when it flips. */
 export function useExtensionUpdateAvailable() {
 	useEffect(startWatching, [])
+
 	return useExtensionStore((s) => isUpdateAvailable(s, EXTENSION_VERSION))
 }

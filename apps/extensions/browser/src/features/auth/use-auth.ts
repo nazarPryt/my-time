@@ -20,12 +20,6 @@ export function useAuth(onLoginSuccess?: () => void): UseAuthReturn {
 	const [loginError, setLoginError] = useState<string | null>(null)
 	const [submitting, setSubmitting] = useState(false)
 
-	useEffect(() => {
-		isAuthenticated().then((authenticated) => {
-			setStatus(authenticated ? 'authenticated' : 'unauthenticated')
-		})
-	}, [])
-
 	const handleLogin = useCallback(
 		async (email: string, password: string) => {
 			setSubmitting(true)
@@ -45,6 +39,12 @@ export function useAuth(onLoginSuccess?: () => void): UseAuthReturn {
 	const handleLogout = useCallback(async () => {
 		await logout()
 		setStatus('unauthenticated')
+	}, [])
+
+	useEffect(() => {
+		isAuthenticated().then((authenticated) => {
+			setStatus(authenticated ? 'authenticated' : 'unauthenticated')
+		})
 	}, [])
 
 	return { status, loginError, submitting, handleLogin, handleLogout }

@@ -118,9 +118,14 @@ describe('renderLines', () => {
 	})
 
 	test('scrolls a long list to keep the running step visible', () => {
+		const statusAt = (index: number): StepState['status'] => {
+			if (index < 20) return 'passed'
+			if (index === 20) return 'running'
+			return 'pending'
+		}
 		const states: StepState[] = Array.from({ length: 30 }, (_, index) => ({
 			name: `Step ${index}`,
-			status: index < 20 ? 'passed' : index === 20 ? 'running' : 'pending',
+			status: statusAt(index),
 			startedAt: 0,
 		}))
 		const lines = renderLines(view({ states, rows: 12 })).map(stripAnsi)
