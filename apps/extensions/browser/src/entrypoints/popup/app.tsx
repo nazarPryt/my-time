@@ -19,6 +19,7 @@ function App() {
 	const { blockedCount, syncing, sync } = useSiteBlocking(
 		status === 'authenticated',
 	)
+
 	// Keep the ref current on every render
 	syncRef.current = sync
 

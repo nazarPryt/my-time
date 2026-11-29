@@ -16,7 +16,12 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true
+			"recommended": true,
+			// Branch with early returns, a lookup object or a small helper instead.
+			// See "Branching" in the root AGENTS.md.
+			"style": {
+				"noNestedTernary": "error"
+			}
 		}
 	},
 	"css": {

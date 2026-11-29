@@ -42,6 +42,16 @@ export interface PanelActions {
 	openPreferences(): void
 }
 
+function timerText(
+	state: TrackerState | undefined,
+	seconds: number | null,
+): string {
+	if (state?.status === 'offline' && !(state.activeSession && seconds !== null))
+		return 'Offline'
+	if (seconds === null) return 'Loading…'
+	return formatElapsed(seconds)
+}
+
 export class TrackerPanel {
 	private controls: PanelControls | null = null
 	constructor(actions: PanelActions) {
@@ -137,14 +147,7 @@ export class TrackerPanel {
 			if (button.reactive) button.remove_style_pseudo_class('disabled')
 			else button.add_style_pseudo_class('disabled')
 		}
-		timer.text =
-			state?.status === 'offline'
-				? state.activeSession && seconds !== null
-					? formatElapsed(seconds)
-					: 'Offline'
-				: seconds === null
-					? 'Loading…'
-					: formatElapsed(seconds)
+		timer.text = timerText(state, seconds)
 		status.label.text =
 			state?.message ?? 'Open Settings to connect your account'
 		syncStatus.visible = lastSync.visible = Boolean(state)

@@ -14,6 +14,7 @@ import { useAuth } from '@/shared/lib/auth-context'
 
 export default function LoginScreen() {
 	const { login } = useAuth()
+
 	const [email, setEmail] = useState('') //todo check for react hook form
 	const [password, setPassword] = useState('')
 	const [isSubmitting, setIsSubmitting] = useState(false)

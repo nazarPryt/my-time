@@ -8,6 +8,13 @@ import { offlineSessionsPlugin } from './offline-routes'
 import { timeTrackerService } from './service'
 import { createSessionStream } from './session-events'
 
+function streamClient(headers: Headers): 'web' | 'desktop' | undefined {
+	if (headers.get('X-My-Time-Client') === 'web') return 'web'
+	if (headers.get('user-agent')?.startsWith('my-time-desktop/'))
+		return 'desktop'
+	return undefined
+}
+
 export const timeTrackerPlugin = new Elysia({
 	prefix: TIME_TRACKER_ROUTES.prefix,
 })
@@ -29,13 +36,7 @@ export const timeTrackerPlugin = new Elysia({
 						userId,
 						request.signal,
 						tokenExpiresAt * 1000,
-						request.headers.get('X-My-Time-Client') === 'web'
-							? 'web'
-							: request.headers
-										.get('user-agent')
-										?.startsWith('my-time-desktop/')
-								? 'desktop'
-								: undefined,
+						streamClient(request.headers),
 					)
 				},
 			)

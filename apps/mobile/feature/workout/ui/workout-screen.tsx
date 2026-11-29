@@ -12,9 +12,32 @@ import { HeroCard } from './hero-card'
 import { QuickAddButtons } from './quick-add-buttons'
 import { SetsLog } from './sets-log'
 
-export function WorkoutScreen() {
-	const { data, loading, submitting, load, addSet, deleteSet, resetDay } =
+function WorkoutBody() {
+	const { data, loading, submitting, addSet, deleteSet, resetDay } =
 		useWorkoutStore()
+
+	if (loading) {
+		return <ActivityIndicator color="#6366f1" style={styles.loader} />
+	}
+
+	return (
+		<>
+			<HeroCard
+				total={data?.total ?? 0}
+				targetReps={data?.goal.targetReps ?? 100}
+			/>
+			<QuickAddButtons onAdd={addSet} disabled={submitting} />
+			<SetsLog
+				sets={data?.sets ?? []}
+				onDelete={deleteSet}
+				onReset={resetDay}
+			/>
+		</>
+	)
+}
+
+export function WorkoutScreen() {
+	const load = useWorkoutStore((s) => s.load)
 
 	useEffect(() => {
 		const controller = new AbortController()
@@ -31,22 +54,7 @@ export function WorkoutScreen() {
 				</Text>
 			</View>
 
-			{loading ? (
-				<ActivityIndicator color="#6366f1" style={styles.loader} />
-			) : (
-				<>
-					<HeroCard
-						total={data?.total ?? 0}
-						targetReps={data?.goal.targetReps ?? 100}
-					/>
-					<QuickAddButtons onAdd={addSet} disabled={submitting} />
-					<SetsLog
-						sets={data?.sets ?? []}
-						onDelete={deleteSet}
-						onReset={resetDay}
-					/>
-				</>
-			)}
+			<WorkoutBody />
 		</ScrollView>
 	)
 }

@@ -212,12 +212,14 @@ export class TrackerController {
 				? this.offline.active
 				: this.state.activeSession,
 			status: 'offline',
-			message: this.offline?.running
-				? 'Working offline. Saved on this desktop.'
-				: this.offline?.pending
-					? 'Waiting to sync. Saved on this desktop.'
-					: 'Offline. You can start work on this desktop.',
+			message: this.offlineMessage(),
 		})
+	}
+
+	private offlineMessage(): string {
+		if (this.offline?.running) return 'Working offline. Saved on this desktop.'
+		if (this.offline?.pending) return 'Waiting to sync. Saved on this desktop.'
+		return 'Offline. You can start work on this desktop.'
 	}
 
 	private currentSession(): Promise<SessionResponse | null> {
