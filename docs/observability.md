@@ -90,7 +90,7 @@ A 4xx response is **not** an error: it's visible on the access line through
 | `permesso check completed`             | info  | `userId`, `trigger` (`scheduled` \| `manual`), `durationMs` |
 | `permesso check failed`                | warn  | `userId`, `trigger`, `durationMs`, `error` |
 | `permesso error screenshot saved`      | info  | `screenshotPath` (logged by the checker right before the failure line) |
-| `Telegram bot registered webhook` / polling messages | info/warn/error | see `permesso/telegram/transport.ts` |
+| `Telegram bot registered webhook` / polling messages | info/warn/error | `bot` (`permesso`), see `shared/telegram/transport.ts` |
 | `failed to send Telegram notification` | error | `userId`, `err` |
 | `feature flag provider started`        | info  | `provider` (`unleash` \| `memory`), `synchronized?` (unleash: first sync finished within 5s) |
 | `feature flags updated`                | info  | `provider`, `source` (`poll`) |

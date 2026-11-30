@@ -1,3 +1,4 @@
+export const TELEGRAM_BOT_NAME = 'permesso'
 export const TELEGRAM_LINK_TIMEOUT_MS = 60_000
 export const TELEGRAM_LINK_HEARTBEAT_MS = 15_000
 export const CHECK_CONCURRENCY = 2
