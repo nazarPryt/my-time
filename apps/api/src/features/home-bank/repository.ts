@@ -1,7 +1,12 @@
 import { db } from '@db'
-import { bankAccounts, bankCategories, bankTransactions } from '@db/schema'
+import {
+	bankAccounts,
+	bankCategories,
+	bankTelegramLinks,
+	bankTransactions,
+} from '@db/schema'
 import type { BankTransactionKind, Currency } from '@my-time/contracts'
-import { and, asc, desc, eq, gte, lt, type SQL, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, gte, lt, ne, type SQL, sql } from 'drizzle-orm'
 import type { DbExecutor, NewBankTransactionRecord } from './types'
 
 // Income adds to a balance, an expense subtracts from it.
@@ -232,5 +237,108 @@ export const bankTransactionsRepository = {
 				),
 			)
 			.groupBy(bankAccounts.currency, bankTransactions.kind)
+	},
+}
+
+export const bankTelegramLinksRepository = {
+	findByUserId: async (userId: string) => {
+		const [link] = await db
+			.select()
+			.from(bankTelegramLinks)
+			.where(eq(bankTelegramLinks.userId, userId))
+		return link ?? null
+	},
+
+	findByChatId: async (chatId: string) => {
+		const [link] = await db
+			.select()
+			.from(bankTelegramLinks)
+			.where(eq(bankTelegramLinks.chatId, chatId))
+		return link ?? null
+	},
+
+	/** Finds the row holding this token, expired or not. */
+	findByLinkToken: async (linkToken: string) => {
+		const [link] = await db
+			.select()
+			.from(bankTelegramLinks)
+			.where(eq(bankTelegramLinks.linkToken, linkToken))
+		return link ?? null
+	},
+
+	/** A new token replaces any earlier one, so only the newest deep link works. */
+	setLinkToken: async (userId: string, linkToken: string, expiresAt: Date) => {
+		await db
+			.insert(bankTelegramLinks)
+			.values({ userId, linkToken, linkTokenExpiresAt: expiresAt })
+			.onConflictDoUpdate({
+				target: bankTelegramLinks.userId,
+				set: { linkToken, linkTokenExpiresAt: expiresAt },
+			})
+	},
+
+	/** Null when the token is unknown or expired. A chat links to one user: an older link to it is dropped. */
+	linkChat: async (linkToken: string, chatId: string) => {
+		return db.transaction(async (tx) => {
+			const [pending] = await tx
+				.select()
+				.from(bankTelegramLinks)
+				.where(
+					and(
+						eq(bankTelegramLinks.linkToken, linkToken),
+						gt(bankTelegramLinks.linkTokenExpiresAt, new Date()),
+					),
+				)
+			if (!pending) return null
+			await tx
+				.update(bankTelegramLinks)
+				.set({ chatId: null, linkedAt: null })
+				.where(
+					and(
+						eq(bankTelegramLinks.chatId, chatId),
+						ne(bankTelegramLinks.userId, pending.userId),
+					),
+				)
+			const [linked] = await tx
+				.update(bankTelegramLinks)
+				.set({
+					chatId,
+					linkToken: null,
+					linkTokenExpiresAt: null,
+					linkedAt: new Date(),
+				})
+				// Re-checked on update: a disconnect that cleared the token meanwhile wins.
+				.where(
+					and(
+						eq(bankTelegramLinks.userId, pending.userId),
+						eq(bankTelegramLinks.linkToken, linkToken),
+					),
+				)
+				.returning()
+			return linked ?? null
+		})
+	},
+
+	/** Returns the chat that was linked, if any. */
+	unlink: async (userId: string) => {
+		return db.transaction(async (tx) => {
+			// The row lock makes a concurrent /start wait, so the chat read here is the one cleared.
+			const [existing] = await tx
+				.select()
+				.from(bankTelegramLinks)
+				.where(eq(bankTelegramLinks.userId, userId))
+				.for('update')
+			if (!existing) return null
+			await tx
+				.update(bankTelegramLinks)
+				.set({
+					chatId: null,
+					linkToken: null,
+					linkTokenExpiresAt: null,
+					linkedAt: null,
+				})
+				.where(eq(bankTelegramLinks.userId, userId))
+			return existing.chatId
+		})
 	},
 }

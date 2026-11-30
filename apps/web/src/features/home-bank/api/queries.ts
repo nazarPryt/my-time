@@ -5,7 +5,6 @@ import { homeBankKeys } from './keys'
 
 const bank = api['home-bank']
 
-/** A month's transactions and totals as one Eden-shaped result: they load, and fail, together. */
 async function fetchMonth(month: Month) {
 	const [transactions, summary] = await Promise.all([
 		bank.transactions.get({ query: { month } }),
@@ -29,6 +28,11 @@ export const homeBankQueries = {
 		apiQueryOptions({
 			queryKey: homeBankKeys.categories,
 			request: () => bank.categories.get(),
+		}),
+	telegram: () =>
+		apiQueryOptions({
+			queryKey: homeBankKeys.telegram,
+			request: () => bank.telegram.get(),
 		}),
 	month: (month: Month) =>
 		apiQueryOptions({

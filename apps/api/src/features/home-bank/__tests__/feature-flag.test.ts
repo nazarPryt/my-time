@@ -54,6 +54,9 @@ describe('home-bank routes behind the flag', () => {
 			bank.transactions({ id: ID }).patch({ amountMinor: 1 }, { headers }),
 			bank.transactions({ id: ID }).delete(undefined, { headers }),
 			bank.summary.get({ query: month, headers }),
+			bank.telegram.get({ headers }),
+			bank.telegram.link.post(undefined, { headers }),
+			bank.telegram.delete(undefined, { headers }),
 		]
 		for (const { status, error } of await Promise.all(calls)) {
 			expect(status).toBe(404)

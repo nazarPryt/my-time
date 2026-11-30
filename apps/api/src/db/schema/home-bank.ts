@@ -62,6 +62,17 @@ export const bankAccounts = pgTable(
 	],
 )
 
+// The Home Bank bot's chat link; separate from the Permesso bot's.
+export const bankTelegramLinks = pgTable('bank_telegram_links', {
+	userId: uuid('user_id')
+		.primaryKey()
+		.references(() => users.id, { onDelete: 'cascade' }),
+	chatId: text('chat_id').unique(),
+	linkToken: text('link_token').unique(),
+	linkTokenExpiresAt: timestamp('link_token_expires_at'),
+	linkedAt: timestamp('linked_at'),
+})
+
 export const bankCategories = pgTable(
 	'bank_categories',
 	{

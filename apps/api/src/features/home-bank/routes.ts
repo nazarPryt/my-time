@@ -14,6 +14,8 @@ import {
 	HOME_BANK_ROUTES,
 	HomeBankErrorSchema,
 	HomeBankNotFoundErrorSchema,
+	HomeBankTelegramLinkSchema,
+	HomeBankTelegramStatusSchema,
 	MonthQuerySchema,
 	UpdateBankAccountRequestSchema,
 	UpdateBankTransactionRequestSchema,
@@ -24,8 +26,13 @@ import {
 	bankAccountsService,
 	bankCategoriesService,
 	bankSummaryService,
+	bankTelegramService,
 	bankTransactionsService,
 } from './service'
+import {
+	handleHomeBankWebhook,
+	sendHomeBankDisconnectedNotice,
+} from './telegram/bot'
 
 const REFERENCE_ERRORS = {
 	'invalid-account': HOME_BANK_ERRORS.INVALID_ACCOUNT,
@@ -34,6 +41,10 @@ const REFERENCE_ERRORS = {
 
 // Every route answers 404 while the home-bank flag is off for the user.
 export const homeBankPlugin = new Elysia({ prefix: HOME_BANK_ROUTES.prefix })
+	// No auth: Telegram calls it, authenticated by the secret-token header in the handler.
+	.post(HOME_BANK_ROUTES.telegramWebhook, ({ request }) =>
+		handleHomeBankWebhook(request),
+	)
 	.use(featureMacro)
 	.guard({ feature: 'home-bank' }, (app) =>
 		app
@@ -180,5 +191,38 @@ export const homeBankPlugin = new Elysia({ prefix: HOME_BANK_ROUTES.prefix })
 					query: MonthQuerySchema,
 					response: { 200: BankMonthSummarySchema },
 				},
+			)
+			.get(
+				HOME_BANK_ROUTES.telegram,
+				({ userId }) => bankTelegramService.getStatus(userId),
+				{ response: { 200: HomeBankTelegramStatusSchema } },
+			)
+			.post(
+				HOME_BANK_ROUTES.telegramLink,
+				async ({ userId, status }) => {
+					const result = await bankTelegramService.createLink(userId)
+					if (result.status === 'not-configured')
+						return status(
+							'Service Unavailable',
+							HOME_BANK_ERRORS.TELEGRAM_NOT_CONFIGURED,
+						)
+					return result.link
+				},
+				{
+					response: {
+						200: HomeBankTelegramLinkSchema,
+						503: HomeBankErrorSchema,
+					},
+				},
+			)
+			.delete(
+				HOME_BANK_ROUTES.telegram,
+				async ({ userId }) => {
+					const chatId = await bankTelegramService.disconnect(userId)
+					// Not awaited: a slow Telegram must not make a finished disconnect look failed.
+					if (chatId) void sendHomeBankDisconnectedNotice(chatId)
+					return bankTelegramService.getStatus(userId)
+				},
+				{ response: { 200: HomeBankTelegramStatusSchema } },
 			),
 	)

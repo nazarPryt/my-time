@@ -57,6 +57,9 @@ export const HOME_BANK_ROUTES = {
 	transactions: '/transactions',
 	transactionById: '/transactions/:id',
 	summary: '/summary',
+	telegram: '/telegram',
+	telegramLink: '/telegram/link',
+	telegramWebhook: '/telegram/webhook',
 } as const
 
 export const SITE_BLOCKING_ROUTES = {

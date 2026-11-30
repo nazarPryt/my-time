@@ -30,6 +30,10 @@ export const HOME_BANK_ERRORS = {
 		code: 'INVALID_CATEGORY',
 		message: 'Choose one of your categories of the same kind',
 	},
+	TELEGRAM_NOT_CONFIGURED: {
+		code: 'TELEGRAM_NOT_CONFIGURED',
+		message: 'The Home Bank Telegram bot is not set up on this server',
+	},
 } as const
 
 export type HomeBankErrorCode = keyof typeof HOME_BANK_ERRORS

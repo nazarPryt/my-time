@@ -5,6 +5,7 @@ import {
 	type BankMonthSummary,
 	type BankTransaction,
 	HOME_BANK_ROUTES,
+	type HomeBankTelegramStatus,
 	type Month,
 } from '@my-time/contracts'
 import type { Page, Route } from '@playwright/test'
@@ -20,6 +21,19 @@ export const API_BANK_TRANSACTIONS = `**${base}${HOME_BANK_ROUTES.transactions}`
 export const API_BANK_TRANSACTIONS_OF_MONTH = `**${base}${HOME_BANK_ROUTES.transactions}?*`
 export const API_BANK_TRANSACTION_BY_ID = `**${base}${HOME_BANK_ROUTES.transactions}/*`
 export const API_BANK_SUMMARY = `**${base}${HOME_BANK_ROUTES.summary}?*`
+export const API_BANK_TELEGRAM = `**${base}${HOME_BANK_ROUTES.telegram}`
+export const API_BANK_TELEGRAM_LINK = `**${base}${HOME_BANK_ROUTES.telegramLink}`
+
+export const MOCK_TELEGRAM_LINK =
+	'https://t.me/home_bank_test_bot?start=test-link'
+export const MOCK_TELEGRAM_OFF: HomeBankTelegramStatus = {
+	connected: false,
+	available: true,
+}
+export const MOCK_TELEGRAM_ON: HomeBankTelegramStatus = {
+	connected: true,
+	available: true,
+}
 
 /** Every spec runs on 26 November 2026, so "this month" is fixed. */
 export const MOCK_NOW = new Date('2026-11-26T12:00:00')
@@ -162,7 +176,7 @@ export async function holdBankResponse(
 	return { release: () => release() }
 }
 
-/** The four reads the page makes on load. */
+/** The reads the page makes on load. */
 export async function mockHomeBank(
 	page: Page,
 	{
@@ -170,17 +184,20 @@ export async function mockHomeBank(
 		categories = MOCK_CATEGORIES,
 		transactions = MOCK_TRANSACTIONS,
 		summary = MOCK_SUMMARY,
+		telegram = MOCK_TELEGRAM_OFF,
 	}: {
 		accounts?: BankAccount[]
 		categories?: BankCategory[]
 		transactions?: BankTransaction[]
 		summary?: BankMonthSummary
+		telegram?: HomeBankTelegramStatus
 	} = {},
 ) {
 	await mockBankResponse(page, API_BANK_ACCOUNTS, accounts)
 	await mockBankResponse(page, API_BANK_CATEGORIES, categories)
 	await mockBankResponse(page, API_BANK_TRANSACTIONS_OF_MONTH, transactions)
 	await mockBankResponse(page, API_BANK_SUMMARY, summary)
+	await mockBankResponse(page, API_BANK_TELEGRAM, telegram)
 }
 
 /** A blocked visit lands on dashboard home, so its charts need mocks too. */
