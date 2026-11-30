@@ -38,6 +38,14 @@ export class HomeBankLocators extends BaseLocators {
 	readonly transactions: Locator
 	readonly transactionsEmpty: Locator
 
+	readonly telegram: Locator
+	readonly telegramStatus: Locator
+	readonly telegramPending: Locator
+	readonly telegramOpenLink: Locator
+	readonly telegramConnect: Locator
+	readonly telegramDisconnect: Locator
+	readonly telegramError: Locator
+
 	readonly transactionDialog: Locator
 	readonly expenseButton: Locator
 	readonly incomeButton: Locator
@@ -85,6 +93,14 @@ export class HomeBankLocators extends BaseLocators {
 		this.transactionsSection = page.getByTestId(T.transactionsSection)
 		this.transactions = page.getByTestId(T.transactions)
 		this.transactionsEmpty = page.getByTestId(T.transactionsEmpty)
+
+		this.telegram = page.getByTestId(T.telegram)
+		this.telegramStatus = page.getByTestId(T.telegramStatus)
+		this.telegramPending = page.getByTestId(T.telegramPending)
+		this.telegramOpenLink = page.getByTestId(T.telegramOpenLink)
+		this.telegramConnect = page.getByTestId(T.telegramConnect)
+		this.telegramDisconnect = page.getByTestId(T.telegramDisconnect)
+		this.telegramError = page.getByTestId(T.telegramError)
 
 		this.transactionDialog = page.getByTestId(T.transactionDialog)
 		this.expenseButton = page.getByTestId(F.expense)

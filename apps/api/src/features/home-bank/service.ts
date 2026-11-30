@@ -12,14 +12,19 @@ import type {
 	CreateBankAccountRequest,
 	CreateBankCategoryRequest,
 	CreateBankTransactionRequest,
+	HomeBankTelegramLink,
+	HomeBankTelegramStatus,
 	Month,
 	UpdateBankTransactionRequest,
 } from '@my-time/contracts'
+import { featureFlags } from '@shared/feature-flags'
 import { logger } from '@shared/logger'
 import {
 	type BankTransactionAction,
 	bankTransactionsTotal,
 } from '@shared/metrics'
+import { addMilliseconds } from 'date-fns'
+import { TELEGRAM_LINK_TTL_MS } from './constants'
 import { monthRange } from './lib/month-range'
 import {
 	hasPgErrorCode,
@@ -35,8 +40,13 @@ import { STARTER_CATEGORIES } from './lib/starter-categories'
 import {
 	bankAccountsRepository,
 	bankCategoriesRepository,
+	bankTelegramLinksRepository,
 	bankTransactionsRepository,
 } from './repository'
+import {
+	buildHomeBankDeepLink,
+	isHomeBankBotRunning,
+} from './telegram/bot-identity'
 import type { BankTransactionRecord } from './types'
 
 // Logs and metrics carry ids and kinds only, never amounts, notes or names.
@@ -64,6 +74,10 @@ type ReferenceProblem = 'invalid-account' | 'invalid-category'
 type CreateTransactionResult =
 	| { status: 'saved'; transaction: BankTransaction }
 	| { status: ReferenceProblem }
+
+type CreateTelegramTransactionResult =
+	| CreateTransactionResult
+	| { status: 'duplicate' }
 
 type UpdateTransactionResult = CreateTransactionResult | { status: 'not-found' }
 
@@ -243,6 +257,7 @@ export const bankTransactionsService = {
 		userId: string,
 		input: CreateBankTransactionRequest,
 		source: BankTransactionSource = 'web',
+		telegramMessageId: string | null = null,
 	): Promise<CreateTransactionResult> => {
 		const problem = await checkReferences(
 			userId,
@@ -261,9 +276,30 @@ export const bankTransactionsService = {
 			occurredOn: input.occurredOn,
 			note: input.note || null,
 			source,
+			telegramMessageId,
 		})
 		recordTransaction('created', transaction)
 		return { status: 'saved', transaction: toTransactionResponse(transaction) }
+	},
+
+	/** Telegram may deliver the same message twice; the second save is a `duplicate`. */
+	createFromTelegram: async (
+		userId: string,
+		input: CreateBankTransactionRequest,
+		telegramMessageId: string,
+	): Promise<CreateTelegramTransactionResult> => {
+		try {
+			return await bankTransactionsService.create(
+				userId,
+				input,
+				'telegram',
+				telegramMessageId,
+			)
+		} catch (error) {
+			if (hasPgErrorCode(error, PG_UNIQUE_VIOLATION))
+				return { status: 'duplicate' }
+			throw error
+		}
 	},
 
 	update: async (
@@ -335,5 +371,75 @@ export const bankSummaryService = {
 				}
 			}),
 		}
+	},
+}
+
+type LinkChatResult =
+	| { status: 'linked'; userId: string }
+	| { status: 'already-linked' }
+	| { status: 'expired' }
+
+type CreateTelegramLinkResult =
+	| { status: 'created'; link: HomeBankTelegramLink }
+	| { status: 'not-configured' }
+
+export const bankTelegramService = {
+	getStatus: async (userId: string): Promise<HomeBankTelegramStatus> => {
+		const link = await bankTelegramLinksRepository.findByUserId(userId)
+		return { connected: !!link?.chatId, available: isHomeBankBotRunning() }
+	},
+
+	createLink: async (userId: string): Promise<CreateTelegramLinkResult> => {
+		const linkToken = crypto.randomUUID()
+		const deepLink = buildHomeBankDeepLink(linkToken)
+		if (!deepLink) return { status: 'not-configured' }
+		await bankTelegramLinksRepository.setLinkToken(
+			userId,
+			linkToken,
+			addMilliseconds(new Date(), TELEGRAM_LINK_TTL_MS),
+		)
+		return { status: 'created', link: { deepLink } }
+	},
+
+	/** The bot's `/start <token>`: connects the chat to the token's account. */
+	linkChat: async (
+		linkToken: string,
+		chatId: string,
+	): Promise<LinkChatResult> => {
+		const linked = await bankTelegramLinksRepository.linkChat(linkToken, chatId)
+		if (linked) {
+			logger.info({ userId: linked.userId }, 'bank telegram connected')
+			return { status: 'linked', userId: linked.userId }
+		}
+		// Telegram redelivers an update it got no answer for; by then the token is used up.
+		const [chatLink, tokenOwner] = await Promise.all([
+			bankTelegramLinksRepository.findByChatId(chatId),
+			bankTelegramLinksRepository.findByLinkToken(linkToken),
+		])
+		const sameAccount = !tokenOwner || tokenOwner.userId === chatLink?.userId
+		if (chatLink && sameAccount) return { status: 'already-linked' }
+		return { status: 'expired' }
+	},
+
+	/** The linked user, or why the chat can't use Home Bank. */
+	findChatUser: async (
+		chatId: string,
+	): Promise<
+		| { status: 'ok'; userId: string }
+		| { status: 'not-linked' }
+		| { status: 'flag-off' }
+	> => {
+		const link = await bankTelegramLinksRepository.findByChatId(chatId)
+		if (!link) return { status: 'not-linked' }
+		if (!featureFlags.isEnabled('home-bank', { userId: link.userId }))
+			return { status: 'flag-off' }
+		return { status: 'ok', userId: link.userId }
+	},
+
+	/** Returns the chat that was linked, so the bot can say goodbye there. */
+	disconnect: async (userId: string): Promise<string | null> => {
+		const chatId = await bankTelegramLinksRepository.unlink(userId)
+		if (chatId) logger.info({ userId }, 'bank telegram disconnected')
+		return chatId
 	},
 }

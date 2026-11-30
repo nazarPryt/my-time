@@ -2,6 +2,7 @@ import { connectToDatabase } from '@db/connect'
 import { runMigrations } from '@db/migrate'
 import { scheduleAuthJobs } from '@features/auth/jobs'
 import { syncEnglishQuizContent } from '@features/english-quiz/content/sync-content'
+import { startHomeBankBot } from '@features/home-bank/telegram/bot'
 import { schedulePermessoJobs } from '@features/permesso/jobs'
 import { startTelegramBot } from '@features/permesso/telegram/bot'
 import { startTelegramLinkListener } from '@features/permesso/telegram/link-events'
@@ -27,6 +28,8 @@ await startTelegramLinkListener()
 await startSessionListener()
 await startTelegramBot()
 await startFeatureFlags()
+// After the flags: queued Telegram updates are checked against them.
+startHomeBankBot()
 
 app.listen({ hostname: API_CONFIG.API_HOST, port: API_CONFIG.API_PORT })
 const metricsServer = startMetricsServer()

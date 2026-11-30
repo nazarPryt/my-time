@@ -32,8 +32,8 @@ services:
       PORT: 3000
       FRONTEND_WEB_URL: http://localhost:3200
       PERMESSO_WEBSITE_URL: http://example.invalid
-      TELEGRAM_BOT_TOKEN: "123:observability-test"
-      TELEGRAM_WEBHOOK_SECRET: observability_test
+      PERMESSO_TELEGRAM_BOT_TOKEN: "123:observability-test"
+      PERMESSO_TELEGRAM_WEBHOOK_SECRET: observability_test
       METRICS_PORT: 9464
       # The traffic uses Home Bank, so its panels have data to check.
       FEATURE_FLAGS_ENABLED: home-bank

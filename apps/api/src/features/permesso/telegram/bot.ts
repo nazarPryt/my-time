@@ -27,7 +27,7 @@ async function authenticateTelegramBot(
 	} catch (error) {
 		logger.error(
 			{ err: error },
-			'failed to authenticate Telegram bot — check TELEGRAM_BOT_TOKEN',
+			'failed to authenticate Telegram bot — check PERMESSO_TELEGRAM_BOT_TOKEN',
 		)
 		return undefined
 	}
@@ -35,7 +35,7 @@ async function authenticateTelegramBot(
 
 // Await before serving requests: deep links require the authenticated username.
 export async function startTelegramBot() {
-	bot = new Bot(API_CONFIG.TELEGRAM_BOT_TOKEN)
+	bot = new Bot(API_CONFIG.PERMESSO_TELEGRAM_BOT_TOKEN)
 	botUsername = await authenticateTelegramBot(bot)
 	if (!botUsername) {
 		bot = undefined
@@ -45,7 +45,7 @@ export async function startTelegramBot() {
 	const transport = await configureTelegramTransport(bot, {
 		botName: TELEGRAM_BOT_NAME,
 		webhookPath: `${API_PREFIX}${PERMESSO_ROUTES.prefix}${PERMESSO_ROUTES.telegramWebhook}`,
-		webhookSecret: API_CONFIG.TELEGRAM_WEBHOOK_SECRET,
+		webhookSecret: API_CONFIG.PERMESSO_TELEGRAM_WEBHOOK_SECRET,
 	})
 	if (transport.mode === 'disabled') {
 		bot = undefined

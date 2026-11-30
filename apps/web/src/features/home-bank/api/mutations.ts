@@ -31,4 +31,6 @@ export const homeBankMutations = {
 	deleteTransaction: apiMutationOptions((id: string) =>
 		bank.transactions({ id }).delete(),
 	),
+	createTelegramLink: apiMutationOptions(() => bank.telegram.link.post()),
+	disconnectTelegram: apiMutationOptions(() => bank.telegram.delete()),
 }

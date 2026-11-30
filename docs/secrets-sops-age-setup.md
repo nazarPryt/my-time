@@ -18,7 +18,7 @@ Companion to `docs/secrets-sops-age-coolify.md` (the *why*). This is
   `apps/web/.env.development.enc`.
 - The `.env.development.enc` files hold **dev-safe** values only — shared
   team defaults (local DB creds, a throwaway JWT secret, local URLs), never
-  real prod secrets. `TELEGRAM_BOT_TOKEN` is a placeholder; the bot just
+  real prod secrets. `PERMESSO_TELEGRAM_BOT_TOKEN` is a placeholder; the bot just
   fails to authenticate on startup and logs an error, it doesn't crash the
   API.
 - `scripts/ensure-env.sh` (run by `bun run dev`) decrypts each missing

@@ -90,7 +90,12 @@ A 4xx response is **not** an error: it's visible on the access line through
 | `permesso check completed`             | info  | `userId`, `trigger` (`scheduled` \| `manual`), `durationMs` |
 | `permesso check failed`                | warn  | `userId`, `trigger`, `durationMs`, `error` |
 | `permesso error screenshot saved`      | info  | `screenshotPath` (logged by the checker right before the failure line) |
-| `Telegram bot registered webhook` / polling messages | info/warn/error | `bot` (`permesso`), see `shared/telegram/transport.ts` |
+| `Telegram bot registered webhook` / polling messages | info/warn/error | `bot` (`permesso` \| `home-bank`), see `shared/telegram/transport.ts` |
+| `Telegram bot token is not set — bot disabled` | info | `bot` (`home-bank`: `HOME_BANK_TELEGRAM_BOT_TOKEN` is optional) |
+| `Telegram bot update failed` | error | `bot`, `err` (a Home Bank command handler threw) |
+| `failed to authenticate Telegram bot — check HOME_BANK_TELEGRAM_BOT_TOKEN` | error | `bot`, `err` (getMe failed; the Home Bank bot stays off) |
+| `Telegram bot failed to start` | error | `bot`, `err` (the Home Bank bot starts in the background, after the API listens) |
+| `failed to send Home Bank Telegram message` | warn | `bot`, `err` (the disconnect notice; disconnecting still succeeded) |
 | `failed to send Telegram notification` | error | `userId`, `err` |
 | `feature flag provider started`        | info  | `provider` (`unleash` \| `memory`), `synchronized?` (unleash: first sync finished within 5s) |
 | `feature flags updated`                | info  | `provider`, `source` (`poll`) |
@@ -105,6 +110,9 @@ A 4xx response is **not** an error: it's visible on the access line through
 | `bank categories seeded`               | info  | `userId`, `count` (the starter set, with the first account) |
 | `bank category created`                | info  | `userId`, `categoryId`, `kind` (`income` \| `expense`) |
 | `bank transaction created` / `updated` / `deleted` | info | `userId`, `transactionId`, `accountId`, `kind`, `source` (`web` \| `telegram`) |
+| `bank telegram connected` / `bank telegram disconnected` | info | `userId` |
+| `telegram bank command handled` | info | `userId`, `command` (`in` \| `out` \| `balance`), `result` (`saved` \| `cancelled` \| `invalid` \| `shown`) |
+| `telegram bank command rejected` | warn | `chatId`, `reason` (`not-linked` \| `flag-off`) |
 | `offline work synchronized`            | info  | `userId`, `observations` |
 | `english quiz content synced`          | info  | counts |
 
@@ -264,7 +272,7 @@ In both, the `or` fallback covers a series that is new or reset by a restart.
 ### Telegram
 
 Set `GRAFANA_ALERT_TELEGRAM_BOT_TOKEN` (a bot from @BotFather; it can be a
-different bot from the app's `TELEGRAM_BOT_TOKEN`) and
+different bot from the app's `PERMESSO_TELEGRAM_BOT_TOKEN`) and
 `GRAFANA_ALERT_TELEGRAM_CHAT_ID` (your user id, or a group id like
 `-100…`; send the bot a message, then read `chat.id` from
 `https://api.telegram.org/bot<token>/getUpdates`). Until both are set Grafana
