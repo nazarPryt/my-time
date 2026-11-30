@@ -1,16 +1,18 @@
+import { API_PREFIX, PERMESSO_ROUTES } from '@my-time/contracts'
 import { API_CONFIG } from '@shared/api-config'
 import { logger } from '@shared/logger'
+import {
+	configureTelegramTransport,
+	type TelegramWebhookHandler,
+} from '@shared/telegram'
 import { Bot } from 'node-telegram-bot-api'
+import { TELEGRAM_BOT_NAME } from '../constants'
 import type { PermessoCheckResult } from '../types'
 import { registerTelegramCommands } from './commands'
 import {
 	deliverTelegramCheckResult,
 	deliverTelegramUnsubscribedNotice,
 } from './notifications'
-import {
-	configureTelegramTransport,
-	type TelegramWebhookHandler,
-} from './transport'
 
 let bot: Bot | undefined
 let botUsername: string | undefined
@@ -40,13 +42,17 @@ export async function startTelegramBot() {
 		return
 	}
 	registerTelegramCommands(bot)
-	const transport = await configureTelegramTransport(bot)
-	if (transport === null) {
+	const transport = await configureTelegramTransport(bot, {
+		botName: TELEGRAM_BOT_NAME,
+		webhookPath: `${API_PREFIX}${PERMESSO_ROUTES.prefix}${PERMESSO_ROUTES.telegramWebhook}`,
+		webhookSecret: API_CONFIG.TELEGRAM_WEBHOOK_SECRET,
+	})
+	if (transport.mode === 'disabled') {
 		bot = undefined
 		webhookHandler = undefined
 		return
 	}
-	webhookHandler = transport
+	webhookHandler = transport.mode === 'webhook' ? transport.handler : undefined
 }
 
 export function buildTelegramDeepLink(linkToken: string): string | null {
