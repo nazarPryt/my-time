@@ -77,10 +77,39 @@ Imports between the top-level folders only point down:
 
 Imports only point **down**:
 
-```
-components  →  composables  →  model
-                    ↓
-                  data  →  model (types)
+```mermaid
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "background": "#14161c",
+    "lineColor": "#9aa5b1",
+    "edgeLabelBackground": "#1c1f26",
+    "textColor": "#e2e8f0",
+    "fontSize": "14px"
+  },
+  "flowchart": { "curve": "basis", "nodeSpacing": 40, "rankSpacing": 55 }
+} }%%
+flowchart LR
+    components("components/<br/><i>props down, events up</i>")
+    composables("composables/<br/><i>reactive state + actions</i>")
+    model("model/<br/><i>pure TS rules, unit-tested</i>")
+    data("data/<br/><i>TopicSource over apiFetch</i>")
+
+    components --> composables
+    composables --> model
+    composables --> data
+    data -->|"types"| model
+
+    classDef person fill:#1a365d,stroke:#63b3ed,color:#ffffff,stroke-width:1px
+    classDef localComp fill:#2b6cb0,stroke:#90cdf4,color:#ffffff,stroke-width:1px
+    classDef coolComp fill:#276749,stroke:#68d391,color:#ffffff,stroke-width:1px
+    classDef store fill:#553c9a,stroke:#b794f4,color:#ffffff,stroke-width:1px
+    classDef secret fill:#9c4221,stroke:#f6ad55,color:#ffffff,stroke-width:1px
+    classDef external fill:#4a5568,stroke:#a0aec0,color:#ffffff,stroke-width:1px
+
+    class components,composables localComp
+    class model store
+    class data coolComp
 ```
 
 - **model/** — plain functions over immutable state, no Vue. Every rule of
@@ -145,15 +174,48 @@ components  →  composables  →  model
 
 ## Sentence builder flow
 
-```
-TopicList ──select──▶ PracticeScreen (loads the topic + a round)
-                         └─ TopicPractice (sentence index, progress dots, rule toggle)
-                              ├─ SentenceExercise (one sentence; keyed → fresh state per sentence)
-                              │    ├─ building: AnswerLine + WordTileGrid
-                              │    ├─ wrong:    WrongAnswer (whole sentence, wrong words struck + fix above, Try again)
-                              │    └─ correct:  CorrectAnswer (Next)
-                              ├─ TopicComplete (score, Practice again = new round / Back to topics)
-                              └─ RulePage (sidebar sections + examples)
+```mermaid
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "background": "#14161c",
+    "lineColor": "#9aa5b1",
+    "edgeLabelBackground": "#1c1f26",
+    "textColor": "#e2e8f0",
+    "fontSize": "14px"
+  },
+  "flowchart": { "curve": "basis", "nodeSpacing": 40, "rankSpacing": 55 }
+} }%%
+flowchart TB
+    list("TopicList")
+    practice("PracticeScreen<br/><i>loads the topic + a round</i>")
+    topic("TopicPractice<br/><i>sentence index, progress dots, rule toggle</i>")
+    exercise("SentenceExercise<br/><i>one sentence; keyed → fresh state per sentence</i>")
+    building("building<br/><i>AnswerLine + WordTileGrid</i>")
+    wrong("wrong<br/><i>WrongAnswer: wrong words struck + fix above, Try again</i>")
+    correct("correct<br/><i>CorrectAnswer: Next</i>")
+    complete("TopicComplete<br/><i>score, Practice again = new round / Back to topics</i>")
+    rule("RulePage<br/><i>sidebar sections + examples</i>")
+
+    list -->|"select"| practice
+    practice --> topic
+    topic --> exercise
+    topic --> complete
+    topic --> rule
+    exercise --> building
+    exercise --> wrong
+    exercise --> correct
+
+    classDef person fill:#1a365d,stroke:#63b3ed,color:#ffffff,stroke-width:1px
+    classDef localComp fill:#2b6cb0,stroke:#90cdf4,color:#ffffff,stroke-width:1px
+    classDef coolComp fill:#276749,stroke:#68d391,color:#ffffff,stroke-width:1px
+    classDef store fill:#553c9a,stroke:#b794f4,color:#ffffff,stroke-width:1px
+    classDef secret fill:#9c4221,stroke:#f6ad55,color:#ffffff,stroke-width:1px
+    classDef external fill:#4a5568,stroke:#a0aec0,color:#ffffff,stroke-width:1px
+
+    class list,practice,topic localComp
+    class exercise,complete,rule coolComp
+    class building,wrong,correct store
 ```
 
 - Picks are not checked one by one: the learner fills every slot (undo is

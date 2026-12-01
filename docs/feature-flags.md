@@ -4,11 +4,50 @@ Flags hide unfinished features per user. Flags are managed in a self-hosted
 **Unleash**, but only one API file knows that: everything else goes through our
 own small interface, so the service can be replaced later.
 
-```
-Unleash UI ──(you flip a flag)──► Unleash ◄──poll every 5 s── API (UnleashFeatureFlagProvider)
-                                                                │
-              web: GET /api/v1/feature-flags ◄──────────────────┤ isEnabled(flag, { userId })
-              API routes: { feature: 'home-bank' } → 404 ◄───────┘
+```mermaid
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "background": "#14161c",
+    "lineColor": "#9aa5b1",
+    "edgeLabelBackground": "#1c1f26",
+    "textColor": "#e2e8f0",
+    "fontSize": "14px"
+  },
+  "flowchart": { "curve": "basis", "nodeSpacing": 40, "rankSpacing": 55 }
+} }%%
+flowchart TB
+    you(["👤 You"])
+    unleash("Unleash<br/><i>UI + server, :4242</i>")
+
+    subgraph api["API"]
+        provider("UnleashFeatureFlagProvider<br/><i>isEnabled(flag, { userId })</i>")
+        flagsRoute("GET /api/v1/feature-flags<br/><i>{ enabled: [...] } for the current user</i>")
+        macro("flagged routes<br/><i>{ feature: 'home-bank' } → 404 while off</i>")
+    end
+
+    web("web<br/><i>hides nav items, guards routes</i>")
+
+    you -->|"flips a flag"| unleash
+    provider -->|"polls every 5 s"| unleash
+    flagsRoute -->|"asks"| provider
+    macro -->|"asks"| provider
+    web -->|"loads flags on dashboard navigation"| flagsRoute
+    web -->|"calls"| macro
+
+    classDef person fill:#1a365d,stroke:#63b3ed,color:#ffffff,stroke-width:1px
+    classDef localComp fill:#2b6cb0,stroke:#90cdf4,color:#ffffff,stroke-width:1px
+    classDef coolComp fill:#276749,stroke:#68d391,color:#ffffff,stroke-width:1px
+    classDef store fill:#553c9a,stroke:#b794f4,color:#ffffff,stroke-width:1px
+    classDef secret fill:#9c4221,stroke:#f6ad55,color:#ffffff,stroke-width:1px
+    classDef external fill:#4a5568,stroke:#a0aec0,color:#ffffff,stroke-width:1px
+
+    class you person
+    class web localComp
+    class provider,flagsRoute,macro coolComp
+    class unleash external
+
+    style api fill:#1a1d24,stroke:#3d4451,color:#e2e8f0
 ```
 
 ## The pieces

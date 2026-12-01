@@ -13,16 +13,55 @@ change the JSON/YAML in the repo, not in the UI.
 
 ## Architecture
 
-```
- api ── stdout JSON logs ─┐
- web/english-quiz nginx ──┤                     ┌──────────────┐
- postgres ────────────────┼─ Docker socket ──► │              │──► Loki ───────┐
-                          │                     │    Alloy     │                │
- api :9464/metrics ───────┼─ scrape ─────────► │ (collector)  │──► Prometheus ─┴──► Grafana ──► Telegram
- host (/proc,/sys) ───────┤  built-in exporters│              │                    dashboards    alerts
- containers (cAdvisor) ───┤                     └──────────────┘
- postgres (pg exporter) ──┤
- blackbox (public URLs) ──┘
+```mermaid
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "background": "#14161c",
+    "lineColor": "#9aa5b1",
+    "edgeLabelBackground": "#1c1f26",
+    "textColor": "#e2e8f0",
+    "fontSize": "14px"
+  },
+  "flowchart": { "curve": "basis", "nodeSpacing": 40, "rankSpacing": 55 }
+} }%%
+flowchart LR
+    subgraph sources["Sources (VPS)"]
+        logs("Container logs<br/><i>api (pino JSON)<br/>web + english-quiz (nginx)<br/>postgres</i>")
+        metrics("Metrics<br/><i>api :9464/metrics<br/>host (/proc, /sys)<br/>containers (cAdvisor)<br/>postgres exporter<br/>blackbox (public URLs)</i>")
+    end
+
+    alloy("Alloy<br/><i>collector</i>")
+    loki[("Loki<br/><i>logs, 30 days</i>")]
+    prom[("Prometheus<br/><i>metrics, 30 days</i>")]
+    grafana("Grafana<br/><i>dashboards + alert rules</i>")
+    telegram{{"Telegram<br/><i>alerts</i>"}}
+    you(["👤 You"])
+
+    logs -->|"Docker socket"| alloy
+    metrics -->|"scrape / built-in exporters"| alloy
+    alloy -->|"push logs"| loki
+    alloy -->|"remote-write metrics"| prom
+    loki -->|"datasource uid: loki"| grafana
+    prom -->|"datasource uid: prometheus"| grafana
+    grafana -->|"firing / resolved"| telegram
+    telegram --> you
+    you -->|"opens dashboards"| grafana
+
+    classDef person fill:#1a365d,stroke:#63b3ed,color:#ffffff,stroke-width:1px
+    classDef localComp fill:#2b6cb0,stroke:#90cdf4,color:#ffffff,stroke-width:1px
+    classDef coolComp fill:#276749,stroke:#68d391,color:#ffffff,stroke-width:1px
+    classDef store fill:#553c9a,stroke:#b794f4,color:#ffffff,stroke-width:1px
+    classDef secret fill:#9c4221,stroke:#f6ad55,color:#ffffff,stroke-width:1px
+    classDef external fill:#4a5568,stroke:#a0aec0,color:#ffffff,stroke-width:1px
+
+    class you person
+    class logs,metrics localComp
+    class alloy,grafana coolComp
+    class loki,prom store
+    class telegram external
+
+    style sources fill:#1a1d24,stroke:#3d4451,color:#e2e8f0
 ```
 
 | Component  | Role                                                         |

@@ -6,16 +6,49 @@ own, and loaded by the React host (`apps/web`) at runtime.
 
 ## Architecture
 
-```
-Browser ── https://my-time.example/dashboard/english-quiz
-   │
-   ▼
-web container (nginx) ──────────────────────────────────────────┐
-   │  /                         → React SPA (host)              │
-   │  /remotes/english-quiz/*   → proxy_pass english-quiz:80 ───┼─► english-quiz container (nginx)
-   │                                                            │     mf-manifest.json  (no-cache)
-   └────────────────────────────────────────────────────────────┘     remoteEntry.js    (no-cache)
-                                                                      assets/*-[hash]   (immutable)
+```mermaid
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "background": "#14161c",
+    "lineColor": "#9aa5b1",
+    "edgeLabelBackground": "#1c1f26",
+    "textColor": "#e2e8f0",
+    "fontSize": "14px"
+  },
+  "flowchart": { "curve": "basis", "nodeSpacing": 40, "rankSpacing": 55 }
+} }%%
+flowchart TB
+    browser(["👤 Browser<br/><i>/dashboard/english-quiz</i>"])
+
+    subgraph webC["web container (nginx)"]
+        host("React SPA (host)<br/><i>served at /</i>")
+        proxy("proxy_pass english-quiz:80<br/><i>/remotes/english-quiz/*</i>")
+    end
+
+    subgraph quizC["english-quiz container (nginx)"]
+        manifest[("mf-manifest.json<br/>remoteEntry.js<br/><i>no-cache</i>")]
+        assets[("assets/*-[hash]<br/><i>immutable</i>")]
+    end
+
+    browser -->|"GET /"| host
+    host -->|"loadRemoteModule<br/>(same origin)"| proxy
+    proxy -->|"reads first"| manifest
+    proxy -->|"then the chunks it lists"| assets
+
+    classDef person fill:#1a365d,stroke:#63b3ed,color:#ffffff,stroke-width:1px
+    classDef localComp fill:#2b6cb0,stroke:#90cdf4,color:#ffffff,stroke-width:1px
+    classDef coolComp fill:#276749,stroke:#68d391,color:#ffffff,stroke-width:1px
+    classDef store fill:#553c9a,stroke:#b794f4,color:#ffffff,stroke-width:1px
+    classDef secret fill:#9c4221,stroke:#f6ad55,color:#ffffff,stroke-width:1px
+    classDef external fill:#4a5568,stroke:#a0aec0,color:#ffffff,stroke-width:1px
+
+    class browser person
+    class host,proxy localComp
+    class manifest,assets store
+
+    style webC fill:#1a1d24,stroke:#3d4451,color:#e2e8f0
+    style quizC fill:#1a1d24,stroke:#3d4451,color:#e2e8f0
 ```
 
 | Piece | Where | Role |
