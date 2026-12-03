@@ -1,0 +1,28 @@
+import { mockFeatureFlags } from '../../../../support/feature-flags.mocks'
+import { mockUserSettings } from '../../../../support/user-settings.mocks'
+import { mockSettingsNavigation } from '../../../settings/settings.mocks'
+import { SettingsPage } from '../../../settings/settings-page'
+import { expect, test } from '../../home-bank.fixtures'
+import { mockHomeBank } from '../../home-bank.mocks'
+import { InsightsPage } from './insights-page'
+
+test('picking Month Insights in Settings shows it on Home Bank', async ({
+	page,
+}) => {
+	await mockFeatureFlags(page, ['home-bank'])
+	await mockSettingsNavigation(page)
+	await mockHomeBank(page)
+	const patches = await mockUserSettings(page)
+	const settings = new SettingsPage(page)
+	await settings.goto()
+
+	await settings.homeBankLayout('insights').check({ force: true })
+	await expect(settings.homeBankLayout('insights')).toBeChecked()
+	await expect.poll(() => patches.length).toBe(1)
+	expect(patches[0]?.postDataJSON()).toEqual({
+		homeBank: { layout: 'insights' },
+	})
+
+	await settings.navLink('home-bank').click()
+	await expect(new InsightsPage(page).hero).toBeVisible()
+})
