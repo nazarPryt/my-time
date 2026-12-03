@@ -1,6 +1,6 @@
 import type { BankAccount } from '@my-time/contracts'
 import { Plus } from 'lucide-react'
-import { HOME_BANK_TEST_IDS as T } from '../test-ids'
+import { HOME_BANK_TEST_IDS as T } from '../../test-ids'
 import { AccountCard } from './account-card'
 
 type Props = {

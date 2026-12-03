@@ -6,9 +6,9 @@ import type {
 import { ArrowDownLeft, ArrowUpRight, Trash2 } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
-import { formatSignedMoney } from '../lib/format-money'
-import { formatDay } from '../lib/month'
-import { HOME_BANK_TEST_IDS as T } from '../test-ids'
+import { formatSignedMoney } from '../../lib/format-money'
+import { formatDay } from '../../lib/month'
+import { HOME_BANK_TEST_IDS as T } from '../../test-ids'
 
 type Props = {
 	transaction: BankTransaction

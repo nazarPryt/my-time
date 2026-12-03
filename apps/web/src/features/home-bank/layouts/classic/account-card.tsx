@@ -17,8 +17,8 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
-import { formatMoney } from '../lib/format-money'
-import { HOME_BANK_TEST_IDS as T } from '../test-ids'
+import { formatMoney } from '../../lib/format-money'
+import { HOME_BANK_TEST_IDS as T } from '../../test-ids'
 
 type Props = {
 	account: BankAccount

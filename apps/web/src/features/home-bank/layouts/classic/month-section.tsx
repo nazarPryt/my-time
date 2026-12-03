@@ -1,7 +1,7 @@
 import { SkeletonStatus } from '@/shared/ui/skeleton'
-import type { HomeBank } from '../model/use-home-bank'
-import { HOME_BANK_TEST_IDS as T } from '../test-ids'
-import { MonthSkeleton } from './month-skeleton'
+import type { HomeBank } from '../../model/use-home-bank'
+import { HOME_BANK_TEST_IDS as T } from '../../test-ids'
+import { MonthSkeleton } from '../../ui/month-skeleton'
 import { MonthSummary } from './month-summary'
 
 export function MonthSection({ bank }: { bank: HomeBank }) {

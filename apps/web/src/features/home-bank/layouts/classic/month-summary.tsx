@@ -3,9 +3,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader } from '@/shared/ui/card'
-import { formatMoney } from '../lib/format-money'
-import { formatMonth, shiftMonth } from '../lib/month'
-import { HOME_BANK_TEST_IDS as T } from '../test-ids'
+import { formatMoney } from '../../lib/format-money'
+import { formatMonth, shiftMonth } from '../../lib/month'
+import { HOME_BANK_TEST_IDS as T } from '../../test-ids'
 import { MonthTotal } from './month-total'
 
 type Props = {

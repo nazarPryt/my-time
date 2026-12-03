@@ -7,8 +7,8 @@ import type {
 import { Plus } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
-import { formatMonth } from '../lib/month'
-import { HOME_BANK_TEST_IDS as T } from '../test-ids'
+import { formatMonth } from '../../lib/month'
+import { HOME_BANK_TEST_IDS as T } from '../../test-ids'
 import { TransactionRow } from './transaction-row'
 
 type Props = {

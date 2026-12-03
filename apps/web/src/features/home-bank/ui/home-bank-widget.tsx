@@ -1,18 +1,14 @@
-import { useDeleteActions } from '../model/use-delete-actions'
+import type { HomeBankLayout } from '@my-time/contracts'
 import { useHomeBank } from '../model/use-home-bank'
-import { useHomeBankDialogs } from '../model/use-home-bank-dialogs'
 import { HomeBankContent } from './home-bank-content'
-import { HomeBankDialogs } from './home-bank-dialogs'
 
-export function HomeBankWidget() {
+interface Props {
+	/** The layout chosen in Settings; null while the setting loads. */
+	layout: HomeBankLayout | null
+}
+
+export function HomeBankWidget({ layout }: Props) {
 	const bank = useHomeBank()
-	const deletes = useDeleteActions()
-	const dialogs = useHomeBankDialogs()
 
-	return (
-		<>
-			<HomeBankContent bank={bank} deletes={deletes} dialogs={dialogs} />
-			<HomeBankDialogs bank={bank} deletes={deletes} dialogs={dialogs} />
-		</>
-	)
+	return <HomeBankContent bank={bank} layout={layout} />
 }

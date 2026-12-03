@@ -1,35 +1,11 @@
-import type { ReactNode } from 'react'
+import { getRouteApi } from '@tanstack/react-router'
+import { isFeatureEnabled } from '@/features/feature-flags'
 import { SETTINGS_TEST_IDS } from '../test-ids'
+import { HomeBankSettings } from './home-bank-settings'
 import { SettingsLayout } from './settings-layout'
+import { SettingsSection } from './settings-section'
 
-function SettingsSection({
-	title,
-	description,
-	children,
-}: {
-	title: string
-	description?: string
-	children: ReactNode
-}) {
-	return (
-		<section
-			data-testid={SETTINGS_TEST_IDS.section}
-			className="py-6 border-b border-border last:border-0"
-		>
-			<div className="flex flex-col sm:flex-row gap-3 sm:gap-8">
-				<div className="sm:w-52 shrink-0">
-					<h2 className="text-sm font-semibold text-foreground">{title}</h2>
-					{description && (
-						<p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-							{description}
-						</p>
-					)}
-				</div>
-				<div className="flex-1 max-w-sm">{children}</div>
-			</div>
-		</section>
-	)
-}
+const dashboardRoute = getRouteApi('/dashboard')
 
 function Placeholder({ label }: { label: string }) {
 	return (
@@ -43,6 +19,8 @@ function Placeholder({ label }: { label: string }) {
 }
 
 export function SettingsPage() {
+	const { featureFlags } = dashboardRoute.useRouteContext()
+
 	return (
 		<SettingsLayout testId={SETTINGS_TEST_IDS.page}>
 			<SettingsSection
@@ -71,6 +49,8 @@ export function SettingsPage() {
 			>
 				<Placeholder label="Theme (light / dark)" />
 			</SettingsSection>
+
+			{isFeatureEnabled(featureFlags, 'home-bank') && <HomeBankSettings />}
 		</SettingsLayout>
 	)
 }
