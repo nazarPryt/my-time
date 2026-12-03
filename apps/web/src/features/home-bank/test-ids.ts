@@ -6,6 +6,9 @@ export const HOME_BANK_TEST_IDS = {
 	actionError: 'home-bank-action-error',
 	addTransaction: 'home-bank-add-transaction',
 
+	layoutPicker: 'home-bank-layout-picker',
+	layoutOption: (id: string) => `home-bank-layout-option-${id}`,
+
 	firstAccount: 'home-bank-first-account',
 	accountForm: {
 		name: 'home-bank-account-name',

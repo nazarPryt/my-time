@@ -385,6 +385,15 @@ To share code between two slices, move it *down* a layer, don't import sideways.
   comes from `desktop-presence` events on the same SSE stream; do not infer it
   from browser storage or successful pairing. Presence events must not trigger
   work-session or summary refreshes.
+- **User settings:** choices on the Settings page are saved per account
+  through `GET/PATCH /settings` (`features/user-settings` in api and web, one
+  JSON row per user in `user_settings`). Add a setting to `UserSettingsSchema`
+  and `DEFAULT_USER_SETTINGS` in contracts and to the lenient read in
+  `apps/api/src/features/user-settings/lib/stored-settings.ts`, which turns a
+  saved value that no longer exists into its default.
+- **Home Bank layouts:** each way the Home Bank page can look is a folder in
+  `src/features/home-bank/layouts/`, picked in Settings; see the `AGENTS.md`
+  there for the contract and how to add or delete one.
 - **Auth guard:** `dashboard.tsx` `beforeLoad` calls `fetchMe()` (`@/features/auth/shared/api`) and redirects to login on failure. Tokens stored via `src/shared/lib/token-storage.ts`.
 - **UI components:** Shadcn-style components in `src/shared/ui/` (Button, Input, Card, etc.). Use these before reaching for raw HTML.
 - **Styling:** Tailwind v4 with CSS variables. Use design tokens (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, etc.) to stay consistent with the design system.

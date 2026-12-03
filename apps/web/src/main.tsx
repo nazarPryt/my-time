@@ -5,6 +5,7 @@ import ReactDOM from 'react-dom/client'
 
 import { installGlobalErrorReporting } from '@/shared/lib/error-reporting'
 import { ErrorBoundary } from '@/shared/ui/error-boundary'
+import { Toaster } from '@/shared/ui/toaster'
 import { queryClient } from './app/lib/query-client'
 import { routeTree } from './app/routeTree.gen'
 import './index.css'
@@ -29,6 +30,7 @@ ReactDOM.createRoot(rootElement).render(
 		<ErrorBoundary>
 			<QueryClientProvider client={queryClient}>
 				<RouterProvider router={router} />
+				<Toaster />
 			</QueryClientProvider>
 		</ErrorBoundary>
 	</StrictMode>,

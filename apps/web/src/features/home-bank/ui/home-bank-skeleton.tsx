@@ -10,7 +10,7 @@ export function HomeBankSkeleton() {
 		<SkeletonStatus
 			label="Loading Home Bank…"
 			data-testid={HOME_BANK_TEST_IDS.loading}
-			className="space-y-4 sm:space-y-6"
+			className="max-w-3xl mx-auto space-y-4 sm:space-y-6"
 		>
 			<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				{ACCOUNT_CARDS.map((width) => (

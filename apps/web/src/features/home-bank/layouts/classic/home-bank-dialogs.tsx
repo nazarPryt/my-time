@@ -1,9 +1,9 @@
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
-import type { DeleteActions } from '../model/use-delete-actions'
-import type { HomeBank } from '../model/use-home-bank'
-import type { HomeBankDialogs as Dialogs } from '../model/use-home-bank-dialogs'
-import { AccountDialog } from './account-dialog'
-import { TransactionDialog } from './transaction-dialog'
+import type { DeleteActions } from '../../model/use-delete-actions'
+import type { HomeBank } from '../../model/use-home-bank'
+import type { HomeBankDialogs as Dialogs } from '../../model/use-home-bank-dialogs'
+import { AccountDialog } from '../../ui/account-dialog'
+import { TransactionDialog } from '../../ui/transaction-dialog'
 
 interface Props {
 	bank: HomeBank
