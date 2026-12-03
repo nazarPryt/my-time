@@ -3,9 +3,9 @@ import {
 	type BankCategory,
 	type BankTransactionKind,
 	formatMinorAsAmount,
+	type MoneyCommandProblem,
 } from '@my-time/contracts'
 import { format, parseISO } from 'date-fns'
-import type { MoneyCommandProblem } from '../lib/parse-money-command'
 import type { MoneyCommand } from './drafts'
 
 // Plain text only (no parse_mode): account and category names are user input.

@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import {
-	type MoneyCommandProblem,
-	parseMoneyCommand,
-} from '../lib/parse-money-command'
+import { type MoneyCommandProblem, parseMoneyCommand } from './money-command'
 
 const CATEGORIES = [
 	{ id: 'eating', name: 'Eating' },
