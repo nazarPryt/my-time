@@ -9,6 +9,7 @@ import { permessoPlugin } from '@features/permesso/routes'
 import { releasesPlugin } from '@features/releases/routes'
 import { siteBlockingPlugin } from '@features/site-blocking/routes'
 import { timeTrackerPlugin } from '@features/time-tracker/routes'
+import { userSettingsPlugin } from '@features/user-settings/routes'
 import { workoutPlugin } from '@features/workout/routes'
 import { API_PREFIX } from '@my-time/contracts'
 import { API_CONFIG } from '@shared/api-config'
@@ -34,6 +35,7 @@ export const app = new Elysia({ prefix: API_PREFIX })
 	.use(clientErrorsPlugin)
 	.use(featureFlagsPlugin)
 	.use(homeBankPlugin)
+	.use(userSettingsPlugin)
 	.use(healthPlugin)
 	.get('/', () => '✅ my-time api — up and running')
 

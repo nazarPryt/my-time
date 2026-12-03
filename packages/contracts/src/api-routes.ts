@@ -86,6 +86,11 @@ export const RELEASES_ROUTES = {
 	seen: '/seen',
 } as const
 
+export const USER_SETTINGS_ROUTES = {
+	prefix: '/settings',
+	root: '/',
+} as const
+
 export const CLIENT_ERRORS_ROUTES = {
 	prefix: '/client-errors',
 	root: '/',
