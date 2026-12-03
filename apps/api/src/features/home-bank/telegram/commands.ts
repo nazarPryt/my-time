@@ -1,4 +1,4 @@
-import type { BankTransactionKind } from '@my-time/contracts'
+import { type BankTransactionKind, parseMoneyCommand } from '@my-time/contracts'
 import { logger } from '@shared/logger'
 import { format } from 'date-fns'
 import {
@@ -7,7 +7,6 @@ import {
 	InlineKeyboardBuilder,
 } from 'node-telegram-bot-api'
 import { TELEGRAM_COMMANDS, TELEGRAM_DRAFT_ACTIONS } from '../constants'
-import { parseMoneyCommand } from '../lib/parse-money-command'
 import {
 	bankAccountsService,
 	bankCategoriesService,
