@@ -20,7 +20,7 @@ export function useHomeBankSubscriptions() {
 export type SubscriptionsStatus = 'loading' | 'error' | 'ready'
 
 /** What the dialog needs: subscriptions plus the accounts and categories the form picks from. */
-export function useSubscriptionsDialogData() {
+export function useSubscriptionsData() {
 	const subscriptions = useHomeBankSubscriptions()
 	const accounts = useQuery(homeBankQueries.accounts())
 	const categories = useQuery(homeBankQueries.categories())
@@ -54,9 +54,7 @@ export function useSubscriptionsDialogData() {
 	}
 }
 
-export type SubscriptionsDialogData = ReturnType<
-	typeof useSubscriptionsDialogData
->
+export type SubscriptionsData = ReturnType<typeof useSubscriptionsData>
 
 /** A save, cancel or delete may record a charge due today: refresh balances and months too. */
 function afterSubscriptionChange(queryClient: QueryClient) {

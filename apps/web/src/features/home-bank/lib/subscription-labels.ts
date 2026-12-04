@@ -38,3 +38,15 @@ export function monthlyCostLabel(
 export function formatDueDay(day: string): string {
 	return format(parseISO(day), 'd MMM yyyy')
 }
+
+/** "Today", "Tomorrow", "In 5 days" from the API's `daysUntilDue`. */
+export function dueInLabel(daysUntilDue: number): string {
+	if (daysUntilDue <= 0) return 'Today'
+	if (daysUntilDue === 1) return 'Tomorrow'
+	return `In ${daysUntilDue} days`
+}
+
+/** "3 Dec" for a compact date. */
+export function formatShortDay(day: string): string {
+	return format(parseISO(day), 'd MMM')
+}

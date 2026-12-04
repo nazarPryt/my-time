@@ -23,7 +23,7 @@ import {
 } from '../model/use-subscription-form'
 import { HOME_BANK_TEST_IDS } from '../test-ids'
 
-const T = HOME_BANK_TEST_IDS.subscriptions.form
+const T = HOME_BANK_TEST_IDS.subscriptionForm
 
 const SUBMIT_LABELS: Record<SubscriptionFormTarget['mode'], string> = {
 	add: 'Add subscription',

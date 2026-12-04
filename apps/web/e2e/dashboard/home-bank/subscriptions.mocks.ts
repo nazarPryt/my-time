@@ -4,7 +4,8 @@ import type {
 } from '@my-time/contracts'
 import { MOCK_CARD } from './home-bank.mocks'
 
-// "Today" is 26 November 2026 (MOCK_NOW); the API decides what is due soon.
+// "Today" is 26 November 2026 (MOCK_NOW); the API decides what is due soon,
+// the days left and the upcoming dates, so the mocks spell them out.
 
 export const USD_ACCOUNT = {
 	...MOCK_CARD,
@@ -15,7 +16,8 @@ export const USD_ACCOUNT = {
 }
 
 function subscription(
-	fields: Partial<BankSubscription> & Pick<BankSubscription, 'id' | 'name'>,
+	fields: Partial<BankSubscription> &
+		Pick<BankSubscription, 'id' | 'name' | 'nextDueOn'>,
 ): BankSubscription {
 	return {
 		accountId: MOCK_CARD.id,
@@ -24,9 +26,11 @@ function subscription(
 		amountMinor: 1_000,
 		unit: 'month',
 		every: 1,
-		nextDueOn: '2026-12-20',
 		active: true,
 		dueSoon: false,
+		daysUntilDue: 24,
+		upcomingDueOn: [fields.nextDueOn],
+		monthlyCostMinor: fields.amountMinor ?? 1_000,
 		cancelledAt: null,
 		createdAt: '2026-11-01T09:00:00.000Z',
 		...fields,
@@ -39,12 +43,16 @@ export const VPS = subscription({
 	amountMinor: 500,
 	nextDueOn: '2026-11-29',
 	dueSoon: true,
+	daysUntilDue: 3,
+	upcomingDueOn: ['2026-11-29', '2026-12-29'],
 })
 export const INTERNET = subscription({
 	id: 'c2222222-2222-4222-8222-222222222222',
 	name: 'Internet',
 	amountMinor: 2_500,
 	nextDueOn: '2026-12-03',
+	daysUntilDue: 7,
+	upcomingDueOn: ['2026-12-03', '2027-01-03'],
 })
 export const DOMAIN = subscription({
 	id: 'c3333333-3333-4333-8333-333333333333',
@@ -52,6 +60,8 @@ export const DOMAIN = subscription({
 	amountMinor: 1_200,
 	unit: 'year',
 	nextDueOn: '2027-03-01',
+	daysUntilDue: 95,
+	monthlyCostMinor: 100,
 })
 export const OLD_GYM = subscription({
 	id: 'c4444444-4444-4444-8444-444444444444',
@@ -59,6 +69,8 @@ export const OLD_GYM = subscription({
 	amountMinor: 3_000,
 	nextDueOn: '2026-10-05',
 	active: false,
+	daysUntilDue: null,
+	upcomingDueOn: [],
 	cancelledAt: '2026-10-01T09:00:00.000Z',
 })
 

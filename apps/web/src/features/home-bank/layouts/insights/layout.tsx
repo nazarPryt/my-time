@@ -5,7 +5,9 @@ import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { formatSignedMoney } from '../../lib/format-money'
 import { useDeleteWithUndo } from '../../model/use-delete-with-undo'
 import { useHomeBankDialogs } from '../../model/use-home-bank-dialogs'
+import { useSubscriptions } from '../../model/use-subscriptions'
 import { AccountDialog } from '../../ui/account-dialog'
+import { SubscriptionDialogs } from '../../ui/subscription-dialogs'
 import type { HomeBankLayoutProps } from '../layout-contract'
 import { useAccountDelete } from './model/use-account-delete'
 import { useMonthInsights } from './model/use-month-insights'
@@ -13,6 +15,7 @@ import { INSIGHTS_TEST_IDS as I } from './test-ids'
 import { BalanceCard } from './ui/balance-card'
 import { EntryDialog } from './ui/entry-dialog'
 import { MonthArea } from './ui/month-area'
+import { SubscriptionsCard } from './ui/subscriptions-card'
 
 /** Month Insights: the month's numbers, where the money went and a chart by day over the list. */
 export function Layout({ bank }: HomeBankLayoutProps) {
@@ -20,6 +23,7 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 	const insights = useMonthInsights(bank)
 	const deleteWithUndo = useDeleteWithUndo()
 	const deleteAccount = useAccountDelete()
+	const subscriptions = useSubscriptions()
 
 	const accountToDelete = dialogs.deleteAccount.target
 
@@ -80,6 +84,7 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 						onRename={dialogs.account.open}
 						onDelete={dialogs.deleteAccount.open}
 					/>
+					<SubscriptionsCard subscriptions={subscriptions} />
 				</aside>
 			</div>
 
@@ -103,6 +108,7 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 				target={dialogs.account.target}
 				onClose={dialogs.account.close}
 			/>
+			<SubscriptionDialogs subscriptions={subscriptions} />
 			<ConfirmDialog
 				open={accountToDelete !== null}
 				onOpenChange={(open) => !open && dialogs.deleteAccount.close()}

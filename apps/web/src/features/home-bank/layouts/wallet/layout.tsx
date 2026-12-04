@@ -3,8 +3,10 @@ import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { monthOf } from '../../lib/month'
 import { useDeleteWithUndo } from '../../model/use-delete-with-undo'
 import { useHomeBankDialogs } from '../../model/use-home-bank-dialogs'
+import { useSubscriptions } from '../../model/use-subscriptions'
 import { HOME_BANK_TEST_IDS as T } from '../../test-ids'
 import { AccountDialog } from '../../ui/account-dialog'
+import { SubscriptionDialogs } from '../../ui/subscription-dialogs'
 import type { HomeBankLayoutProps } from '../layout-contract'
 import { ofAccount } from './lib/account-numbers'
 import { useAccountDelete } from './model/use-account-delete'
@@ -12,16 +14,18 @@ import { useWalletDrawer } from './model/use-wallet-drawer'
 import { WALLET_TEST_IDS as W } from './test-ids'
 import { AccountRail } from './ui/account-rail'
 import { AddDrawer } from './ui/add-drawer'
+import { BillPasses } from './ui/bill-passes'
 import { Feed } from './ui/feed'
 import { QuickBar } from './ui/quick-bar'
 import { SidePanel } from './ui/side-panel'
 
-/** Account cards to swipe, two big add buttons, the month's feed, and a drawer with a keypad. */
+/** Account cards to swipe, two big add buttons, bills as passes, the month's feed, and a drawer with a keypad. */
 export function Layout({ bank }: HomeBankLayoutProps) {
 	const dialogs = useHomeBankDialogs()
 	const drawer = useWalletDrawer()
 	const deletes = useDeleteWithUndo()
 	const deleting = useAccountDelete()
+	const subscriptions = useSubscriptions()
 
 	const [accountId, setAccountId] = useState<string | null>(null)
 
@@ -53,6 +57,7 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 				onMonthChange={bank.showMonth}
 				onAdd={drawer.add}
 			/>
+			<BillPasses subscriptions={subscriptions} />
 			{bank.error && (
 				<p
 					data-testid={T.error}
@@ -96,6 +101,7 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 				target={dialogs.account.target}
 				onClose={dialogs.account.close}
 			/>
+			<SubscriptionDialogs subscriptions={subscriptions} />
 			<ConfirmDialog
 				open={deleting.confirming !== null}
 				onOpenChange={(open) => !open && deleting.cancel()}

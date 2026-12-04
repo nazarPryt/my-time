@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 import {
+	dueInLabel,
 	formatDueDay,
+	formatShortDay,
 	monthlyCostLabel,
 	scheduleLabel,
 	unitName,
@@ -44,5 +46,21 @@ describe('monthlyCostLabel', () => {
 describe('formatDueDay', () => {
 	it('shows day, month and year', () => {
 		expect(formatDueDay('2027-01-03')).toBe('3 Jan 2027')
+	})
+})
+
+describe('dueInLabel', () => {
+	it.each([
+		[0, 'Today'],
+		[1, 'Tomorrow'],
+		[6, 'In 6 days'],
+	])('%p days is %p', (days, label) => {
+		expect(dueInLabel(days)).toBe(label)
+	})
+})
+
+describe('formatShortDay', () => {
+	it('shows day and month', () => {
+		expect(formatShortDay('2027-01-03')).toBe('3 Jan')
 	})
 })

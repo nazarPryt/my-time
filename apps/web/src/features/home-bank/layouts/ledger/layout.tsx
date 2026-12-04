@@ -1,11 +1,14 @@
 import { useDeleteActions } from '../../model/use-delete-actions'
 import { useHomeBankDialogs } from '../../model/use-home-bank-dialogs'
+import { useSubscriptions } from '../../model/use-subscriptions'
+import { SubscriptionDialogs } from '../../ui/subscription-dialogs'
 import type { HomeBankLayoutProps } from '../layout-contract'
 import { useLedger } from './model/use-ledger'
 import { LEDGER_TEST_IDS as T } from './test-ids'
 import { AccountDialogs } from './ui/account-dialogs'
 import { AccountPills } from './ui/account-pills'
 import { AccountsCard } from './ui/accounts-card'
+import { BillsCard } from './ui/bills-card'
 import { ComposerForm } from './ui/composer-form'
 import { ComposerSheet } from './ui/composer-sheet'
 import { MobileBar } from './ui/mobile-bar'
@@ -18,6 +21,7 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 	const ledger = useLedger(bank)
 	const dialogs = useHomeBankDialogs()
 	const accountDeletes = useDeleteActions()
+	const subscriptions = useSubscriptions()
 
 	const { composer } = ledger
 
@@ -68,6 +72,7 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 						onRename={dialogs.account.open}
 						onDelete={dialogs.deleteAccount.open}
 					/>
+					<BillsCard subscriptions={subscriptions} />
 				</aside>
 			</div>
 
@@ -88,6 +93,7 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 				dialogs={dialogs}
 				onDeleteAccount={accountDeletes.deleteAccount}
 			/>
+			<SubscriptionDialogs subscriptions={subscriptions} />
 		</div>
 	)
 }
