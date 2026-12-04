@@ -2,6 +2,7 @@ import { connectToDatabase } from '@db/connect'
 import { runMigrations } from '@db/migrate'
 import { scheduleAuthJobs } from '@features/auth/jobs'
 import { syncEnglishQuizContent } from '@features/english-quiz/content/sync-content'
+import { scheduleHomeBankJobs } from '@features/home-bank/jobs'
 import { startHomeBankBot } from '@features/home-bank/telegram/bot'
 import { schedulePermessoJobs } from '@features/permesso/jobs'
 import { startTelegramBot } from '@features/permesso/telegram/bot'
@@ -30,6 +31,8 @@ await startTelegramBot()
 await startFeatureFlags()
 // After the flags: queued Telegram updates are checked against them.
 startHomeBankBot()
+// After the flags too: the job skips users whose home-bank flag is off.
+scheduleHomeBankJobs()
 
 app.listen({ hostname: API_CONFIG.API_HOST, port: API_CONFIG.API_PORT })
 const metricsServer = startMetricsServer()

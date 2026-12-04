@@ -40,6 +40,7 @@ export function toTransactionResponse(
 		occurredOn: transaction.occurredOn,
 		note: transaction.note,
 		source: transaction.source,
+		subscriptionId: transaction.subscriptionId,
 		createdAt: transaction.createdAt.toISOString(),
 	}
 }

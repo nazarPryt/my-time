@@ -40,6 +40,7 @@ import { STARTER_CATEGORIES } from './lib/starter-categories'
 import {
 	bankAccountsRepository,
 	bankCategoriesRepository,
+	bankSubscriptionsRepository,
 	bankTelegramLinksRepository,
 	bankTransactionsRepository,
 } from './repository'
@@ -64,12 +65,13 @@ type DeleteAccountResult =
 	| { status: 'deleted' }
 	| { status: 'not-found' }
 	| { status: 'not-empty' }
+	| { status: 'has-subscriptions' }
 
 type CreateCategoryResult =
 	| { status: 'created'; category: BankCategory }
 	| { status: 'name-taken' }
 
-type ReferenceProblem = 'invalid-account' | 'invalid-category'
+export type ReferenceProblem = 'invalid-account' | 'invalid-category'
 
 type CreateTransactionResult =
 	| { status: 'saved'; transaction: BankTransaction }
@@ -89,7 +91,7 @@ async function findAccount(userId: string, accountId: string) {
 }
 
 /** The account and the category must be the user's, and the category of the same kind. */
-async function checkReferences(
+export async function checkReferences(
 	userId: string,
 	accountId: string,
 	categoryId: string | null,
@@ -103,7 +105,7 @@ async function checkReferences(
 	return null
 }
 
-function recordTransaction(
+export function recordTransaction(
 	action: BankTransactionAction,
 	transaction: BankTransactionRecord,
 ) {
@@ -189,13 +191,22 @@ export const bankAccountsService = {
 		return { status: 'updated', account }
 	},
 
-	/** Only an empty account can go; if it was the default, the oldest one takes over. */
+	/**
+	 * Only an empty account no subscription uses can go; if it was the
+	 * default, the oldest one takes over.
+	 */
 	remove: async (
 		userId: string,
 		accountId: string,
 	): Promise<DeleteAccountResult> => {
 		try {
 			const deleted = await db.transaction(async (tx) => {
+				const subscriptions = await bankSubscriptionsRepository.countByAccount(
+					userId,
+					accountId,
+					tx,
+				)
+				if (subscriptions > 0) return 'has-subscriptions' as const
 				const account = await bankAccountsRepository.delete(
 					userId,
 					accountId,
@@ -205,6 +216,7 @@ export const bankAccountsService = {
 					await bankAccountsRepository.promoteOldestToDefault(userId, tx)
 				return account
 			})
+			if (deleted === 'has-subscriptions') return { status: deleted }
 			if (!deleted) return { status: 'not-found' }
 		} catch (error) {
 			// The foreign key refuses to delete an account that has transactions.
@@ -322,11 +334,19 @@ export const bankTransactionsService = {
 		)
 		if (problem) return { status: problem }
 
-		const { note, ...fields } = patch
+		// Named one by one: a client never changes source or the subscription link.
+		const { accountId, categoryId, kind, amountMinor, occurredOn, note } = patch
 		const transaction = await bankTransactionsRepository.update(
 			userId,
 			transactionId,
-			note === undefined ? fields : { ...fields, note: note || null },
+			{
+				accountId,
+				categoryId,
+				kind,
+				amountMinor,
+				occurredOn,
+				note: note === undefined ? undefined : note || null,
+			},
 		)
 		if (!transaction) return { status: 'not-found' }
 		recordTransaction('updated', transaction)
