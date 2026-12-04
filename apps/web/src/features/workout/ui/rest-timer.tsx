@@ -87,7 +87,10 @@ export function RestTimer({
 									GO!!!
 								</span>
 							) : (
-								<span className="text-xl font-bold tabular-nums text-foreground">
+								<span
+									data-testid={WORKOUT_TEST_IDS.restTimerElapsed}
+									className="text-xl font-bold tabular-nums text-foreground"
+								>
 									{formatElapsed(elapsed)}
 								</span>
 							)}

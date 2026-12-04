@@ -16,11 +16,6 @@ export function WorkoutPage() {
 
 	const restTimer = useRestTimer()
 
-	const handleAddSet = (reps: number) => {
-		addSet(reps)
-		restTimer.start()
-	}
-
 	if (loading || !data) {
 		return (
 			<WorkoutLayout testId={WORKOUT_TEST_IDS.page}>
@@ -36,7 +31,7 @@ export function WorkoutPage() {
 				goal={data.goal.targetReps}
 				onGoalChange={updateGoal}
 			/>
-			<QuickAddButtons onAdd={handleAddSet} disabled={submitting} />
+			<QuickAddButtons onAdd={addSet} disabled={submitting} />
 			<RestTimer
 				active={restTimer.active}
 				done={restTimer.done}

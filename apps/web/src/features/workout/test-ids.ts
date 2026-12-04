@@ -15,6 +15,7 @@ export const WORKOUT_TEST_IDS = {
 	quickAddBtn: (reps: number) => `quick-add-${reps}`,
 	restTimer: 'rest-timer',
 	restTimerDial: 'rest-timer-dial',
+	restTimerElapsed: 'rest-timer-elapsed',
 	setsLogEmpty: 'sets-log-empty',
 	setsLog: 'sets-log',
 	setsCount: 'sets-count',

@@ -26,8 +26,8 @@ export class WorkoutLocators extends BaseLocators {
 	// Quick add buttons
 	readonly quickAddButtons: Locator
 
-	// Rest timer
 	readonly restTimerDial: Locator
+	readonly restTimerElapsed: Locator
 
 	// Sets log
 	readonly setsLogEmpty: Locator
@@ -70,6 +70,9 @@ export class WorkoutLocators extends BaseLocators {
 		this.restTimerDial = this.workoutPage
 			.getByTestId(WORKOUT_TEST_IDS.restTimer)
 			.getByTestId(WORKOUT_TEST_IDS.restTimerDial)
+		this.restTimerElapsed = this.restTimerDial.getByTestId(
+			WORKOUT_TEST_IDS.restTimerElapsed,
+		)
 
 		this.setsLogEmpty = this.workoutPage.getByTestId(
 			WORKOUT_TEST_IDS.setsLogEmpty,

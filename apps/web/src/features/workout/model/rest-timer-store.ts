@@ -1,59 +1,85 @@
+import { differenceInSeconds } from 'date-fns'
 import { create } from 'zustand'
+import { REST_TIMER_STORAGE_KEYS } from './constants'
 
-const TARGET_KEY = 'rest-timer-target'
-const STARTED_AT_KEY = 'rest-timer-started-at'
+const TARGET_KEY = REST_TIMER_STORAGE_KEYS.target
+const STARTED_AT_KEY = REST_TIMER_STORAGE_KEYS.startedAt
 
 const DEFAULT_TARGET_SECONDS = 90
 
-/** A rest saved longer ago than this is from an old workout, not the current one. */
-const RESTORE_WINDOW_MS = 60 * 60 * 1000
+export const MAX_REST_SECONDS = 60 * 60
 
 interface RestTimerState {
-	/** When the current rest began (epoch ms), or null before the first set. */
 	startedAt: number | null
 	targetSeconds: number
-	start: () => void
+	start: () => number
+	stop: (startedAt?: number) => void
 	changeTarget: (seconds: number) => void
 }
 
-function readNumber(key: string): number | null {
+export function restSecondsSince(startedAt: number, now = Date.now()) {
+	return Math.max(0, differenceInSeconds(now, startedAt))
+}
+
+function readPositiveInt(key: string): number | null {
 	try {
 		const saved = Number.parseInt(localStorage.getItem(key) ?? '', 10)
-		return Number.isFinite(saved) ? saved : null
+		return Number.isFinite(saved) && saved > 0 ? saved : null
 	} catch {
 		return null
 	}
 }
 
-function writeValue(key: string, value: string) {
+function writeValue(key: string, value: string | null) {
 	try {
-		localStorage.setItem(key, value)
-	} catch {
-		// Storage unavailable: the timer still works for this tab.
-	}
+		if (value === null) localStorage.removeItem(key)
+		else localStorage.setItem(key, value)
+	} catch {}
 }
 
-function restoreStartedAt(): number | null {
-	const saved = readNumber(STARTED_AT_KEY)
+function readStartedAt(): number | null {
+	const saved = readPositiveInt(STARTED_AT_KEY)
 	if (saved === null) return null
-	if (Date.now() - saved > RESTORE_WINDOW_MS) return null
+	const seconds = differenceInSeconds(Date.now(), saved)
+	if (seconds < 0 || seconds >= MAX_REST_SECONDS) return null
 	return saved
 }
 
-/**
- * The rest timer lives outside the workout page so leaving the page (or
- * reloading it) keeps the running rest; elapsed time is derived from `startedAt`.
- */
-export const useRestTimerStore = create<RestTimerState>((set) => ({
-	startedAt: restoreStartedAt(),
-	targetSeconds: readNumber(TARGET_KEY) ?? DEFAULT_TARGET_SECONDS,
+function readTargetSeconds() {
+	return readPositiveInt(TARGET_KEY) ?? DEFAULT_TARGET_SECONDS
+}
+
+export const useRestTimerStore = create<RestTimerState>((set, get) => ({
+	startedAt: readStartedAt(),
+	targetSeconds: readTargetSeconds(),
 	start: () => {
 		const startedAt = Date.now()
 		writeValue(STARTED_AT_KEY, String(startedAt))
 		set({ startedAt })
+		return startedAt
+	},
+	stop: (startedAt) => {
+		if (startedAt !== undefined && get().startedAt !== startedAt) return
+		writeValue(STARTED_AT_KEY, null)
+		set({ startedAt: null })
 	},
 	changeTarget: (targetSeconds) => {
 		writeValue(TARGET_KEY, String(targetSeconds))
 		set({ targetSeconds })
 	},
 }))
+
+export function resetRestTimer() {
+	useRestTimerStore.getState().stop()
+}
+
+if (typeof window !== 'undefined') {
+	window.addEventListener('storage', (event) => {
+		if (event.key === STARTED_AT_KEY || event.key === null) {
+			useRestTimerStore.setState({ startedAt: readStartedAt() })
+		}
+		if (event.key === TARGET_KEY || event.key === null) {
+			useRestTimerStore.setState({ targetSeconds: readTargetSeconds() })
+		}
+	})
+}

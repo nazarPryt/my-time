@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { workoutQueries } from '../api/queries'
 import { EXERCISE_TYPE } from './constants'
+import { useRestTimerStore } from './rest-timer-store'
 import {
 	useAddSet,
 	useClearSets,
@@ -15,6 +16,8 @@ export function useWorkout() {
 	const deleteSet = useDeleteSet()
 	const clearSets = useClearSets()
 	const updateGoal = useUpdateGoal()
+	const startRest = useRestTimerStore((s) => s.start)
+	const stopRest = useRestTimerStore((s) => s.stop)
 
 	const submitting = addSet.isPending || deleteSet.isPending
 
@@ -24,17 +27,23 @@ export function useWorkout() {
 		submitting,
 		addSet: (reps: number) => {
 			if (!today.data || submitting) return
-			addSet.mutate({
-				exerciseType: EXERCISE_TYPE,
-				reps,
-				tempId: crypto.randomUUID(),
-			})
+			const restStartedAt = startRest()
+			addSet.mutate(
+				{ exerciseType: EXERCISE_TYPE, reps, tempId: crypto.randomUUID() },
+				{ onError: () => stopRest(restStartedAt) },
+			)
 		},
 		deleteSet: (id: string) => {
 			if (!today.data || submitting) return
-			deleteSet.mutate(id)
+			const lastSet = today.data.sets.length === 1
+			deleteSet.mutate(id, {
+				onSuccess: () => {
+					if (lastSet) stopRest()
+				},
+			})
 		},
-		resetDay: () => clearSets.mutate(EXERCISE_TYPE),
+		resetDay: () =>
+			clearSets.mutate(EXERCISE_TYPE, { onSuccess: () => stopRest() }),
 		updateGoal: (targetReps: number) =>
 			updateGoal.mutate({ exerciseType: EXERCISE_TYPE, targetReps }),
 	}
