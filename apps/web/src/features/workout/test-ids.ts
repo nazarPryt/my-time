@@ -13,6 +13,8 @@ export const WORKOUT_TEST_IDS = {
 	goalSetBtn: 'goal-set-btn',
 	quickAddButtons: 'quick-add-buttons',
 	quickAddBtn: (reps: number) => `quick-add-${reps}`,
+	restTimer: 'rest-timer',
+	restTimerDial: 'rest-timer-dial',
 	setsLogEmpty: 'sets-log-empty',
 	setsLog: 'sets-log',
 	setsCount: 'sets-count',

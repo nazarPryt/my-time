@@ -1,35 +1,27 @@
 import { useEffect, useState } from 'react'
+import { useRestTimerStore } from './rest-timer-store'
 
-const STORAGE_KEY = 'rest-timer-target'
+function secondsSince(startedAt: number | null) {
+	if (startedAt === null) return 0
+	return Math.floor((Date.now() - startedAt) / 1000)
+}
 
 export function useRestTimer() {
-	const [startedAt, setStartedAt] = useState<number | null>(null)
-	const [targetSeconds, setTargetSeconds] = useState(() => {
-		const saved = localStorage.getItem(STORAGE_KEY)
-		return saved ? parseInt(saved, 10) : 90
-	})
-	const [elapsed, setElapsed] = useState(0)
+	const startedAt = useRestTimerStore((s) => s.startedAt)
+	const targetSeconds = useRestTimerStore((s) => s.targetSeconds)
+	const start = useRestTimerStore((s) => s.start)
+	const changeTarget = useRestTimerStore((s) => s.changeTarget)
+
+	const [elapsed, setElapsed] = useState(() => secondsSince(startedAt))
 
 	const active = startedAt !== null
-
 	const done = active && elapsed >= targetSeconds
-
 	const progress = active ? Math.min(elapsed / targetSeconds, 1) : 0
 
-	const start = () => setStartedAt(Date.now())
-
-	const changeTarget = (s: number) => {
-		setTargetSeconds(s)
-		localStorage.setItem(STORAGE_KEY, String(s))
-	}
-
 	useEffect(() => {
-		if (startedAt === null) {
-			setElapsed(0)
-			return
-		}
-		const tick = () => setElapsed(Math.floor((Date.now() - startedAt) / 1000))
+		const tick = () => setElapsed(secondsSince(startedAt))
 		tick()
+		if (startedAt === null) return
 		const id = setInterval(tick, 500)
 		return () => clearInterval(id)
 	}, [startedAt])
