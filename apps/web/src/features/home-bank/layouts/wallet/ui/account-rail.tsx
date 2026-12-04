@@ -38,18 +38,18 @@ function AllAccountsCard({
 			onClick={onSelect}
 			className="border border-border"
 		>
-			<span className="relative flex items-center justify-between gap-2 text-sm font-semibold">
+			<span className="relative flex items-center justify-between gap-2 text-[13px] font-semibold md:text-sm">
 				All accounts
-				<Wallet className="size-[18px] opacity-85" />
+				<Wallet className="size-4 shrink-0 opacity-85 md:size-[18px]" />
 			</span>
 			<span className="relative min-w-0">
 				<span
 					data-testid={W.allAccountsTotal}
-					className="block truncate text-2xl font-semibold tracking-tight tabular-nums"
+					className="block truncate text-lg leading-tight font-semibold md:text-2xl tracking-tight tabular-nums"
 				>
 					{first && formatMoney(first.minor, first.currency)}
 				</span>
-				<span className="block truncate text-xs opacity-75 tabular-nums">
+				<span className="block truncate text-[11px] opacity-75 tabular-nums md:text-xs">
 					{sub}
 				</span>
 			</span>
@@ -77,22 +77,22 @@ function AccountCard({
 			background={background}
 			onClick={onSelect}
 		>
-			<span className="relative flex items-center justify-between gap-2 text-sm font-semibold">
+			<span className="relative flex items-center justify-between gap-2 text-[13px] font-semibold md:text-sm">
 				<span className="truncate">{account.name}</span>
-				<Icon className="size-[18px] shrink-0 opacity-85" />
+				<Icon className="size-4 shrink-0 opacity-85 md:size-[18px]" />
 			</span>
 			<span className="relative min-w-0">
 				<span
 					data-testid={W.cardBalance}
 					style={{ color: balanceColor }}
-					className="block truncate text-2xl font-semibold tracking-tight tabular-nums"
+					className="block truncate text-lg leading-tight font-semibold md:text-2xl tracking-tight tabular-nums"
 				>
 					{formatMoney(account.balanceMinor, account.currency)}
 				</span>
-				<span className="flex items-center gap-2 text-xs opacity-75">
+				<span className="flex items-center gap-1.5 text-[11px] opacity-75 md:gap-2 md:text-xs">
 					{account.currency}
 					{account.isDefault && (
-						<span className="rounded-md bg-white/20 px-1.5 py-px text-[10.5px] font-semibold tracking-wide">
+						<span className="rounded bg-white/20 px-1 py-px text-[9.5px] md:rounded-md md:px-1.5 md:text-[10.5px] font-semibold tracking-wide">
 							DEFAULT
 						</span>
 					)}
@@ -113,7 +113,7 @@ export function AccountRail({
 		<section
 			aria-label="Accounts"
 			data-testid={W.rail}
-			className="-mx-4 mb-1.5 flex snap-x snap-mandatory scroll-px-4 gap-3.5 overflow-x-auto px-4 pt-1.5 pb-3.5 sm:-mx-1.5 sm:scroll-px-1.5 sm:px-1.5"
+			className="-mx-4 mb-1.5 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 pt-1.5 pb-3 md:gap-3.5 md:pb-3.5 sm:-mx-1.5 sm:scroll-px-1.5 sm:px-1.5"
 		>
 			<AllAccountsCard
 				accounts={accounts}
@@ -133,7 +133,7 @@ export function AccountRail({
 				type="button"
 				data-testid={W.newAccountCard}
 				onClick={onNewAccount}
-				className="flex h-[160px] shrink-0 basis-[40%] snap-start items-center justify-center gap-2 rounded-[18px] border-[1.5px] border-dashed border-input text-sm text-muted-foreground transition-colors outline-none hover:bg-muted/40 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 md:h-[146px] md:basis-[150px]"
+				className="flex h-[92px] shrink-0 basis-[30%] snap-start items-center justify-center gap-1.5 rounded-2xl border-[1.5px] border-dashed border-input text-sm text-muted-foreground transition-colors outline-none hover:bg-muted/40 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 md:h-[124px] md:basis-[150px] md:gap-2 md:rounded-[18px]"
 			>
 				<Plus className="size-4" />
 				New account

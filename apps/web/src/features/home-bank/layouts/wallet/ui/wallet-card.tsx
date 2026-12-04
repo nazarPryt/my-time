@@ -22,7 +22,7 @@ export function WalletCard({
 			aria-pressed={selected}
 			style={style}
 			className={cn(
-				'relative flex h-[160px] shrink-0 basis-[78%] snap-start flex-col justify-between overflow-hidden rounded-[18px] px-[18px] py-4 text-left text-white shadow-[0_10px_30px_-12px_rgb(0_0_0/0.65)] transition-[translate,box-shadow] duration-200 outline-none hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-ring md:h-[146px] md:basis-[236px]',
+				'relative flex h-[92px] shrink-0 basis-[44%] snap-start flex-col justify-between overflow-hidden rounded-2xl px-3.5 py-3 text-left text-white shadow-[0_10px_30px_-12px_rgb(0_0_0/0.65)] transition-[translate,box-shadow] duration-200 outline-none hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-ring md:h-[124px] md:basis-[220px] md:rounded-[18px] md:px-[18px] md:py-4',
 				selected &&
 					'ring-2 ring-white/85 ring-offset-2 ring-offset-background shadow-[0_16px_40px_-12px_rgb(0_0_0/0.8)]',
 				className,
