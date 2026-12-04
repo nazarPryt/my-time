@@ -28,6 +28,7 @@ const DINNER: BankTransaction = {
 	occurredOn: '2026-11-21',
 	note: 'dinner',
 	source: 'web',
+	subscriptionId: null,
 	createdAt: '2026-11-21T20:00:00.000Z',
 }
 const NOVEMBER = [MOCK_SALARY_PAYMENT, MOCK_WEEKLY_SHOP, DINNER]

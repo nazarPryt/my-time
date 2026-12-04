@@ -14,6 +14,11 @@ export const HOME_BANK_ERRORS = {
 		code: 'ACCOUNT_NOT_EMPTY',
 		message: 'Only an account without transactions can be deleted',
 	},
+	ACCOUNT_HAS_SUBSCRIPTIONS: {
+		code: 'ACCOUNT_HAS_SUBSCRIPTIONS',
+		message:
+			'This account is used by a subscription. Move or delete the subscription first',
+	},
 	CATEGORY_NAME_TAKEN: {
 		code: 'CATEGORY_NAME_TAKEN',
 		message: 'You already have a category with this name',
@@ -29,6 +34,18 @@ export const HOME_BANK_ERRORS = {
 	INVALID_CATEGORY: {
 		code: 'INVALID_CATEGORY',
 		message: 'Choose one of your categories of the same kind',
+	},
+	SUBSCRIPTION_NOT_FOUND: {
+		code: 'SUBSCRIPTION_NOT_FOUND',
+		message: 'Subscription not found',
+	},
+	NEXT_DUE_IN_PAST: {
+		code: 'NEXT_DUE_IN_PAST',
+		message: "The next charge can't be before today",
+	},
+	SUBSCRIPTION_AMOUNT_REQUIRED: {
+		code: 'SUBSCRIPTION_AMOUNT_REQUIRED',
+		message: 'The new account uses another currency: enter the amount again',
 	},
 	TELEGRAM_NOT_CONFIGURED: {
 		code: 'TELEGRAM_NOT_CONFIGURED',

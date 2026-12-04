@@ -68,6 +68,7 @@ function transaction(
 		occurredOn,
 		note: null,
 		source: 'web',
+		subscriptionId: null,
 		createdAt: `${occurredOn}T${String(20 - (sequence % 10)).padStart(2, '0')}:00:00.000Z`,
 		...fields,
 	}
@@ -194,6 +195,7 @@ export async function mockLedgerBank(
 			note: null,
 			...body,
 			source: 'web',
+			subscriptionId: null,
 			createdAt: `2026-11-26T2${created % 10}:00:00.000Z`,
 		}
 		rows.push(saved)

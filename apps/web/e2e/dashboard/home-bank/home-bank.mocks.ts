@@ -86,6 +86,7 @@ export const MOCK_SALARY_PAYMENT: BankTransaction = {
 	occurredOn: '2026-11-25',
 	note: null,
 	source: 'web',
+	subscriptionId: null,
 	createdAt: '2026-11-25T09:00:00.000Z',
 }
 export const MOCK_WEEKLY_SHOP: BankTransaction = {
@@ -97,6 +98,7 @@ export const MOCK_WEEKLY_SHOP: BankTransaction = {
 	occurredOn: '2026-11-24',
 	note: 'weekly shop',
 	source: 'telegram',
+	subscriptionId: null,
 	createdAt: '2026-11-24T18:00:00.000Z',
 }
 export const MOCK_TRANSACTIONS = [MOCK_SALARY_PAYMENT, MOCK_WEEKLY_SHOP]

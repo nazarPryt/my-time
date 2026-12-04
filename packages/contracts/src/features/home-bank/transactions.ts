@@ -3,7 +3,12 @@ import { BankTransactionKindSchema } from './categories'
 import { AmountMinorSchema, CurrencySchema } from './money'
 import { MonthSchema } from './month'
 
-export const BANK_TRANSACTION_SOURCES = ['web', 'telegram'] as const
+/** `subscription`: recorded by the server on a subscription's due date; never sent by a client. */
+export const BANK_TRANSACTION_SOURCES = [
+	'web',
+	'telegram',
+	'subscription',
+] as const
 export const BankTransactionSourceSchema = z.enum(BANK_TRANSACTION_SOURCES)
 export type BankTransactionSource = z.infer<typeof BankTransactionSourceSchema>
 
@@ -20,6 +25,8 @@ export const BankTransactionSchema = z.object({
 	occurredOn: z.iso.date(),
 	note: z.string().nullable(),
 	source: BankTransactionSourceSchema,
+	/** The subscription that recorded it; null for manual entries or once the subscription is deleted. */
+	subscriptionId: z.uuid().nullable(),
 	createdAt: z.string(),
 })
 export type BankTransaction = z.infer<typeof BankTransactionSchema>
