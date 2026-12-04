@@ -1,8 +1,6 @@
 import type { BankTransaction } from '@my-time/contracts'
 import { useRef } from 'react'
-import { useHomeBankTelegram } from '../../model/use-home-bank-telegram'
 import { HOME_BANK_TEST_IDS as T } from '../../test-ids'
-import { TelegramCard } from '../../ui/telegram-card'
 import type { HomeBankLayoutProps } from '../layout-contract'
 import { useCalendarView } from './model/use-calendar-view'
 import { CALENDAR_TEST_IDS as C } from './test-ids'
@@ -28,7 +26,6 @@ function focusAmount() {
 /** The month as a calendar tinted by spending, with the picked day's entries and a form beside it. */
 export function Layout({ bank }: HomeBankLayoutProps) {
 	const view = useCalendarView(bank)
-	const telegram = useHomeBankTelegram()
 
 	const panelRef = useRef<HTMLElement>(null)
 
@@ -73,7 +70,6 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 				<DayPanel ref={panelRef} bank={bank} view={view} onEdit={edit} />
 			</div>
 			<CalendarAccounts accounts={bank.accounts} />
-			<TelegramCard telegram={telegram} />
 		</div>
 	)
 }

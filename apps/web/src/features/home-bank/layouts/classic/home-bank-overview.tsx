@@ -1,10 +1,8 @@
 import type { DeleteActions } from '../../model/use-delete-actions'
 import type { HomeBank } from '../../model/use-home-bank'
 import type { HomeBankDialogs } from '../../model/use-home-bank-dialogs'
-import { useHomeBankTelegram } from '../../model/use-home-bank-telegram'
 import { HOME_BANK_TEST_IDS as T } from '../../test-ids'
 import { ErrorWithRetry } from '../../ui/error-with-retry'
-import { TelegramCard } from '../../ui/telegram-card'
 import { AccountCards } from './account-cards'
 import { MonthSection } from './month-section'
 import { TransactionList } from './transaction-list'
@@ -16,8 +14,6 @@ interface Props {
 }
 
 export function HomeBankOverview({ bank, deletes, dialogs }: Props) {
-	const telegram = useHomeBankTelegram()
-
 	const inlineError = bank.error ?? deletes.error
 
 	return (
@@ -60,7 +56,6 @@ export function HomeBankOverview({ bank, deletes, dialogs }: Props) {
 					onDelete={dialogs.deleteTransaction.open}
 				/>
 			)}
-			<TelegramCard telegram={telegram} />
 		</>
 	)
 }

@@ -38,6 +38,7 @@ export class HomeBankLocators extends BaseLocators {
 	readonly transactions: Locator
 	readonly transactionsEmpty: Locator
 
+	readonly telegramBadge: Locator
 	readonly telegram: Locator
 	readonly telegramStatus: Locator
 	readonly telegramPending: Locator
@@ -94,6 +95,7 @@ export class HomeBankLocators extends BaseLocators {
 		this.transactions = page.getByTestId(T.transactions)
 		this.transactionsEmpty = page.getByTestId(T.transactionsEmpty)
 
+		this.telegramBadge = page.getByTestId(T.telegramBadge)
 		this.telegram = page.getByTestId(T.telegram)
 		this.telegramStatus = page.getByTestId(T.telegramStatus)
 		this.telegramPending = page.getByTestId(T.telegramPending)

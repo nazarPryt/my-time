@@ -10,7 +10,7 @@ export function HomeBankLayout({ actions, children, testId }: Props) {
 	return (
 		<div data-testid={testId} className="h-full flex flex-col">
 			<header className="h-14 flex items-center justify-between gap-3 px-4 sm:px-8 border-b border-border shrink-0">
-				<h1 className="text-sm font-semibold text-foreground tracking-tight">
+				<h1 className="text-sm font-semibold whitespace-nowrap text-foreground tracking-tight">
 					Home Bank
 				</h1>
 				{actions}

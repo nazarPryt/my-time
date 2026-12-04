@@ -5,9 +5,7 @@ import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { formatSignedMoney } from '../../lib/format-money'
 import { useDeleteWithUndo } from '../../model/use-delete-with-undo'
 import { useHomeBankDialogs } from '../../model/use-home-bank-dialogs'
-import { useHomeBankTelegram } from '../../model/use-home-bank-telegram'
 import { AccountDialog } from '../../ui/account-dialog'
-import { TelegramCard } from '../../ui/telegram-card'
 import type { HomeBankLayoutProps } from '../layout-contract'
 import { useAccountDelete } from './model/use-account-delete'
 import { useMonthInsights } from './model/use-month-insights'
@@ -22,7 +20,6 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 	const insights = useMonthInsights(bank)
 	const deleteWithUndo = useDeleteWithUndo()
 	const deleteAccount = useAccountDelete()
-	const telegram = useHomeBankTelegram()
 
 	const accountToDelete = dialogs.deleteAccount.target
 
@@ -83,7 +80,6 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 						onRename={dialogs.account.open}
 						onDelete={dialogs.deleteAccount.open}
 					/>
-					<TelegramCard telegram={telegram} />
 				</aside>
 			</div>
 

@@ -49,8 +49,9 @@ are fine).
   the convention for deleting a transaction in new layouts.
 - `model/use-transaction-form.ts`, `ui/transaction-dialog.tsx`: the existing
   add/edit form and dialog, if a layout wants them.
-- `ui/account-dialog.tsx` (create/rename), `ui/telegram-card.tsx`,
-  `model/use-home-bank-telegram.ts`, `ui/error-with-retry.tsx`.
+- `ui/account-dialog.tsx` (create/rename), `ui/error-with-retry.tsx`.
+  Telegram is not a layout's job: the page header shows it for every layout
+  (`ui/telegram-badge.tsx`).
 - `ui/category-icon.tsx`, `lib/category-style.ts`: each category's icon and
   colour, the same in every layout.
 - `lib/group-by-day.ts`, `lib/day-label.ts` ("Today", "Yesterday"),

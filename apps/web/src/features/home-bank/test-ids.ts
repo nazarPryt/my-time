@@ -54,6 +54,7 @@ export const HOME_BANK_TEST_IDS = {
 	transactionAmount: 'home-bank-transaction-amount',
 	transactionDelete: 'home-bank-transaction-delete',
 
+	telegramBadge: 'home-bank-telegram-badge',
 	telegram: 'home-bank-telegram',
 	telegramStatus: 'home-bank-telegram-status',
 	telegramPending: 'home-bank-telegram-pending',

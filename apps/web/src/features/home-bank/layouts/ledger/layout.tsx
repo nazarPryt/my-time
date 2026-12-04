@@ -1,7 +1,5 @@
 import { useDeleteActions } from '../../model/use-delete-actions'
 import { useHomeBankDialogs } from '../../model/use-home-bank-dialogs'
-import { useHomeBankTelegram } from '../../model/use-home-bank-telegram'
-import { TelegramCard } from '../../ui/telegram-card'
 import type { HomeBankLayoutProps } from '../layout-contract'
 import { useLedger } from './model/use-ledger'
 import { LEDGER_TEST_IDS as T } from './test-ids'
@@ -20,7 +18,6 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 	const ledger = useLedger(bank)
 	const dialogs = useHomeBankDialogs()
 	const accountDeletes = useDeleteActions()
-	const telegram = useHomeBankTelegram()
 
 	const { composer } = ledger
 
@@ -71,7 +68,6 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 						onRename={dialogs.account.open}
 						onDelete={dialogs.deleteAccount.open}
 					/>
-					<TelegramCard telegram={telegram} />
 				</aside>
 			</div>
 

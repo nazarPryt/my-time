@@ -1,6 +1,7 @@
 import {
 	HOME_BANK_TEST_IDS,
 	HomeBankLayoutSwitcher,
+	HomeBankTelegramBadge,
 	HomeBankWidget,
 } from '@/features/home-bank'
 import {
@@ -20,22 +21,25 @@ export function HomeBankPage() {
 		<HomeBankLayout
 			testId={HOME_BANK_TEST_IDS.page}
 			actions={
-				layout && (
-					<HomeBankLayoutSwitcher
-						value={layout}
-						onChange={(next) =>
-							update.mutate(
-								{ homeBank: { layout: next } },
-								{
-									onError: () =>
-										toast.error(
-											"Couldn't save the layout. Check your connection and try again.",
-										),
-								},
-							)
-						}
-					/>
-				)
+				<div className="flex items-center gap-2">
+					<HomeBankTelegramBadge />
+					{layout && (
+						<HomeBankLayoutSwitcher
+							value={layout}
+							onChange={(next) =>
+								update.mutate(
+									{ homeBank: { layout: next } },
+									{
+										onError: () =>
+											toast.error(
+												"Couldn't save the layout. Check your connection and try again.",
+											),
+									},
+								)
+							}
+						/>
+					)}
+				</div>
 			}
 		>
 			<HomeBankWidget layout={layout} />

@@ -46,7 +46,6 @@ test.describe('Wallet: accounts', () => {
 		await expect(walletPage.days.first()).toContainText('Yesterday')
 		await expect(walletPage.panelTitle).toHaveText('November in EUR')
 		await expect(walletPage.panelBig).toHaveText('+€2,087.50')
-		await expect(walletPage.telegram).toBeVisible()
 		await expect(walletPage.newAccount).toBeVisible()
 
 		await walletPage.card(MOCK_CASH.id).click()
@@ -58,7 +57,6 @@ test.describe('Wallet: accounts', () => {
 		await expect(walletPage.feedEmpty).toBeVisible()
 		await expect(walletPage.panelTitle).toHaveText('Cash')
 		await expect(walletPage.panelBig).toHaveText('€45.00')
-		await expect(walletPage.telegram).toBeHidden()
 
 		await walletPage.card(MOCK_CARD.id).click()
 		await expect(walletPage.feedTitle).toHaveText('Main card · November')
