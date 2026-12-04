@@ -1,4 +1,10 @@
 import type { BankMonthSummary, Currency } from '@my-time/contracts'
+import {
+	ArrowDownLeft,
+	ArrowUpRight,
+	type LucideIcon,
+	Scale,
+} from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import {
 	formatNet,
@@ -15,29 +21,65 @@ interface Props {
 	loading: boolean
 }
 
+type Tone = 'in' | 'out' | 'up' | 'down'
+
+const TONES: Record<Tone, { badge: string; value: string }> = {
+	in: {
+		badge: 'bg-green-500/15 text-green-600 dark:text-green-400',
+		value: 'text-green-600 dark:text-green-400',
+	},
+	out: {
+		badge: 'bg-red-500/15 text-red-600 dark:text-red-400',
+		value: 'text-foreground',
+	},
+	up: { badge: 'bg-primary/15 text-primary', value: 'text-foreground' },
+	down: {
+		badge: 'bg-destructive/15 text-destructive',
+		value: 'text-destructive',
+	},
+}
+
+/** One figure as a small card: a coloured icon, the label and the amount. */
 function Total({
 	label,
 	value,
 	testId,
-	className,
+	icon: Icon,
+	tone,
 }: {
 	label: string
 	value: string
 	testId: string
-	className?: string
+	icon: LucideIcon
+	tone: Tone
 }) {
+	const colors = TONES[tone]
+
 	return (
-		<div className="min-w-0">
-			<dt className="text-xs text-muted-foreground">{label}</dt>
-			<dd
-				data-testid={testId}
+		<div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-border bg-card px-2 py-2 sm:px-3 sm:py-2.5 @2xl/cal:min-w-[150px]">
+			<span
+				aria-hidden
 				className={cn(
-					'truncate text-base font-semibold tabular-nums @2xl/cal:text-lg',
-					className,
+					'flex size-8 shrink-0 items-center justify-center rounded-lg max-sm:hidden',
+					colors.badge,
 				)}
 			>
-				{value}
-			</dd>
+				<Icon className="size-4" />
+			</span>
+			<div className="min-w-0">
+				<dt className="text-[10px] font-medium sm:text-[11px] tracking-[0.06em] text-muted-foreground uppercase">
+					{label}
+				</dt>
+				<dd
+					data-testid={testId}
+					className={cn(
+						'truncate text-[13px] font-semibold tabular-nums sm:text-base',
+						colors.value,
+					)}
+				>
+					{value}
+				</dd>
+			</div>
 		</div>
 	)
 }
@@ -62,30 +104,31 @@ export function MonthTotals({ summary, currency, loading }: Props) {
 				loading && 'opacity-50',
 			)}
 		>
-			<dl
-				data-testid={C.totals(currency)}
-				className="grid grid-cols-3 gap-2 @2xl/cal:flex @2xl/cal:gap-6"
-			>
+			<dl data-testid={C.totals(currency)} className="grid grid-cols-3 gap-2">
 				<Total
 					label="Income"
 					testId={C.income}
 					value={formatSigned('income', main.incomeMinor, currency)}
-					className="text-green-600 dark:text-green-400"
+					icon={ArrowDownLeft}
+					tone="in"
 				/>
 				<Total
 					label="Spent"
 					testId={C.spent}
 					value={formatSigned('expense', main.expenseMinor, currency)}
+					icon={ArrowUpRight}
+					tone="out"
 				/>
 				<Total
 					label="Net"
 					testId={C.net}
 					value={formatNet(main.netMinor, currency)}
-					className={cn(main.netMinor < 0 && 'text-destructive')}
+					icon={Scale}
+					tone={main.netMinor < 0 ? 'down' : 'up'}
 				/>
 			</dl>
 			{others.length > 0 && (
-				<div className="space-y-0.5 text-xs text-muted-foreground">
+				<div className="space-y-0.5 px-1 text-xs text-muted-foreground">
 					{others.map((t) => (
 						<p
 							key={t.currency}
