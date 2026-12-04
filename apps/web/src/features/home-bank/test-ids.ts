@@ -8,6 +8,8 @@ export const HOME_BANK_TEST_IDS = {
 
 	layoutPicker: 'home-bank-layout-picker',
 	layoutOption: (id: string) => `home-bank-layout-option-${id}`,
+	layoutSwitcher: 'home-bank-layout-switcher',
+	layoutSwitch: (id: string) => `home-bank-layout-switch-${id}`,
 
 	firstAccount: 'home-bank-first-account',
 	accountForm: {
