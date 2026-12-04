@@ -32,9 +32,10 @@ This section overrides everything below. Anything not listed here belongs in
 - **Page details:** a `[+ Add]` button opens a dialog (expense/income toggle,
   amount, category, account, date, note); the same dialog is used to edit. A
   first visit with no accounts shows a "Create your first account" card (name,
-  currency, opening balance), and that account becomes the default. A small
-  "Telegram" card at the bottom of the page shows Connect, or Connected with a
-  Disconnect button. The page has its own loading skeleton.
+  currency, opening balance), and that account becomes the default. A
+  Telegram badge in the page header shows the link's state with a dot and
+  opens Connect, or Connected with a Disconnect button. The page has its own
+  loading skeleton, shaped like the chosen layout.
 - **Telegram:** a **separate Home Bank bot** with its own token, webhook
   and chat link. It offers `/in <amount> <category> [account]`,
   `/out <amount> <category> [account]` and `/balance`, with ✅/❌

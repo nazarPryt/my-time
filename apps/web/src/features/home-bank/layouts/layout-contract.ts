@@ -1,5 +1,6 @@
 import type { HomeBankLayout } from '@my-time/contracts'
 import type { LucideIcon } from 'lucide-react'
+import type { ComponentType } from 'react'
 import type { HomeBank } from '../model/use-home-bank'
 
 /** How Settings and the page's layout switcher show a layout; each layout folder's `meta.ts` exports one as `meta`. */
@@ -24,3 +25,12 @@ export interface HomeBankLayoutMeta {
 export interface HomeBankLayoutProps {
 	bank: HomeBank
 }
+
+/**
+ * What each layout folder's `skeleton.tsx` exports as `LayoutSkeleton`: the
+ * layout's shape in grey blocks, shown while Home Bank loads. Only shapes
+ * (`Skeleton` from `@/shared/ui/skeleton`); the page wraps it in the
+ * `SkeletonStatus` that announces "Loading…". It loads with the page, not
+ * lazily like `layout.tsx`, so keep it small and import nothing heavy.
+ */
+export type HomeBankLayoutSkeleton = ComponentType

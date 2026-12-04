@@ -14,6 +14,14 @@ A folder `layouts/<id>/` is a layout when it has:
   `icon` is a `lucide-react` icon for the layout switcher in the Home Bank
   header, which shows `name` as its tooltip and saves the pick like Settings.
 - `layout.tsx`: `export function Layout({ bank }: HomeBankLayoutProps)`.
+- `skeleton.tsx`: `export function LayoutSkeleton()`, the layout's own shape
+  in grey `Skeleton` blocks (`@/shared/ui/skeleton`), with the same width and
+  breakpoints as `layout.tsx`. The page wraps it in the `SkeletonStatus` that
+  announces "Loading…", so draw shapes only. Skeletons load with the page (not
+  lazily), so keep them small and import nothing heavy. The page shows it
+  while Home Bank and the layout's code load; on a cold load, before the
+  saved setting arrives, it shows the skeleton of the layout this browser
+  showed last (`lib/last-layout.ts`).
 - `thumbnail.webp`: the layout on a computer (1440×900 screenshot of the
   page area right of the sidebar and below the header, scaled to 360×224).
 

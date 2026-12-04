@@ -47,7 +47,9 @@ describe('Home Bank layout folders', () => {
 		expect(folders.length).toBeGreaterThan(0)
 	})
 
-	test.each(folders)('%s has meta.ts, layout.tsx and a thumbnail', (folder) => {
+	test.each(
+		folders,
+	)('%s has meta.ts, layout.tsx, skeleton.tsx and a thumbnail', (folder) => {
 		const dir = path.join(LAYOUTS, folder)
 		expect(HOME_BANK_LAYOUTS as readonly string[]).toContain(folder)
 		expect(existsSync(path.join(dir, 'thumbnail.webp'))).toBe(true)
@@ -56,6 +58,9 @@ describe('Home Bank layout folders', () => {
 		)
 		expect(readFileSync(path.join(dir, 'layout.tsx'), 'utf8')).toMatch(
 			/export function Layout\b/,
+		)
+		expect(readFileSync(path.join(dir, 'skeleton.tsx'), 'utf8')).toMatch(
+			/export function LayoutSkeleton\b/,
 		)
 	})
 

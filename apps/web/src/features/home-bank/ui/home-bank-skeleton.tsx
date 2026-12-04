@@ -1,33 +1,31 @@
-import { Card, CardContent, CardHeader } from '@/shared/ui/card'
-import { Skeleton, SkeletonStatus } from '@/shared/ui/skeleton'
+import type { HomeBankLayout } from '@my-time/contracts'
+import { DEFAULT_HOME_BANK_LAYOUT } from '@my-time/contracts'
+import { SkeletonStatus } from '@/shared/ui/skeleton'
+import { findLayout } from '../layouts/registry'
+import { readLastLayout } from '../lib/last-layout'
 import { HOME_BANK_TEST_IDS } from '../test-ids'
-import { MonthSkeleton } from './month-skeleton'
 
-const ACCOUNT_CARDS = ['w-24', 'w-16'] as const
+interface Props {
+	/** The layout about to show; null while the setting loads. */
+	layout?: HomeBankLayout | null
+}
 
-export function HomeBankSkeleton() {
+/**
+ * The loading shape of the layout about to show. Before the saved setting
+ * arrives (a cold load) it guesses the one this browser showed last.
+ */
+export function HomeBankSkeleton({ layout = null }: Props) {
+	const { id, Skeleton } = findLayout(
+		layout ?? readLastLayout() ?? DEFAULT_HOME_BANK_LAYOUT,
+	)
+
 	return (
 		<SkeletonStatus
 			label="Loading Home Bank…"
 			data-testid={HOME_BANK_TEST_IDS.loading}
-			className="max-w-3xl mx-auto space-y-4 sm:space-y-6"
+			data-layout={id}
 		>
-			<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-				{ACCOUNT_CARDS.map((width) => (
-					<Card key={width} size="sm">
-						<CardHeader className="space-y-2">
-							<Skeleton className={`h-4 ${width}`} />
-							<Skeleton className="h-3 w-10" />
-						</CardHeader>
-						<CardContent>
-							<Skeleton className="h-8 w-32" />
-						</CardContent>
-					</Card>
-				))}
-				<Skeleton className="hidden lg:block min-h-24 rounded-xl" />
-			</div>
-
-			<MonthSkeleton />
+			<Skeleton />
 		</SkeletonStatus>
 	)
 }
