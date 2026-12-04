@@ -1,7 +1,8 @@
 import type { HomeBankLayout } from '@my-time/contracts'
+import type { LucideIcon } from 'lucide-react'
 import type { HomeBank } from '../model/use-home-bank'
 
-/** How Settings shows a layout; each layout folder's `meta.ts` exports one as `meta`. */
+/** How Settings and the page's layout switcher show a layout; each layout folder's `meta.ts` exports one as `meta`. */
 export interface HomeBankLayoutMeta {
 	/** The folder's name, and one of HOME_BANK_LAYOUTS in contracts. */
 	id: HomeBankLayout
@@ -10,6 +11,8 @@ export interface HomeBankLayoutMeta {
 	description: string
 	/** `import thumbnail from './thumbnail.webp'`: the layout on a computer, 360×224. */
 	thumbnail: string
+	/** A lucide icon for the switcher in the Home Bank header; `name` is its tooltip. */
+	icon: LucideIcon
 }
 
 /**

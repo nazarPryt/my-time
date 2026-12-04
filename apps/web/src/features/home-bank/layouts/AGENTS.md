@@ -8,9 +8,11 @@ Every layout lives in its own folder here and can be deleted on its own.
 
 A folder `layouts/<id>/` is a layout when it has:
 
-- `meta.ts`: `export const meta: HomeBankLayoutMeta = { id, name, description, thumbnail }`.
+- `meta.ts`: `export const meta: HomeBankLayoutMeta = { id, name, description, thumbnail, icon }`.
   `id` is the folder name and one of `HOME_BANK_LAYOUTS` (`packages/contracts/src/features/home-bank/layout.ts`).
   `description` is one short line shown under the name in Settings.
+  `icon` is a `lucide-react` icon for the layout switcher in the Home Bank
+  header, which shows `name` as its tooltip and saves the pick like Settings.
 - `layout.tsx`: `export function Layout({ bank }: HomeBankLayoutProps)`.
 - `thumbnail.webp`: the layout on a computer (1440×900 screenshot of the
   page area right of the sidebar and below the header, scaled to 360×224).

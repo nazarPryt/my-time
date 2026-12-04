@@ -1,13 +1,44 @@
-import { HOME_BANK_TEST_IDS, HomeBankWidget } from '@/features/home-bank'
-import { useUserSettings } from '@/features/user-settings'
+import {
+	HOME_BANK_TEST_IDS,
+	HomeBankLayoutSwitcher,
+	HomeBankWidget,
+} from '@/features/home-bank'
+import {
+	useUpdateUserSettings,
+	useUserSettings,
+} from '@/features/user-settings'
+import { toast } from '@/shared/ui/toaster'
 import { HomeBankLayout } from './home-bank-layout'
 
 export function HomeBankPage() {
 	const settings = useUserSettings()
+	const update = useUpdateUserSettings()
+
+	const layout = settings?.homeBank.layout ?? null
 
 	return (
-		<HomeBankLayout testId={HOME_BANK_TEST_IDS.page}>
-			<HomeBankWidget layout={settings?.homeBank.layout ?? null} />
+		<HomeBankLayout
+			testId={HOME_BANK_TEST_IDS.page}
+			actions={
+				layout && (
+					<HomeBankLayoutSwitcher
+						value={layout}
+						onChange={(next) =>
+							update.mutate(
+								{ homeBank: { layout: next } },
+								{
+									onError: () =>
+										toast.error(
+											"Couldn't save the layout. Check your connection and try again.",
+										),
+								},
+							)
+						}
+					/>
+				)
+			}
+		>
+			<HomeBankWidget layout={layout} />
 		</HomeBankLayout>
 	)
 }
