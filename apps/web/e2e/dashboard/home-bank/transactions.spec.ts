@@ -211,7 +211,11 @@ test.describe('Editing and deleting', () => {
 		await homeBankPage.transactionEdit(MOCK_WEEKLY_SHOP.id).click()
 		await expect(homeBankPage.amount).toHaveValue('12.50')
 		await expect(homeBankPage.category).toHaveText('Groceries')
-		await expect(homeBankPage.date).toHaveValue(MOCK_WEEKLY_SHOP.occurredOn)
+		await expect(homeBankPage.date).toHaveAttribute(
+			'data-value',
+			MOCK_WEEKLY_SHOP.occurredOn,
+		)
+		await expect(homeBankPage.date).toHaveText('Tue, 24 Nov 2026')
 		await expect(homeBankPage.note).toHaveValue('weekly shop')
 
 		await mockHomeBank(page, {

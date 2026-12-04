@@ -1,4 +1,5 @@
 import {
+	BANK_SUBSCRIPTION_UNITS,
 	BANK_TRANSACTION_KINDS,
 	BANK_TRANSACTION_SOURCES,
 	type Currency,
@@ -11,6 +12,7 @@ import {
 	check,
 	date,
 	index,
+	integer,
 	pgEnum,
 	pgTable,
 	text,
@@ -28,6 +30,11 @@ export const bankTransactionKindEnum = pgEnum(
 export const bankTransactionSourceEnum = pgEnum(
 	'bank_transaction_source',
 	BANK_TRANSACTION_SOURCES,
+)
+
+export const bankSubscriptionUnitEnum = pgEnum(
+	'bank_subscription_unit',
+	BANK_SUBSCRIPTION_UNITS,
 )
 
 export const bankAccounts = pgTable(
@@ -93,6 +100,47 @@ export const bankCategories = pgTable(
 	],
 )
 
+// A repeating expense; the hourly job records each due date as a transaction.
+export const bankSubscriptions = pgTable(
+	'bank_subscriptions',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		// No cascade: an account used by a subscription can't be deleted.
+		accountId: uuid('account_id')
+			.notNull()
+			.references(() => bankAccounts.id),
+		categoryId: uuid('category_id').references(() => bankCategories.id, {
+			onDelete: 'set null',
+		}),
+		name: text('name').notNull(),
+		amountMinor: bigint('amount_minor', { mode: 'number' }).notNull(),
+		unit: bankSubscriptionUnitEnum('unit').notNull(),
+		every: integer('every').notNull(),
+		// Occurrence k is anchor + k × every units, never counted from the last charge.
+		anchorOn: date('anchor_on', { mode: 'string' }).notNull(),
+		// k of the next charge and its date; both move forward in the same
+		// database transaction that records the charge.
+		nextIndex: integer('next_index').notNull().default(0),
+		nextDueOn: date('next_due_on', { mode: 'string' }).notNull(),
+		cancelledAt: timestamp('cancelled_at'),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow(),
+	},
+	(table) => [
+		check('bank_subscriptions_amount_positive', sql`${table.amountMinor} > 0`),
+		check('bank_subscriptions_every_positive', sql`${table.every} > 0`),
+		index('idx_bank_subscriptions_user_id').on(table.userId),
+		index('idx_bank_subscriptions_account_id').on(table.accountId),
+		// The hourly job's query: active subscriptions due by today.
+		index('idx_bank_subscriptions_next_due_on_active')
+			.on(table.nextDueOn)
+			.where(sql`${table.cancelledAt} is null`),
+	],
+)
+
 export const bankTransactions = pgTable(
 	'bank_transactions',
 	{
@@ -114,6 +162,12 @@ export const bankTransactions = pgTable(
 		source: bankTransactionSourceEnum('source').notNull().default('web'),
 		// Telegram may deliver the same message twice; the unique index saves it once.
 		telegramMessageId: text('telegram_message_id'),
+		// Set only by the server for a charge of a subscription (source 'subscription').
+		subscriptionId: uuid('subscription_id').references(
+			() => bankSubscriptions.id,
+			{ onDelete: 'set null' },
+		),
+		dueOn: date('due_on', { mode: 'string' }),
 		createdAt: timestamp('created_at').notNull().defaultNow(),
 		updatedAt: timestamp('updated_at').notNull().defaultNow(),
 	},
@@ -128,5 +182,9 @@ export const bankTransactions = pgTable(
 			table.userId,
 			table.telegramMessageId,
 		),
+		// Second guard against recording one due date twice.
+		uniqueIndex('uq_bank_transactions_subscription_due_on')
+			.on(table.subscriptionId, table.dueOn)
+			.where(sql`${table.subscriptionId} is not null`),
 	],
 )

@@ -1,19 +1,27 @@
 import type { DeleteActions } from '../../model/use-delete-actions'
 import type { HomeBank } from '../../model/use-home-bank'
 import type { HomeBankDialogs } from '../../model/use-home-bank-dialogs'
+import type { Subscriptions } from '../../model/use-subscriptions'
 import { HOME_BANK_TEST_IDS as T } from '../../test-ids'
 import { ErrorWithRetry } from '../../ui/error-with-retry'
 import { AccountCards } from './account-cards'
 import { MonthSection } from './month-section'
+import { SubscriptionsSection } from './subscriptions-section'
 import { TransactionList } from './transaction-list'
 
 interface Props {
 	bank: HomeBank
 	deletes: DeleteActions
 	dialogs: HomeBankDialogs
+	subscriptions: Subscriptions
 }
 
-export function HomeBankOverview({ bank, deletes, dialogs }: Props) {
+export function HomeBankOverview({
+	bank,
+	deletes,
+	dialogs,
+	subscriptions,
+}: Props) {
 	const inlineError = bank.error ?? deletes.error
 
 	return (
@@ -24,6 +32,7 @@ export function HomeBankOverview({ bank, deletes, dialogs }: Props) {
 				onRename={dialogs.account.open}
 				onDelete={dialogs.deleteAccount.open}
 			/>
+			<SubscriptionsSection subscriptions={subscriptions} />
 			<MonthSection bank={bank} />
 			{inlineError && (
 				<p

@@ -1,4 +1,8 @@
-import type { BankCategory, Currency } from '@my-time/contracts'
+import type {
+	BankCategory,
+	BankSubscription,
+	Currency,
+} from '@my-time/contracts'
 import { format, parseISO } from 'date-fns'
 import { Fragment, useMemo } from 'react'
 import { cn } from '@/shared/lib/cn'
@@ -12,10 +16,14 @@ interface Props {
 	currency: Currency
 	selectedDay: string
 	categories: readonly BankCategory[]
+	/** Day → subscriptions charged on it. */
+	bills: ReadonlyMap<string, BankSubscription[]>
 	/** False while the month loads: the days show, dimmed and empty. */
 	loaded: boolean
 	onPick: (date: string) => void
 }
+
+const NO_BILLS: BankSubscription[] = []
 
 const HEAD =
 	'px-0 pt-0.5 pb-1 text-center text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground @2xl/cal:px-2 @2xl/cal:pt-1 @2xl/cal:pb-1.5 @2xl/cal:text-left @2xl/cal:text-[11.5px]'
@@ -26,6 +34,7 @@ export function MonthGrid({
 	currency,
 	selectedDay,
 	categories,
+	bills,
 	loaded,
 	onPick,
 }: Props) {
@@ -66,6 +75,7 @@ export function MonthGrid({
 							currency={currency}
 							selected={day.date === selectedDay}
 							categories={byId}
+							bills={bills.get(day.date) ?? NO_BILLS}
 							onPick={onPick}
 						/>
 					))}

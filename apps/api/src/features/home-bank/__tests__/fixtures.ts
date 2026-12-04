@@ -4,11 +4,14 @@ import {
 	type BankCategory,
 	BankCategoryListSchema,
 	type CreateBankAccountRequest,
+	type CreateBankSubscriptionRequest,
 	type CreateBankTransactionRequest,
 } from '@my-time/contracts'
 import { featureFlags, MemoryFeatureFlagProvider } from '@shared/feature-flags'
+import { parseISO, subDays } from 'date-fns'
 import { app } from '@/app'
 import { bankAccountsService, bankTransactionsService } from '../service'
+import { bankSubscriptionsService } from '../subscription-service'
 
 // Not exported: Eden's inferred client type isn't nameable across files (TS2883).
 const api = treaty(app, { parseDate: false }).api.v1
@@ -98,4 +101,33 @@ export function categoryNamed(
 	const category = categories.find((c) => c.name === name && c.kind === kind)
 	if (!category) throw new Error(`no ${kind} category ${name}`)
 	return category
+}
+
+/**
+ * Creates a subscription through the service as if on the day before its
+ * first charge (so nothing is charged yet); pass `now` to pick another day.
+ */
+export async function seedSubscription(
+	userId: string,
+	input: Partial<CreateBankSubscriptionRequest> & {
+		accountId: string
+		nextDueOn: string
+	},
+	now: Date = subDays(parseISO(`${input.nextDueOn}T12:00:00`), 1),
+) {
+	const result = await bankSubscriptionsService.create(
+		userId,
+		{
+			name: 'VPS',
+			categoryId: null,
+			amountMinor: 500,
+			unit: 'month',
+			every: 1,
+			...input,
+		},
+		now,
+	)
+	if (result.status !== 'saved')
+		throw new Error(`seedSubscription: ${result.status}`)
+	return result.subscription
 }

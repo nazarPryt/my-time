@@ -5,12 +5,13 @@ import {
 	configureTelegramTransport,
 	type TelegramWebhookHandler,
 } from '@shared/telegram'
-import { Bot } from 'node-telegram-bot-api'
+import { Bot, TelegramApiError } from 'node-telegram-bot-api'
 import {
 	TELEGRAM_API_TIMEOUT_MS,
 	TELEGRAM_BOT_NAME,
 	TELEGRAM_MAX_RETRY_AFTER_MS,
 } from '../constants'
+import { bankTelegramLinksRepository } from '../repository'
 import { setHomeBankBotUsername } from './bot-identity'
 import { registerHomeBankCommands } from './commands'
 import { MESSAGES } from './messages'
@@ -97,6 +98,43 @@ export async function sendHomeBankDisconnectedNotice(
 		// The chat may have blocked the bot; disconnecting still succeeded.
 		logger.warn(
 			{ bot: TELEGRAM_BOT_NAME, err: error },
+			'failed to send Home Bank Telegram message',
+		)
+	}
+}
+
+/**
+ * Sends a plain-text message to a user's linked chat. Never throws. A 403
+ * means the user blocked the bot or deleted the chat, which is permanent, so
+ * the link is dropped and the app shows Telegram as disconnected.
+ */
+export async function sendHomeBankMessage(
+	userId: string,
+	chatId: string,
+	text: string,
+): Promise<void> {
+	if (!bot) return
+	try {
+		await bot.api.sendMessage({ chat_id: chatId, text })
+	} catch (error) {
+		if (error instanceof TelegramApiError && error.errorCode === 403) {
+			logger.warn(
+				{ bot: TELEGRAM_BOT_NAME, userId, chatId },
+				'Telegram chat blocked the bot — disconnecting user',
+			)
+			try {
+				await bankTelegramLinksRepository.unlink(userId)
+				logger.info({ userId }, 'bank telegram disconnected')
+			} catch (unlinkError) {
+				logger.error(
+					{ bot: TELEGRAM_BOT_NAME, userId, err: unlinkError },
+					'failed to disconnect Home Bank Telegram',
+				)
+			}
+			return
+		}
+		logger.warn(
+			{ bot: TELEGRAM_BOT_NAME, userId, err: error },
 			'failed to send Home Bank Telegram message',
 		)
 	}

@@ -1,3 +1,4 @@
+import type { BankSubscription } from '@my-time/contracts'
 import type { HomeBank } from '../../../model/use-home-bank'
 import { HOME_BANK_TEST_IDS as T } from '../../../test-ids'
 import { ErrorWithRetry } from '../../../ui/error-with-retry'
@@ -9,10 +10,12 @@ import { MonthGrid } from './month-grid'
 interface Props {
 	bank: HomeBank
 	view: CalendarView
+	/** Day → subscriptions charged on it. */
+	bills: ReadonlyMap<string, BankSubscription[]>
 	onPick: (date: string) => void
 }
 
-function CalendarBody({ bank, view, onPick }: Props) {
+function CalendarBody({ bank, view, bills, onPick }: Props) {
 	if (bank.monthLoading) return <CalendarSkeleton />
 	// A first load that failed: the error above says why.
 	if (!bank.transactions) return null
@@ -24,6 +27,7 @@ function CalendarBody({ bank, view, onPick }: Props) {
 				currency={view.currency}
 				selectedDay={view.day}
 				categories={bank.categories}
+				bills={bills}
 				loaded={view.loaded}
 				onPick={onPick}
 			/>
@@ -33,7 +37,7 @@ function CalendarBody({ bank, view, onPick }: Props) {
 }
 
 /** The month's card: the grid and its note, or why the month didn't load. */
-export function CalendarMonth({ bank, view, onPick }: Props) {
+export function CalendarMonth({ bank, view, bills, onPick }: Props) {
 	return (
 		<section
 			aria-label="Calendar"
@@ -51,7 +55,7 @@ export function CalendarMonth({ bank, view, onPick }: Props) {
 					</ErrorWithRetry>
 				</div>
 			)}
-			<CalendarBody bank={bank} view={view} onPick={onPick} />
+			<CalendarBody bank={bank} view={view} bills={bills} onPick={onPick} />
 		</section>
 	)
 }

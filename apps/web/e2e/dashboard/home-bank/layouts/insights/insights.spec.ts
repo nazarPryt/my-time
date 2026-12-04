@@ -1,4 +1,5 @@
 import type { BankTransaction } from '@my-time/contracts'
+import { pickDay } from '../../../../support/date-picker'
 import { expect, test } from '../../home-bank.fixtures'
 import {
 	API_BANK_SUMMARY,
@@ -28,6 +29,7 @@ const DINNER: BankTransaction = {
 	occurredOn: '2026-11-21',
 	note: 'dinner',
 	source: 'web',
+	subscriptionId: null,
 	createdAt: '2026-11-21T20:00:00.000Z',
 }
 const NOVEMBER = [MOCK_SALARY_PAYMENT, MOCK_WEEKLY_SHOP, DINNER]
@@ -240,10 +242,10 @@ test.describe('Month Insights: adding, editing and deleting', () => {
 			'true',
 		)
 		await expect(insights.pickDay).toHaveAttribute('aria-pressed', 'true')
-		await expect(insights.date).toHaveValue('2026-11-24')
+		await expect(insights.pickDay).toHaveAttribute('data-value', '2026-11-24')
 
 		await insights.amount.fill('14')
-		await insights.date.fill('2026-11-20')
+		await pickDay(page, insights.pickDay, '2026-11-20')
 		const request = page.waitForRequest(isWrite('PATCH'))
 		await insights.submit.click()
 

@@ -8,7 +8,7 @@ import { homeBankMutations } from '../api/mutations'
 import { homeBankQueries } from '../api/queries'
 
 /** Balances and month totals changed; `onSuccess` returns this, so the mutation stays pending until they're on screen. */
-function invalidateMoney(queryClient: QueryClient) {
+export function invalidateMoney(queryClient: QueryClient) {
 	// Months off screen are dropped, not refetched: going back loads them fresh, and a save never waits for them.
 	queryClient.removeQueries({
 		queryKey: homeBankKeys.allMonths,

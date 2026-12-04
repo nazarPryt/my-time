@@ -8,6 +8,10 @@ export const ERRORS = {
 	saveCategory: 'Could not add the category. Try again.',
 	saveTransaction: 'Could not save the transaction. Try again.',
 	deleteTransaction: 'Could not delete the transaction. Try again.',
+	subscriptions: 'Could not load your subscriptions. Try again.',
+	saveSubscription: 'Could not save the subscription. Try again.',
+	cancelSubscription: 'Could not cancel the subscription. Try again.',
+	deleteSubscription: 'Could not delete the subscription. Try again.',
 	telegramLink: 'Could not start the Telegram connection. Try again.',
 	telegramDisconnect: 'Could not disconnect Telegram. Try again.',
 } as const

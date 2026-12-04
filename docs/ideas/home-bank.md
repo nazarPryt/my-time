@@ -56,6 +56,8 @@ This section overrides everything below. Anything not listed here belongs in
 4. Transfers between own accounts.
 5. AI parsing of free-text messages.
 6. Budgets and goals, CSV import and export, multi-currency totals.
+7. Subscriptions (repeating bills): see
+   [home-bank-subscriptions.md](home-bank-subscriptions.md).
 
 ## Decisions (2026-11-25)
 

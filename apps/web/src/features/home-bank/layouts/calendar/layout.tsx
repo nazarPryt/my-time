@@ -1,9 +1,13 @@
 import type { BankTransaction } from '@my-time/contracts'
 import { useRef } from 'react'
+import { useSubscriptions } from '../../model/use-subscriptions'
 import { HOME_BANK_TEST_IDS as T } from '../../test-ids'
+import { SubscriptionDialogs } from '../../ui/subscription-dialogs'
 import type { HomeBankLayoutProps } from '../layout-contract'
+import { billsByDay } from './lib/bill-days'
 import { useCalendarView } from './model/use-calendar-view'
 import { CALENDAR_TEST_IDS as C } from './test-ids'
+import { BillsAgenda } from './ui/bills-agenda'
 import { CalendarAccounts } from './ui/calendar-accounts'
 import { CalendarMonth } from './ui/calendar-month'
 import { CalendarTop } from './ui/calendar-top'
@@ -23,11 +27,14 @@ function focusAmount() {
 	)
 }
 
-/** The month as a calendar tinted by spending, with the picked day's entries and a form beside it. */
+/** The month as a calendar tinted by spending and marked with bills, the picked day's entries and a form beside it, then the bills ahead. */
 export function Layout({ bank }: HomeBankLayoutProps) {
 	const view = useCalendarView(bank)
+	const subscriptions = useSubscriptions()
 
 	const panelRef = useRef<HTMLElement>(null)
+
+	const bills = billsByDay(subscriptions.active)
 
 	/** Below the grid (a phone, a narrow window) the panel scrolls into sight; beside it, it already is. */
 	function pickDay(date: string) {
@@ -66,10 +73,12 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 				</p>
 			)}
 			<div className="grid items-start gap-3.5 @4xl/cal:grid-cols-[minmax(0,1fr)_340px] @4xl/cal:gap-5 @6xl/cal:grid-cols-[minmax(0,1fr)_360px]">
-				<CalendarMonth bank={bank} view={view} onPick={pickDay} />
+				<CalendarMonth bank={bank} view={view} bills={bills} onPick={pickDay} />
 				<DayPanel ref={panelRef} bank={bank} view={view} onEdit={edit} />
 			</div>
+			<BillsAgenda subscriptions={subscriptions} onShowDay={pickDay} />
 			<CalendarAccounts accounts={bank.accounts} />
+			<SubscriptionDialogs subscriptions={subscriptions} />
 		</div>
 	)
 }

@@ -1,5 +1,10 @@
-import type { BankCategory, Currency } from '@my-time/contracts'
+import type {
+	BankCategory,
+	BankSubscription,
+	Currency,
+} from '@my-time/contracts'
 import { format, parseISO } from 'date-fns'
+import { Repeat } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import { categoryStyle } from '../../../lib/category-style'
 import { formatMoney } from '../../../lib/format-money'
@@ -17,14 +22,25 @@ interface Props {
 	currency: Currency
 	selected: boolean
 	categories: ReadonlyMap<string, BankCategory>
+	/** Subscriptions charged on this day. */
+	bills: readonly BankSubscription[]
 	onPick: (date: string) => void
 }
 
 const SHAPE =
 	'relative flex h-[54px] flex-col items-center justify-between overflow-hidden rounded-lg border border-transparent p-1 @2xl/cal:h-[92px] @2xl/cal:items-stretch @2xl/cal:rounded-[10px] @2xl/cal:px-2 @2xl/cal:py-[7px]'
 
-/** "Tuesday 24 November: spent €76.99, income +€50.00" */
-function describe(day: CalendarDay): string {
+/** "Tuesday 24 November: spent €76.99, income +€50.00; bills due: VPS" */
+function describe(
+	day: CalendarDay,
+	bills: readonly BankSubscription[],
+): string {
+	const text = describeMoney(day)
+	if (bills.length === 0) return text
+	return `${text}; bills due: ${bills.map((b) => b.name).join(', ')}`
+}
+
+function describeMoney(day: CalendarDay): string {
 	const date = format(parseISO(day.date), 'EEEE d MMMM')
 	const parts = [
 		...day.spent.map((s) => `spent ${formatMoney(s.minor, s.currency)}`),
@@ -118,12 +134,28 @@ function CategoryDots({ day, categories }: Pick<Props, 'day' | 'categories'>) {
 	)
 }
 
-/** One day of the month: its number, a tint by spending, income and category dots. */
+/** A repeat mark in the corner of a day a subscription is charged on. */
+function BillMark({ bills }: { bills: readonly BankSubscription[] }) {
+	if (bills.length === 0) return null
+
+	return (
+		<span
+			data-testid={C.dayBill}
+			aria-hidden
+			className="absolute top-0.5 left-0.5 grid size-3.5 place-items-center rounded-full bg-amber-500 text-white @2xl/cal:top-auto @2xl/cal:right-1.5 @2xl/cal:bottom-1.5 @2xl/cal:left-auto @2xl/cal:size-[18px]"
+		>
+			<Repeat className="size-2.5 @2xl/cal:size-3" />
+		</span>
+	)
+}
+
+/** One day of the month: its number, a tint by spending, income, category dots and bill marks. */
 export function DayCell({
 	day,
 	currency,
 	selected,
 	categories,
+	bills,
 	onPick,
 }: Props) {
 	if (!day.inMonth) {
@@ -145,7 +177,7 @@ export function DayCell({
 			type="button"
 			data-testid={C.day(day.date)}
 			aria-pressed={selected}
-			aria-label={describe(day)}
+			aria-label={describe(day, bills)}
 			aria-current={day.today ? 'date' : undefined}
 			onClick={() => onPick(day.date)}
 			className={cn(
@@ -178,6 +210,7 @@ export function DayCell({
 				<DayAmount day={day} currency={currency} />
 				<CategoryDots day={day} categories={categories} />
 			</span>
+			<BillMark bills={bills} />
 		</button>
 	)
 }

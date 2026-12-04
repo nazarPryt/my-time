@@ -20,6 +20,7 @@ export const CALENDAR_TEST_IDS = {
 	daySpent: `${P}-day-spent`,
 	dayIncome: `${P}-day-income`,
 	dayDot: `${P}-day-dot`,
+	dayBill: `${P}-day-bill`,
 	week: (index: number) => `${P}-week-${index}`,
 	emptyDays: `${P}-empty-days`,
 
@@ -55,4 +56,19 @@ export const CALENDAR_TEST_IDS = {
 	accountRename: `${P}-account-rename`,
 	accountDelete: `${P}-account-delete`,
 	addAccount: `${P}-add-account`,
+
+	agenda: `${P}-agenda`,
+	agendaCost: `${P}-agenda-cost`,
+	agendaLoading: `${P}-agenda-loading`,
+	agendaError: `${P}-agenda-error`,
+	agendaRetry: `${P}-agenda-retry`,
+	agendaEmpty: `${P}-agenda-empty`,
+	agendaActionError: `${P}-agenda-action-error`,
+	agendaItem: (id: string) => `${P}-agenda-item-${id}`,
+	agendaDate: `${P}-agenda-date`,
+	agendaName: `${P}-agenda-name`,
+	agendaAmount: `${P}-agenda-amount`,
+	agendaShowDay: `${P}-agenda-show-day`,
+	addBill: `${P}-add-bill`,
+	cancelledBills: `${P}-cancelled-bills`,
 } as const

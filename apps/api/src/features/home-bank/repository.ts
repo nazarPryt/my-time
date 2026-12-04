@@ -2,12 +2,31 @@ import { db } from '@db'
 import {
 	bankAccounts,
 	bankCategories,
+	bankSubscriptions,
 	bankTelegramLinks,
 	bankTransactions,
 } from '@db/schema'
 import type { BankTransactionKind, Currency } from '@my-time/contracts'
-import { and, asc, desc, eq, gt, gte, lt, ne, type SQL, sql } from 'drizzle-orm'
-import type { DbExecutor, NewBankTransactionRecord } from './types'
+import {
+	and,
+	asc,
+	desc,
+	eq,
+	gt,
+	gte,
+	isNull,
+	lt,
+	lte,
+	ne,
+	type SQL,
+	sql,
+} from 'drizzle-orm'
+import type {
+	BankSubscriptionRecord,
+	DbExecutor,
+	NewBankSubscriptionRecord,
+	NewBankTransactionRecord,
+} from './types'
 
 // Income adds to a balance, an expense subtracts from it.
 const signedAmount = sql`case when ${bankTransactions.kind} = 'income' then ${bankTransactions.amountMinor} else -${bankTransactions.amountMinor} end`
@@ -34,8 +53,8 @@ export const bankAccountsRepository = {
 			.orderBy(asc(bankAccounts.createdAt), asc(bankAccounts.id))
 	},
 
-	findById: async (userId: string, id: string) => {
-		const [account] = await db
+	findById: async (userId: string, id: string, executor: DbExecutor = db) => {
+		const [account] = await executor
 			.select()
 			.from(bankAccounts)
 			.where(and(eq(bankAccounts.id, id), eq(bankAccounts.userId, userId)))
@@ -180,6 +199,22 @@ export const bankTransactionsRepository = {
 			.returning()
 		if (!transaction) throw new Error('insert returned no row')
 		return transaction
+	},
+
+	/** A subscription's charge; null when that due date is already recorded (the unique index). */
+	createCharge: async (
+		values: NewBankTransactionRecord & {
+			subscriptionId: string
+			dueOn: string
+		},
+		executor: DbExecutor,
+	) => {
+		const [transaction] = await executor
+			.insert(bankTransactions)
+			.values(values)
+			.onConflictDoNothing()
+			.returning()
+		return transaction ?? null
 	},
 
 	update: async (
@@ -340,5 +375,124 @@ export const bankTelegramLinksRepository = {
 				.where(eq(bankTelegramLinks.userId, userId))
 			return existing.chatId
 		})
+	},
+}
+
+export const bankSubscriptionsRepository = {
+	/** The user's subscriptions with their account's currency, by next charge. */
+	listByUser: async (userId: string) => {
+		return db
+			.select({
+				subscription: bankSubscriptions,
+				currency: bankAccounts.currency,
+			})
+			.from(bankSubscriptions)
+			.innerJoin(bankAccounts, eq(bankAccounts.id, bankSubscriptions.accountId))
+			.where(eq(bankSubscriptions.userId, userId))
+			.orderBy(
+				asc(bankSubscriptions.nextDueOn),
+				asc(bankSubscriptions.name),
+				asc(bankSubscriptions.id),
+			)
+	},
+
+	findWithCurrency: async (userId: string, id: string) => {
+		const [row] = await db
+			.select({
+				subscription: bankSubscriptions,
+				currency: bankAccounts.currency,
+			})
+			.from(bankSubscriptions)
+			.innerJoin(bankAccounts, eq(bankAccounts.id, bankSubscriptions.accountId))
+			.where(
+				and(eq(bankSubscriptions.id, id), eq(bankSubscriptions.userId, userId)),
+			)
+		return row ?? null
+	},
+
+	/** Locks the row until the transaction ends, so two checks never charge the same date. */
+	lock: async (
+		executor: DbExecutor,
+		id: string,
+		userId?: string,
+	): Promise<BankSubscriptionRecord | null> => {
+		const filters: SQL[] = [eq(bankSubscriptions.id, id)]
+		if (userId) filters.push(eq(bankSubscriptions.userId, userId))
+		const [subscription] = await executor
+			.select()
+			.from(bankSubscriptions)
+			.where(and(...filters))
+			.for('update')
+		return subscription ?? null
+	},
+
+	create: async (values: NewBankSubscriptionRecord, executor: DbExecutor) => {
+		const [subscription] = await executor
+			.insert(bankSubscriptions)
+			.values(values)
+			.returning()
+		if (!subscription) throw new Error('insert returned no row')
+		return subscription
+	},
+
+	update: async (
+		id: string,
+		values: Partial<
+			Pick<
+				NewBankSubscriptionRecord,
+				| 'name'
+				| 'accountId'
+				| 'categoryId'
+				| 'amountMinor'
+				| 'unit'
+				| 'every'
+				| 'anchorOn'
+				| 'nextIndex'
+				| 'nextDueOn'
+				| 'cancelledAt'
+			>
+		>,
+		executor: DbExecutor,
+	) => {
+		const [subscription] = await executor
+			.update(bankSubscriptions)
+			.set({ ...values, updatedAt: new Date() })
+			.where(eq(bankSubscriptions.id, id))
+			.returning()
+		if (!subscription) throw new Error('update returned no row')
+		return subscription
+	},
+
+	delete: async (id: string, executor: DbExecutor) => {
+		await executor.delete(bankSubscriptions).where(eq(bankSubscriptions.id, id))
+	},
+
+	/** Active subscriptions with a charge due on or before `today`, for the hourly job. */
+	listDue: async (today: string) => {
+		return db
+			.select({ id: bankSubscriptions.id, userId: bankSubscriptions.userId })
+			.from(bankSubscriptions)
+			.where(
+				and(
+					isNull(bankSubscriptions.cancelledAt),
+					lte(bankSubscriptions.nextDueOn, today),
+				),
+			)
+			.orderBy(asc(bankSubscriptions.userId), asc(bankSubscriptions.nextDueOn))
+	},
+
+	/** Cancelled ones included: they still point at the account. */
+	countByAccount: async (
+		userId: string,
+		accountId: string,
+		executor: DbExecutor = db,
+	) => {
+		return executor.$count(
+			bankSubscriptions,
+			and(
+				eq(bankSubscriptions.userId, userId),
+				eq(bankSubscriptions.accountId, accountId),
+			),
+		)
 	},
 }

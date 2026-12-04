@@ -62,6 +62,7 @@ function tx(
 		occurredOn: '2026-11-20',
 		note: null,
 		source: 'web',
+		subscriptionId: null,
 		createdAt: '2026-11-20T09:00:00.000Z',
 	}
 }

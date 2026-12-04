@@ -56,6 +56,26 @@ export function formatDraft(
 	return `${sign} ${formatMoney(amountMinor, account.currency)} · ${category.name} · ${account.name} · ${day}`
 }
 
+/** One recorded subscription charge: "➖ VPS · 5.00 EUR · Main card · 3 Jan". */
+export function formatSubscriptionCharge(
+	name: string,
+	amountMinor: number,
+	account: Pick<BankAccount, 'name' | 'currency'>,
+	occurredOn: string,
+): string {
+	const day = format(parseISO(occurredOn), 'd MMM')
+	return `➖ ${name} · ${formatMoney(amountMinor, account.currency)} · ${account.name} · ${day}`
+}
+
+/** One message per check, however many bills it recorded. */
+export function formatSubscriptionCharges(lines: string[]): string {
+	const title =
+		lines.length === 1
+			? '🔁 Subscription recorded:'
+			: `🔁 ${lines.length} subscription charges recorded:`
+	return [title, ...lines].join('\n')
+}
+
 export function formatSaved(draftLine: string, account: BankAccount): string {
 	return `✅ Saved\n${draftLine}\n${account.name} balance: ${formatMoney(account.balanceMinor, account.currency)}`
 }

@@ -5,10 +5,13 @@ import {
 	BankCategorySchema,
 	BankIdParamsSchema,
 	BankMonthSummarySchema,
+	BankSubscriptionOverviewSchema,
+	BankSubscriptionSchema,
 	BankTransactionListSchema,
 	BankTransactionSchema,
 	CreateBankAccountRequestSchema,
 	CreateBankCategoryRequestSchema,
+	CreateBankSubscriptionRequestSchema,
 	CreateBankTransactionRequestSchema,
 	HOME_BANK_ERRORS,
 	HOME_BANK_ROUTES,
@@ -18,6 +21,7 @@ import {
 	HomeBankTelegramStatusSchema,
 	MonthQuerySchema,
 	UpdateBankAccountRequestSchema,
+	UpdateBankSubscriptionRequestSchema,
 	UpdateBankTransactionRequestSchema,
 } from '@my-time/contracts'
 import { featureMacro } from '@shared/feature-flags'
@@ -29,6 +33,7 @@ import {
 	bankTelegramService,
 	bankTransactionsService,
 } from './service'
+import { bankSubscriptionsService } from './subscription-service'
 import {
 	handleHomeBankWebhook,
 	sendHomeBankDisconnectedNotice,
@@ -37,6 +42,12 @@ import {
 const REFERENCE_ERRORS = {
 	'invalid-account': HOME_BANK_ERRORS.INVALID_ACCOUNT,
 	'invalid-category': HOME_BANK_ERRORS.INVALID_CATEGORY,
+} as const
+
+const SUBSCRIPTION_ERRORS = {
+	...REFERENCE_ERRORS,
+	'next-due-in-past': HOME_BANK_ERRORS.NEXT_DUE_IN_PAST,
+	'amount-required': HOME_BANK_ERRORS.SUBSCRIPTION_AMOUNT_REQUIRED,
 } as const
 
 // Every route answers 404 while the home-bank flag is off for the user.
@@ -98,6 +109,11 @@ export const homeBankPlugin = new Elysia({ prefix: HOME_BANK_ROUTES.prefix })
 						return status('Not Found', HOME_BANK_ERRORS.ACCOUNT_NOT_FOUND)
 					if (result.status === 'not-empty')
 						return status('Conflict', HOME_BANK_ERRORS.ACCOUNT_NOT_EMPTY)
+					if (result.status === 'has-subscriptions')
+						return status(
+							'Conflict',
+							HOME_BANK_ERRORS.ACCOUNT_HAS_SUBSCRIPTIONS,
+						)
 					set.status = 'No Content'
 				},
 				{
@@ -190,6 +206,82 @@ export const homeBankPlugin = new Elysia({ prefix: HOME_BANK_ROUTES.prefix })
 				{
 					query: MonthQuerySchema,
 					response: { 200: BankMonthSummarySchema },
+				},
+			)
+			.get(
+				HOME_BANK_ROUTES.subscriptions,
+				({ userId }) => bankSubscriptionsService.list(userId),
+				{ response: { 200: BankSubscriptionOverviewSchema } },
+			)
+			.post(
+				HOME_BANK_ROUTES.subscriptions,
+				async ({ userId, body, status }) => {
+					const result = await bankSubscriptionsService.create(userId, body)
+					if (result.status === 'saved')
+						return status('Created', result.subscription)
+					return status('Bad Request', SUBSCRIPTION_ERRORS[result.status])
+				},
+				{
+					body: CreateBankSubscriptionRequestSchema,
+					response: { 201: BankSubscriptionSchema, 400: HomeBankErrorSchema },
+				},
+			)
+			.patch(
+				HOME_BANK_ROUTES.subscriptionById,
+				async ({ userId, params, body, status }) => {
+					const result = await bankSubscriptionsService.update(
+						userId,
+						params.id,
+						body,
+					)
+					if (result.status === 'saved') return result.subscription
+					if (result.status === 'not-found')
+						return status('Not Found', HOME_BANK_ERRORS.SUBSCRIPTION_NOT_FOUND)
+					return status('Bad Request', SUBSCRIPTION_ERRORS[result.status])
+				},
+				{
+					params: BankIdParamsSchema,
+					body: UpdateBankSubscriptionRequestSchema,
+					response: {
+						200: BankSubscriptionSchema,
+						400: HomeBankErrorSchema,
+						404: HomeBankNotFoundErrorSchema,
+					},
+				},
+			)
+			.post(
+				HOME_BANK_ROUTES.subscriptionCancel,
+				async ({ userId, params, status }) => {
+					const result = await bankSubscriptionsService.cancel(
+						userId,
+						params.id,
+					)
+					if (result.status === 'not-found')
+						return status('Not Found', HOME_BANK_ERRORS.SUBSCRIPTION_NOT_FOUND)
+					return result.subscription
+				},
+				{
+					params: BankIdParamsSchema,
+					response: {
+						200: BankSubscriptionSchema,
+						404: HomeBankNotFoundErrorSchema,
+					},
+				},
+			)
+			.delete(
+				HOME_BANK_ROUTES.subscriptionById,
+				async ({ userId, params, set, status }) => {
+					const result = await bankSubscriptionsService.remove(
+						userId,
+						params.id,
+					)
+					if (result.status === 'not-found')
+						return status('Not Found', HOME_BANK_ERRORS.SUBSCRIPTION_NOT_FOUND)
+					set.status = 'No Content'
+				},
+				{
+					params: BankIdParamsSchema,
+					response: { 404: HomeBankNotFoundErrorSchema },
 				},
 			)
 			.get(

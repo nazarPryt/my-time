@@ -63,6 +63,32 @@ export const HOME_BANK_TEST_IDS = {
 	telegramDisconnect: 'home-bank-telegram-disconnect',
 	telegramError: 'home-bank-telegram-error',
 
+	/** The add/edit/restart dialog shared by every layout; each layout has its own ids for its section. */
+	subscriptionDialog: 'home-bank-subscription-dialog',
+	subscriptionMenu: {
+		trigger: 'home-bank-subscription-menu',
+		edit: 'home-bank-subscription-menu-edit',
+		cancel: 'home-bank-subscription-menu-cancel',
+		restart: 'home-bank-subscription-menu-restart',
+		delete: 'home-bank-subscription-menu-delete',
+	},
+	subscriptionForm: {
+		name: 'home-bank-subscription-form-name',
+		amount: 'home-bank-subscription-form-amount',
+		currency: 'home-bank-subscription-form-currency',
+		account: 'home-bank-subscription-form-account',
+		accountOption: (id: string) => `home-bank-subscription-form-account-${id}`,
+		category: 'home-bank-subscription-form-category',
+		categoryOption: (id: string) =>
+			`home-bank-subscription-form-category-${id}`,
+		every: 'home-bank-subscription-form-every',
+		unit: 'home-bank-subscription-form-unit',
+		unitOption: (unit: string) => `home-bank-subscription-form-unit-${unit}`,
+		nextDueOn: 'home-bank-subscription-form-next-due',
+		submit: 'home-bank-subscription-form-submit',
+		error: 'home-bank-subscription-form-error',
+	},
+
 	transactionDialog: 'home-bank-transaction-dialog',
 	transactionForm: {
 		expense: 'home-bank-kind-expense',
