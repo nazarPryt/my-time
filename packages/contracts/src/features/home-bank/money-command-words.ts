@@ -1,8 +1,7 @@
 import { MAX_AMOUNT_MINOR, parseAmountToMinor } from './money'
 
-// Matching rules shared by the bot's parseMoneyCommand and the web's
-// readMoneyLine, so both read names the same way. Not exported from the
-// package: callers use those two functions.
+// How parseMoneyCommand matches amounts and category/account names. Not
+// exported from the package: callers use parseMoneyCommand.
 
 type Named = { id: string; name: string }
 

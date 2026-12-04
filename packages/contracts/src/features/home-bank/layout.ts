@@ -13,7 +13,6 @@ export const HOME_BANK_LAYOUTS = [
 	'insights',
 	'wallet',
 	'calendar',
-	'command',
 ] as const
 
 export const HomeBankLayoutSchema = z.enum(HOME_BANK_LAYOUTS)

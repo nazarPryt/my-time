@@ -5,8 +5,7 @@ import {
 	words,
 } from './money-command-words'
 
-// The Telegram bot's /in and /out. The web's command bar reads the same
-// lines with readMoneyLine (money-line.ts), which accepts more.
+// The Telegram bot's /in and /out.
 
 type Named = { id: string; name: string }
 
