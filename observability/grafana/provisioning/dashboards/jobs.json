@@ -84,7 +84,7 @@
 		{
 			"type": "stat",
 			"title": "Time since last success",
-			"description": "How long ago each background job last finished successfully. Right after an API restart this resets to the restart time, so it never looks stale only because of a deploy. permesso.scheduled-checks runs hourly: amber after 2 h, red after 3 h. auth.purge-expired-refresh-tokens runs weekly (Sunday 03:00): amber after 7.5 days, red after 8 days.",
+			"description": "How long ago each background job last finished successfully. Right after an API restart this resets to the restart time, so it never looks stale only because of a deploy. permesso.scheduled-checks and home-bank.record-subscriptions run hourly: amber after 2 h, red after 3 h. auth.purge-expired-refresh-tokens runs weekly (Sunday 03:00): amber after 7.5 days, red after 8 days.",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "prometheus"
@@ -254,7 +254,7 @@
 		{
 			"type": "stat",
 			"title": "Job runs",
-			"description": "Total runs (success + failure) per job in the selected range. In 24 h expect about 24 permesso.scheduled-checks runs; 0 means the scheduler is not running.",
+			"description": "Total runs (success + failure) per job in the selected range. In 24 h expect about 24 runs each of permesso.scheduled-checks and home-bank.record-subscriptions; 0 means the scheduler is not running.",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "prometheus"

@@ -134,21 +134,23 @@ A 4xx response is **not** an error: it's visible on the access line through
 | `Telegram bot update failed` | error | `bot`, `err` (a Home Bank command handler threw) |
 | `failed to authenticate Telegram bot — check HOME_BANK_TELEGRAM_BOT_TOKEN` | error | `bot`, `err` (getMe failed; the Home Bank bot stays off) |
 | `Telegram bot failed to start` | error | `bot`, `err` (the Home Bank bot starts in the background, after the API listens) |
-| `failed to send Home Bank Telegram message` | warn | `bot`, `err` (the disconnect notice; disconnecting still succeeded) |
+| `failed to send Home Bank Telegram message` | warn | `bot`, `err`, `userId?` (the disconnect notice or a subscription summary; disconnecting or recording still succeeded) |
 | `failed to send Telegram notification` | error | `userId`, `err` |
 | `feature flag provider started`        | info  | `provider` (`unleash` \| `memory`), `synchronized?` (unleash: first sync finished within 5s) |
 | `feature flags updated`                | info  | `provider`, `source` (`poll`) |
 | `feature flag provider unreachable`    | error | `provider`, `err` — logged once per outage, not per failed poll |
 | `feature flag provider recovered`      | info  | `provider` |
 | `unknown flag in FEATURE_FLAGS_ENABLED` | warn | `flag` |
-| `Telegram chat blocked the bot — disconnecting user` | warn | `userId`, `chatId` |
+| `Telegram chat blocked the bot — disconnecting user` | warn | `userId`, `chatId`, `bot?` (`home-bank` for the Home Bank bot; Permesso's has none) |
 | `client error reported`                | warn  | `source` (`web` \| `extension`), `message`, `stack?`, `url?`, `appVersion?`, `userAgent?`, `userId?` |
 | `site blocked` / `site removed`        | info  | `userId`, `domain`/`id` |
 | `bank account created`                 | info  | `userId`, `accountId`, `currency` |
 | `bank account renamed` / `bank account deleted` | info | `userId`, `accountId` |
 | `bank categories seeded`               | info  | `userId`, `count` (the starter set, with the first account) |
 | `bank category created`                | info  | `userId`, `categoryId`, `kind` (`income` \| `expense`) |
-| `bank transaction created` / `updated` / `deleted` | info | `userId`, `transactionId`, `accountId`, `kind`, `source` (`web` \| `telegram`) |
+| `bank transaction created` / `updated` / `deleted` | info | `userId`, `transactionId`, `accountId`, `kind`, `source` (`web` \| `telegram` \| `subscription`) |
+| `bank subscription created` / `updated` / `cancelled` / `deleted` | info | `userId`, `subscriptionId`, `accountId` |
+| `bank subscription charge failed` | error | `userId`, `subscriptionId`, `err` (the hourly job carries on with the others, then fails the run) |
 | `bank telegram connected` / `bank telegram disconnected` | info | `userId` |
 | `telegram bank command handled` | info | `userId`, `command` (`in` \| `out` \| `balance`), `result` (`saved` \| `cancelled` \| `invalid` \| `shown`) |
 | `telegram bank command rejected` | warn | `chatId`, `reason` (`not-linked` \| `flag-off`) |
@@ -200,14 +202,16 @@ name. Everything else from the api (and `up{job="api"}`) has `job="api"`.
 | `client_errors_total` | counter | `source` | |
 | `feature_flag_provider_up` | gauge | `provider` (`unleash`\|`memory`) | 1 = reachable; 0 = flags keep their last known state (off before the first sync). Only the running provider has a series |
 | `feature_flag_updates_total` | counter | `provider`, `source` (`poll`) | flag definition changes received |
-| `bank_transactions_total` | counter | `action` (`created`\|`updated`\|`deleted`), `kind` (`income`\|`expense`), `source` (`web`\|`telegram`) | Home Bank; every combination starts at 0 |
+| `bank_transactions_total` | counter | `action` (`created`\|`updated`\|`deleted`), `kind` (`income`\|`expense`), `source` (`web`\|`telegram`\|`subscription`) | Home Bank; every combination starts at 0. `subscription` = charges the server recorded for a subscription |
 | `app_info` | gauge (1) | `version` | |
 | `process_*`, `nodejs_*` | | | prom-client default metrics (memory, CPU, event-loop lag, handles) |
 
 `route` is the route pattern or `unmatched`, never a raw path.
 
 Job names: `auth.purge-expired-refresh-tokens` (weekly, Sunday 03:00),
-`permesso.scheduled-checks` (hourly).
+`permesso.scheduled-checks` (hourly), `home-bank.record-subscriptions`
+(hourly; its `job finished` line carries `due`, `recorded`, `skipped` (flag
+off) and `failed`).
 
 ### Infrastructure (collected by Alloy)
 
@@ -269,6 +273,7 @@ all three.
 | Feature flag provider down | `min(feature_flag_provider_up{job="api"}) < 1` | 10m | ok (no api = API down fires) |
 | Scheduled job failed | `increase(job_runs_total{result="failure"}[1h]) > 0`, per `job` | — | ok |
 | Permesso scheduled checks stale | last success of `permesso.scheduled-checks` > 2h ago | — | ok |
+| Home Bank subscriptions stale | last success of `home-bank.record-subscriptions` > 2h ago | — | ok |
 | Refresh-token purge stale | last success of `auth.purge-expired-refresh-tokens` > 8 days ago | — | ok |
 | Permesso checks failing | failure ratio > 50% over 6h, only with ≥ 4 checks | — | ok |
 | Postgres down | `max(pg_up) < 1` | 2m | **alerting** |

@@ -311,6 +311,36 @@ groups:
           description: 'Last success: {{ with $values.A }}{{ humanizeDuration .Value }}{{ end }} ago (runs hourly).'
           runbook: 'Logs explorer: {service="api"} | json | job="permesso.scheduled-checks".'
         isPaused: false
+      - uid: my-time-job-stale-home-bank-subscriptions
+        title: 'Home Bank subscriptions stale'
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: 'time() - max(job_last_success_timestamp_seconds{job="home-bank.record-subscriptions"})'
+              instant: true
+              range: false
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [7200] }
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'home-bank.record-subscriptions has not succeeded for over 2 hours.'
+          description: 'Last success: {{ with $values.A }}{{ humanizeDuration .Value }}{{ end }} ago (runs hourly).'
+          runbook: 'Logs explorer: {service="api"} | json | job="home-bank.record-subscriptions".'
+        isPaused: false
       - uid: my-time-job-stale-token-purge
         title: 'Refresh-token purge stale'
         condition: C
