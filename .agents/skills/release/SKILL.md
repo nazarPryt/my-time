@@ -55,7 +55,7 @@ Edit only the new entry, keeping `version` and `date`.
 
 ## 4. Verify and commit
 
-1. `bun run check` (formats the data file), `bun --filter contracts test`.
+1. `bun run lint:fix` (formats the data file), `bun --filter contracts test`.
 2. `bun run release:check origin/main` (after `git fetch origin main --tags`).
 3. Show the user the final entry and wait for approval or edits.
 4. Commit `package.json` and the notes file as `chore(release): v<version>`.

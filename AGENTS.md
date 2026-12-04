@@ -28,8 +28,8 @@ bun run gnome-player:build         # GNOME "Player Controls" MPRIS extension
 bun run gnome-player:install       # Package + install it into the user's GNOME extensions
 
 # Linting / formatting (Biome)
-bun run lint             # Check only
-bun run check            # Check + auto-fix + format
+bun run lint:check       # Check only
+bun run lint:fix         # Check + auto-fix + format
 
 # API database
 bun --filter api db:generate   # Generate Drizzle migration files
@@ -157,6 +157,15 @@ One style guide for the whole monorepo (api, web, extension, mobile, desktop,
 packages, contracts, scripts). App-level `AGENTS.md` files may add rules but
 must not contradict these.
 
+### Formatting settings — `biome.jsonc` only
+
+- Every formatting value (indentation, line width, line endings, quotes,
+  semicolons) and lint rule lives in the root `biome.jsonc`. There is no
+  `.editorconfig`; don't add one (`useEditorconfig` is off).
+- `.vscode/settings.json` only picks Biome as the formatter and turns on
+  format-on-save; the Biome extension then formats from `biome.jsonc`. Never set
+  `tabSize`, `insertSpaces`, `eol` or similar there.
+
 ### File and folder naming — kebab-case
 
 - Every source file (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`) and every
@@ -196,7 +205,7 @@ must not contradict these.
   (`VARIANTS[status]`); a value from several conditions is a small helper
   function with early returns.
 - Nested ternaries are never allowed: Biome's `style/noNestedTernary`
-  (root `biome.jsonc`) fails `lint`/CI. Biome doesn't read Vue `<template>`
+  (root `biome.jsonc`) fails `lint:check`/CI. Biome doesn't read Vue `<template>`
   blocks; follow the same rule there by hand.
 
 ### React component and hook bodies — fixed order, groups apart
@@ -333,7 +342,7 @@ optional. Extension download filenames are fixed constants in `contracts`.
 **Architecture: Feature-Sliced Design (FSD).** `src/` is organised into layers, and
 **imports may only point down the stack** — never upward, never sideways between
 slices of the same layer. Boundaries are enforced by Biome (`noRestrictedImports`
-overrides in `biome.jsonc`), so violations fail `lint`/CI.
+overrides in `biome.jsonc`), so violations fail `lint:check`/CI.
 
 ```
 app       src/app/     routing, providers, layout wiring (e.g. app/ui/dashboard-shell/)
