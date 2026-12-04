@@ -1,5 +1,6 @@
 import { type BankAccount, HOME_BANK_ERRORS } from '@my-time/contracts'
 import type { Request } from '@playwright/test'
+import { pickDay } from '../../../../support/date-picker'
 import {
 	API_BANK_ACCOUNT_BY_ID,
 	API_BANK_TRANSACTION_BY_ID,
@@ -185,12 +186,15 @@ test.describe('Wallet: entries on a computer', () => {
 			'true',
 		)
 		await expect(walletPage.drawerNote).toHaveValue('weekly shop')
-		await expect(walletPage.drawerDate).toHaveValue(MOCK_WEEKLY_SHOP.occurredOn)
+		await expect(walletPage.drawerDate).toHaveAttribute(
+			'data-value',
+			MOCK_WEEKLY_SHOP.occurredOn,
+		)
 
 		for (const _ of '12.50') await page.keyboard.press('Backspace')
 		await page.keyboard.type('20')
 		await walletPage.drawerCategory(MOCK_RESTAURANTS.id).click()
-		await walletPage.drawerDate.fill('2026-11-20')
+		await pickDay(page, walletPage.drawerDate, '2026-11-20')
 		const request = page.waitForRequest(isWrite('PATCH'))
 		await walletPage.save.click()
 

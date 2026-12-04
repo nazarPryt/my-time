@@ -1,3 +1,4 @@
+import { pickDay } from '../../../../support/date-picker'
 import {
 	API_BANK_CATEGORIES,
 	MOCK_CARD,
@@ -102,8 +103,8 @@ test.describe('Quick Ledger: adding', () => {
 		await expect(ledgerPage.categoryChips).toHaveText(['Salary', 'Bonus'])
 		await ledgerPage.ledgerAmount.fill('600')
 		await ledgerPage.categoryChip(LEDGER_BONUS.id).click()
-		await ledgerPage.pickDay.fill('2026-11-03')
-		await expect(ledgerPage.pickDay.locator('..')).toContainText('Tue, 3 Nov')
+		await pickDay(page, ledgerPage.pickDay, '2026-11-03')
+		await expect(ledgerPage.pickDay).toContainText('Tue, 3 Nov')
 
 		const request = page.waitForRequest(isMethod('POST'))
 		await ledgerPage.submit.click()
@@ -198,7 +199,7 @@ test.describe('Quick Ledger: editing', () => {
 			'aria-pressed',
 			'true',
 		)
-		await expect(ledgerPage.pickDay.locator('..')).toContainText('Tue, 24 Nov')
+		await expect(ledgerPage.pickDay).toContainText('Tue, 24 Nov')
 
 		await ledgerPage.ledgerAmount.fill('70')
 		const request = page.waitForRequest(isMethod('PATCH'))

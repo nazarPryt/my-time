@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { HOME_BANK_TEST_IDS } from '@/features/home-bank/test-ids'
+import { pickDay } from '../../support/date-picker'
 
 const F = HOME_BANK_TEST_IDS.subscriptionForm
 const M = HOME_BANK_TEST_IDS.subscriptionMenu
@@ -36,14 +37,8 @@ export class SubscriptionForm {
 		return this.page.getByTestId(F.accountOption(id))
 	}
 
-	/** Opens the date picker and picks `day` ("yyyy-MM-dd"), moving months as needed. */
-	async pickDate(day: string) {
-		await this.nextDueOn.click()
-		const button = this.page.locator(`[data-day="${day}"]`)
-		const next = this.page.getByRole('button', { name: 'Next month' })
-		for (let i = 0; i < 24 && (await button.count()) === 0; i++)
-			await next.click()
-		await button.first().click()
+	pickDate(day: string) {
+		return pickDay(this.page, this.nextDueOn, day)
 	}
 
 	unitOption(unit: string) {

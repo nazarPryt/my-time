@@ -7,6 +7,7 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Controller } from 'react-hook-form'
 import { Button } from '@/shared/ui/button'
+import { DatePicker } from '@/shared/ui/date-picker'
 import { Field, FieldError, FieldLabel } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import {
@@ -16,6 +17,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/shared/ui/select'
+import { todayIso } from '../lib/month'
 import { useTransactionForm } from '../model/use-transaction-form'
 import { HOME_BANK_TEST_IDS } from '../test-ids'
 import { KindToggle } from './kind-toggle'
@@ -163,12 +165,19 @@ export function TransactionForm({
 
 				<Field data-invalid={!!errors.occurredOn}>
 					<FieldLabel htmlFor="bank-date">Date</FieldLabel>
-					<Input
-						id="bank-date"
-						type="date"
-						data-testid={T.date}
-						aria-invalid={!!errors.occurredOn}
-						{...form.register('occurredOn')}
+					<Controller
+						control={form.control}
+						name="occurredOn"
+						render={({ field }) => (
+							<DatePicker
+								id="bank-date"
+								data-testid={T.date}
+								aria-invalid={!!errors.occurredOn}
+								value={field.value}
+								onChange={field.onChange}
+								today={todayIso()}
+							/>
+						)}
 					/>
 					<FieldError errors={[errors.occurredOn]} />
 				</Field>

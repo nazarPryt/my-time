@@ -53,7 +53,6 @@ export const WALLET_TEST_IDS = {
 	newCategory: 'home-bank-wallet-new-category',
 	today: 'home-bank-wallet-today',
 	yesterday: 'home-bank-wallet-yesterday',
-	pickDate: 'home-bank-wallet-pick-date',
 	date: 'home-bank-wallet-date',
 	note: 'home-bank-wallet-note',
 	problem: 'home-bank-wallet-problem',

@@ -32,7 +32,6 @@ export class InsightsPage {
 	readonly note: Locator
 	readonly yesterday: Locator
 	readonly pickDay: Locator
-	readonly date: Locator
 	readonly submit: Locator
 	readonly deleteButton: Locator
 
@@ -62,7 +61,6 @@ export class InsightsPage {
 		this.note = page.getByTestId(I.form.note)
 		this.yesterday = page.getByTestId(I.form.yesterday)
 		this.pickDay = page.getByTestId(I.form.pickDay)
-		this.date = page.getByTestId(I.form.date)
 		this.submit = page.getByTestId(I.form.submit)
 		this.deleteButton = page.getByTestId(I.form.delete)
 	}

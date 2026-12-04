@@ -69,7 +69,6 @@ export const INSIGHTS_TEST_IDS = {
 		today: `${P}-day-today`,
 		yesterday: `${P}-day-yesterday`,
 		pickDay: `${P}-day-pick`,
-		date: `${P}-date`,
 		note: `${P}-note`,
 		submit: `${P}-submit`,
 		delete: `${P}-delete`,

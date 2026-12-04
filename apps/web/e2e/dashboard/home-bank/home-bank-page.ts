@@ -1,5 +1,6 @@
 import type { LinkProps } from '@tanstack/react-router'
 import { LoginPage } from '../../auth/login/login-page'
+import { pickDay } from '../../support/date-picker'
 import { HomeBankLocators } from './home-bank.locators'
 import { MOCK_NOW } from './home-bank.mocks'
 
@@ -77,7 +78,7 @@ export class HomeBankPage extends HomeBankLocators {
 			await this.transactionAccount.click()
 			await this.accountOption(fields.accountId).click()
 		}
-		if (fields.date) await this.date.fill(fields.date)
+		if (fields.date) await pickDay(this.page, this.date, fields.date)
 		if (fields.note !== undefined) await this.note.fill(fields.note)
 	}
 

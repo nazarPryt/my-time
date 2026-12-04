@@ -1,8 +1,7 @@
 import { format, parseISO, subDays } from 'date-fns'
 import { CalendarDays } from 'lucide-react'
-import { useState } from 'react'
 import { cn } from '@/shared/lib/cn'
-import { Input } from '@/shared/ui/input'
+import { DatePickerPopover } from '@/shared/ui/date-picker'
 import { formatDay } from '../../../lib/month'
 import { INSIGHTS_TEST_IDS as I } from '../test-ids'
 
@@ -36,61 +35,43 @@ function chipClass(selected: boolean) {
 	)
 }
 
-/** Today, Yesterday, or any day from a date field. */
 export function DayChoice({ value, today, invalid, onChange }: Props) {
-	const [picking, setPicking] = useState(false)
-
 	const yesterday = format(subDays(parseISO(today), 1), 'yyyy-MM-dd')
-	const choice = picking ? 'pick' : choiceOf(value, today, yesterday)
+	const choice = choiceOf(value, today, yesterday)
 
 	return (
-		<div className="space-y-2">
-			<div className="flex flex-wrap gap-1.5">
-				<button
-					type="button"
-					data-testid={F.today}
-					aria-pressed={choice === 'today'}
-					onClick={() => {
-						setPicking(false)
-						onChange(today)
-					}}
-					className={chipClass(choice === 'today')}
-				>
-					Today
-				</button>
-				<button
-					type="button"
-					data-testid={F.yesterday}
-					aria-pressed={choice === 'yesterday'}
-					onClick={() => {
-						setPicking(false)
-						onChange(yesterday)
-					}}
-					className={chipClass(choice === 'yesterday')}
-				>
-					Yesterday
-				</button>
+		<div className="flex flex-wrap gap-1.5">
+			<button
+				type="button"
+				data-testid={F.today}
+				aria-pressed={choice === 'today'}
+				onClick={() => onChange(today)}
+				className={chipClass(choice === 'today')}
+			>
+				Today
+			</button>
+			<button
+				type="button"
+				data-testid={F.yesterday}
+				aria-pressed={choice === 'yesterday'}
+				onClick={() => onChange(yesterday)}
+				className={chipClass(choice === 'yesterday')}
+			>
+				Yesterday
+			</button>
+			<DatePickerPopover value={value} onChange={onChange} today={today}>
 				<button
 					type="button"
 					data-testid={F.pickDay}
+					data-value={value}
 					aria-pressed={choice === 'pick'}
-					onClick={() => setPicking(true)}
+					aria-invalid={invalid}
 					className={chipClass(choice === 'pick')}
 				>
 					<CalendarDays className="size-3.5" />
 					{choice === 'pick' && value ? formatDay(value) : 'Pick a day'}
 				</button>
-			</div>
-			{choice === 'pick' && (
-				<Input
-					type="date"
-					data-testid={F.date}
-					aria-label="Day"
-					aria-invalid={invalid}
-					value={value}
-					onChange={(event) => onChange(event.target.value)}
-				/>
-			)}
+			</DatePickerPopover>
 		</div>
 	)
 }
