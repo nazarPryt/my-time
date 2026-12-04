@@ -1,3 +1,4 @@
+import { HOME_BANK_TEST_IDS } from '@/features/home-bank/test-ids'
 import { mockFeatureFlags } from '../../../../support/feature-flags.mocks'
 import { mockUserSettings } from '../../../../support/user-settings.mocks'
 import { mockSettingsNavigation } from '../../../settings/settings.mocks'
@@ -16,7 +17,7 @@ test('picking Month Insights in Settings shows it on Home Bank', async ({
 	const settings = new SettingsPage(page)
 	await settings.goto()
 
-	await settings.homeBankLayout('insights').check({ force: true })
+	await page.getByTestId(HOME_BANK_TEST_IDS.layoutOption('insights')).click()
 	await expect(settings.homeBankLayout('insights')).toBeChecked()
 	await expect.poll(() => patches.length).toBe(1)
 	expect(patches[0]?.postDataJSON()).toEqual({
