@@ -1,18 +1,22 @@
 import { db } from '@db'
-import type {
-	BankSubscription,
-	BankSubscriptionMonthlyCost,
-	BankSubscriptionOverview,
-	CreateBankSubscriptionRequest,
-	Currency,
-	UpdateBankSubscriptionRequest,
+import {
+	BANK_SUBSCRIPTION_UPCOMING_MAX,
+	type BankSubscription,
+	type BankSubscriptionMonthlyCost,
+	type BankSubscriptionOverview,
+	type CreateBankSubscriptionRequest,
+	type Currency,
+	type UpdateBankSubscriptionRequest,
 } from '@my-time/contracts'
 import { logger } from '@shared/logger'
 import {
+	addDaysOn,
+	daysBetween,
 	isDueSoon,
 	monthlyCost,
 	occurrenceOn,
 	todayOn,
+	upcomingOn,
 } from './lib/subscription-schedule'
 import {
 	bankAccountsRepository,
@@ -35,6 +39,7 @@ import type {
 
 /** Charges recorded for one subscription in one call; a long catch-up continues on the next run. */
 const MAX_CHARGES_PER_CHECK = 1000
+const UPCOMING_DAYS = 366
 
 type SubscriptionEvent = 'created' | 'updated' | 'cancelled' | 'deleted'
 
@@ -88,6 +93,17 @@ function toSubscriptionResponse(
 		nextDueOn: record.nextDueOn,
 		active,
 		dueSoon: active && isDueSoon(record.nextDueOn, today),
+		daysUntilDue: active ? daysBetween(today, record.nextDueOn) : null,
+		upcomingDueOn: active
+			? upcomingOn(
+					record.anchorOn,
+					record,
+					record.nextIndex,
+					addDaysOn(today, UPCOMING_DAYS),
+					BANK_SUBSCRIPTION_UPCOMING_MAX,
+				)
+			: [],
+		monthlyCostMinor: Math.round(monthlyCost(record.amountMinor, record)),
 		cancelledAt: record.cancelledAt?.toISOString() ?? null,
 		createdAt: record.createdAt.toISOString(),
 	}

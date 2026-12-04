@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'bun:test'
 import type { BankSubscriptionUnit } from '@my-time/contracts'
 import {
+	daysBetween,
 	isDueSoon,
 	monthlyCost,
 	occurrenceOn,
+	upcomingOn,
 } from '../lib/subscription-schedule'
 
 function occurrences(
@@ -87,5 +89,32 @@ describe('isDueSoon', () => {
 		expect(isDueSoon('2026-12-04', '2026-12-04')).toBe(true)
 		expect(isDueSoon('2026-12-11', '2026-12-04')).toBe(true)
 		expect(isDueSoon('2026-12-12', '2026-12-04')).toBe(false)
+	})
+})
+
+describe('upcomingOn', () => {
+	it('lists charges from the next one up to the limit date', () => {
+		expect(
+			upcomingOn(
+				'2027-01-31',
+				{ unit: 'month', every: 1 },
+				1,
+				'2027-04-30',
+				60,
+			),
+		).toEqual(['2027-02-28', '2027-03-31', '2027-04-30'])
+	})
+
+	it('stops at the maximum count', () => {
+		expect(
+			upcomingOn('2027-01-01', { unit: 'day', every: 1 }, 0, '2028-01-01', 3),
+		).toEqual(['2027-01-01', '2027-01-02', '2027-01-03'])
+	})
+})
+
+describe('daysBetween', () => {
+	it('counts calendar days, 0 for today', () => {
+		expect(daysBetween('2026-12-04', '2026-12-04')).toBe(0)
+		expect(daysBetween('2026-12-04', '2027-01-03')).toBe(30)
 	})
 })

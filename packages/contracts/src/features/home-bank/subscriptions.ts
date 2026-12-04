@@ -12,6 +12,9 @@ export type BankSubscriptionUnit = z.infer<typeof BankSubscriptionUnitSchema>
 export const BANK_SUBSCRIPTION_EVERY_MAX: Record<BankSubscriptionUnit, number> =
 	{ day: 3650, week: 520, month: 120, year: 10 }
 
+/** How many upcoming charges a subscription lists. */
+export const BANK_SUBSCRIPTION_UPCOMING_MAX = 60
+
 /** Same limit as a transaction note: the name becomes the note of each charge. */
 export const BANK_SUBSCRIPTION_NAME_MAX = BANK_TRANSACTION_NOTE_MAX
 
@@ -43,6 +46,15 @@ export const BankSubscriptionSchema = z.object({
 	active: z.boolean(),
 	/** Active and charged within the next 7 days (server timezone). */
 	dueSoon: z.boolean(),
+	/** Days from today to the next charge (0 = today); null when cancelled. */
+	daysUntilDue: z.number().int().nullable(),
+	/**
+	 * The next charges, `nextDueOn` first, up to a year ahead (at most
+	 * BANK_SUBSCRIPTION_UPCOMING_MAX); empty when cancelled.
+	 */
+	upcomingDueOn: z.array(z.iso.date()),
+	/** What it costs per month on average, rounded for display; the totals round once. */
+	monthlyCostMinor: z.number().int(),
 	cancelledAt: z.string().nullable(),
 	createdAt: z.string(),
 })

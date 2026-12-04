@@ -4,6 +4,7 @@ import {
 	addMonths,
 	addWeeks,
 	addYears,
+	differenceInCalendarDays,
 	format,
 	parseISO,
 } from 'date-fns'
@@ -51,6 +52,28 @@ export function occurrenceOn(
 ): string {
 	const add = ADD[schedule.unit]
 	return format(add(parseISO(anchorOn), index * schedule.every), DATE)
+}
+
+/** Whole days from `today` to `day`; 0 when it is today. */
+export function daysBetween(today: string, day: string): number {
+	return differenceInCalendarDays(parseISO(day), parseISO(today))
+}
+
+/** Up to `max` charges from occurrence `fromIndex` on, until `untilOn` (inclusive). */
+export function upcomingOn(
+	anchorOn: string,
+	schedule: SubscriptionSchedule,
+	fromIndex: number,
+	untilOn: string,
+	max: number,
+): string[] {
+	const days: string[] = []
+	for (let k = fromIndex; days.length < max; k++) {
+		const day = occurrenceOn(anchorOn, schedule, k)
+		if (day > untilOn) break
+		days.push(day)
+	}
+	return days
 }
 
 /** Active and charged within the next 7 days, today included. */

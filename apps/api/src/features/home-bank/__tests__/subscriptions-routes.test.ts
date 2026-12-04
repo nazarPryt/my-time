@@ -94,8 +94,14 @@ describe('POST /home-bank/subscriptions', () => {
 			nextDueOn: day(3),
 			active: true,
 			dueSoon: true,
+			daysUntilDue: 3,
+			monthlyCostMinor: 500,
 			cancelledAt: null,
 		})
+		expect(subscription.upcomingDueOn.slice(0, 1)).toEqual([day(3)])
+		// A year ahead of today: twelve or thirteen monthly charges, by month lengths.
+		expect(subscription.upcomingDueOn.length).toBeGreaterThanOrEqual(12)
+		expect(subscription.upcomingDueOn.at(-1)! <= day(366)).toBe(true)
 		expect(await transactionsOf(user, day(3).slice(0, 7))).toEqual([])
 	})
 
@@ -336,7 +342,12 @@ describe('cancel and restart', () => {
 		const { data: cancelled } = await one.cancel.post(undefined, {
 			headers: user.headers,
 		})
-		expect(cancelled).toMatchObject({ active: false, dueSoon: false })
+		expect(cancelled).toMatchObject({
+			active: false,
+			dueSoon: false,
+			daysUntilDue: null,
+			upcomingDueOn: [],
+		})
 		expect((await overview(user)).monthlyCost).toEqual([])
 
 		const { data: restarted } = await one.patch(
