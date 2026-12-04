@@ -1,6 +1,7 @@
 import {
 	HOME_BANK_TEST_IDS,
 	HomeBankLayoutSwitcher,
+	HomeBankSubscriptionsButton,
 	HomeBankTelegramBadge,
 	HomeBankWidget,
 } from '@/features/home-bank'
@@ -21,7 +22,8 @@ export function HomeBankPage() {
 		<HomeBankLayout
 			testId={HOME_BANK_TEST_IDS.page}
 			actions={
-				<div className="flex items-center gap-2">
+				<div className="flex min-w-0 items-center gap-2">
+					<HomeBankSubscriptionsButton />
 					<HomeBankTelegramBadge />
 					{layout && (
 						<HomeBankLayoutSwitcher

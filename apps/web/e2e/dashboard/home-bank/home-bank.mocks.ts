@@ -3,6 +3,7 @@ import {
 	type BankAccount,
 	type BankCategory,
 	type BankMonthSummary,
+	type BankSubscriptionOverview,
 	type BankTransaction,
 	HOME_BANK_ROUTES,
 	type HomeBankTelegramStatus,
@@ -21,6 +22,9 @@ export const API_BANK_TRANSACTIONS = `**${base}${HOME_BANK_ROUTES.transactions}`
 export const API_BANK_TRANSACTIONS_OF_MONTH = `**${base}${HOME_BANK_ROUTES.transactions}?*`
 export const API_BANK_TRANSACTION_BY_ID = `**${base}${HOME_BANK_ROUTES.transactions}/*`
 export const API_BANK_SUMMARY = `**${base}${HOME_BANK_ROUTES.summary}?*`
+export const API_BANK_SUBSCRIPTIONS = `**${base}${HOME_BANK_ROUTES.subscriptions}`
+export const API_BANK_SUBSCRIPTION_BY_ID = `**${base}${HOME_BANK_ROUTES.subscriptions}/*`
+export const API_BANK_SUBSCRIPTION_CANCEL = `**${base}${HOME_BANK_ROUTES.subscriptions}/*/cancel`
 export const API_BANK_TELEGRAM = `**${base}${HOME_BANK_ROUTES.telegram}`
 export const API_BANK_TELEGRAM_LINK = `**${base}${HOME_BANK_ROUTES.telegramLink}`
 
@@ -115,6 +119,11 @@ export const MOCK_SUMMARY: BankMonthSummary = {
 	],
 }
 
+export const NO_SUBSCRIPTIONS: BankSubscriptionOverview = {
+	subscriptions: [],
+	monthlyCost: [],
+}
+
 export function emptySummary(month: Month): BankMonthSummary {
 	return {
 		month,
@@ -187,12 +196,14 @@ export async function mockHomeBank(
 		transactions = MOCK_TRANSACTIONS,
 		summary = MOCK_SUMMARY,
 		telegram = MOCK_TELEGRAM_OFF,
+		subscriptions = NO_SUBSCRIPTIONS,
 	}: {
 		accounts?: BankAccount[]
 		categories?: BankCategory[]
 		transactions?: BankTransaction[]
 		summary?: BankMonthSummary
 		telegram?: HomeBankTelegramStatus
+		subscriptions?: BankSubscriptionOverview
 	} = {},
 ) {
 	await mockBankResponse(page, API_BANK_ACCOUNTS, accounts)
@@ -200,6 +211,7 @@ export async function mockHomeBank(
 	await mockBankResponse(page, API_BANK_TRANSACTIONS_OF_MONTH, transactions)
 	await mockBankResponse(page, API_BANK_SUMMARY, summary)
 	await mockBankResponse(page, API_BANK_TELEGRAM, telegram)
+	await mockBankResponse(page, API_BANK_SUBSCRIPTIONS, subscriptions)
 }
 
 /** A blocked visit lands on dashboard home, so its charts need mocks too. */

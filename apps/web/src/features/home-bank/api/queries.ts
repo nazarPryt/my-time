@@ -34,6 +34,11 @@ export const homeBankQueries = {
 			queryKey: homeBankKeys.telegram,
 			request: () => bank.telegram.get(),
 		}),
+	subscriptions: () =>
+		apiQueryOptions({
+			queryKey: homeBankKeys.subscriptions,
+			request: () => bank.subscriptions.get(),
+		}),
 	month: (month: Month) =>
 		apiQueryOptions({
 			queryKey: homeBankKeys.month(month),

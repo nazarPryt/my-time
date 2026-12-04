@@ -1,7 +1,9 @@
 import type {
 	CreateBankAccountRequest,
 	CreateBankCategoryRequest,
+	CreateBankSubscriptionRequest,
 	CreateBankTransactionRequest,
+	UpdateBankSubscriptionRequest,
 } from '@my-time/contracts'
 import { api } from '@/shared/lib/api'
 import { apiMutationOptions } from '@/shared/lib/query'
@@ -10,6 +12,11 @@ const bank = api['home-bank']
 
 /** `id: null` adds a new transaction; an id updates that one. */
 type SaveTransaction = { id: string | null; body: CreateBankTransactionRequest }
+
+/** Adding sends every field; editing sends only what changed (a new date or schedule re-anchors). */
+type SaveSubscription =
+	| { id: null; body: CreateBankSubscriptionRequest }
+	| { id: string; body: UpdateBankSubscriptionRequest }
 
 export const homeBankMutations = {
 	createAccount: apiMutationOptions((body: CreateBankAccountRequest) =>
@@ -30,6 +37,17 @@ export const homeBankMutations = {
 	),
 	deleteTransaction: apiMutationOptions((id: string) =>
 		bank.transactions({ id }).delete(),
+	),
+	saveSubscription: apiMutationOptions((save: SaveSubscription) =>
+		save.id === null
+			? bank.subscriptions.post(save.body)
+			: bank.subscriptions({ id: save.id }).patch(save.body),
+	),
+	cancelSubscription: apiMutationOptions((id: string) =>
+		bank.subscriptions({ id }).cancel.post(),
+	),
+	deleteSubscription: apiMutationOptions((id: string) =>
+		bank.subscriptions({ id }).delete(),
 	),
 	createTelegramLink: apiMutationOptions(() => bank.telegram.link.post()),
 	disconnectTelegram: apiMutationOptions(() => bank.telegram.delete()),
