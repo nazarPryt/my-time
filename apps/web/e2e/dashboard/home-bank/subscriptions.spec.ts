@@ -97,12 +97,15 @@ test.describe('Home Bank subscriptions (Classic)', () => {
 		await page.getByTestId(C.addSubscription).click()
 		await expect(form.currency).toHaveText('(EUR)')
 		await expect(form.every).toHaveValue('1')
+		// A new one asks for its first charge, written out whatever the locale.
+		await expect(form.dialog.getByText('First charge on')).toBeVisible()
+		await expect(form.nextDueOn).toHaveText('Thu, 26 Nov 2026')
 		await form.name.fill('Phone')
 		await form.amount.fill('12,50')
 		await form.every.fill('4')
 		await form.unit.click()
 		await form.unitOption('week').click()
-		await form.nextDueOn.fill('2026-11-30')
+		await form.pickDate('2026-11-30')
 
 		const refreshes = Promise.all([
 			page.waitForRequest(API_BANK_ACCOUNTS),
@@ -191,7 +194,8 @@ test.describe('Home Bank subscriptions (Classic)', () => {
 
 		await form.menu(card(page, INTERNET.id), 'edit')
 		await expect(form.name).toHaveValue('Internet')
-		await expect(form.nextDueOn).toHaveValue('2026-12-03')
+		await expect(form.nextDueOn).toHaveAttribute('data-value', '2026-12-03')
+		await expect(form.dialog.getByText('Next charge on')).toBeVisible()
 		await form.amount.fill('29')
 		await form.submit.click()
 
@@ -243,7 +247,7 @@ test.describe('Home Bank subscriptions (Classic)', () => {
 
 		await form.menu(card(page, OLD_GYM.id), 'restart')
 		// Its old date has passed, so the form starts on today.
-		await expect(form.nextDueOn).toHaveValue('2026-11-26')
+		await expect(form.nextDueOn).toHaveAttribute('data-value', '2026-11-26')
 		await form.submit.click()
 
 		await expect(form.dialog).toBeHidden()

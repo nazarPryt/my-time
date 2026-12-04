@@ -5,7 +5,13 @@ import {
 } from '@my-time/contracts'
 import { Controller } from 'react-hook-form'
 import { Button } from '@/shared/ui/button'
-import { Field, FieldError, FieldLabel } from '@/shared/ui/field'
+import { DatePicker } from '@/shared/ui/date-picker'
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldLabel,
+} from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import {
 	Select,
@@ -31,6 +37,13 @@ const SUBMIT_LABELS: Record<SubscriptionFormTarget['mode'], string> = {
 	restart: 'Restart subscription',
 }
 
+/** A new subscription asks when it starts; an existing one, when it charges next. */
+const DATE_LABELS: Record<SubscriptionFormTarget['mode'], string> = {
+	add: 'First charge on',
+	edit: 'Next charge on',
+	restart: 'Next charge on',
+}
+
 type Props = {
 	target: SubscriptionFormTarget
 	accounts: BankAccount[]
@@ -51,6 +64,7 @@ export function SubscriptionForm({
 	const { errors } = form.formState
 	const every = Number(form.watch('every')) || 1
 	const expenseCategories = categories.filter((c) => c.kind === 'expense')
+	const today = todayIso()
 
 	return (
 		<form onSubmit={onSubmit} className="space-y-4" noValidate>
@@ -212,16 +226,24 @@ export function SubscriptionForm({
 
 				<Field data-invalid={!!errors.nextDueOn}>
 					<FieldLabel htmlFor="bank-subscription-next-due">
-						Next charge on
+						{DATE_LABELS[target.mode]}
 					</FieldLabel>
-					<Input
-						id="bank-subscription-next-due"
-						type="date"
-						min={todayIso()}
-						data-testid={T.nextDueOn}
-						aria-invalid={!!errors.nextDueOn}
-						{...form.register('nextDueOn')}
+					<Controller
+						control={form.control}
+						name="nextDueOn"
+						render={({ field }) => (
+							<DatePicker
+								id="bank-subscription-next-due"
+								data-testid={T.nextDueOn}
+								aria-invalid={!!errors.nextDueOn}
+								value={field.value}
+								onChange={field.onChange}
+								min={today}
+								today={today}
+							/>
+						)}
 					/>
+					<FieldDescription>Repeats from this day.</FieldDescription>
 					<FieldError errors={[errors.nextDueOn]} />
 				</Field>
 			</div>

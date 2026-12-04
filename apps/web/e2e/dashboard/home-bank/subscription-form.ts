@@ -36,6 +36,16 @@ export class SubscriptionForm {
 		return this.page.getByTestId(F.accountOption(id))
 	}
 
+	/** Opens the date picker and picks `day` ("yyyy-MM-dd"), moving months as needed. */
+	async pickDate(day: string) {
+		await this.nextDueOn.click()
+		const button = this.page.locator(`[data-day="${day}"]`)
+		const next = this.page.getByRole('button', { name: 'Next month' })
+		for (let i = 0; i < 24 && (await button.count()) === 0; i++)
+			await next.click()
+		await button.first().click()
+	}
+
 	unitOption(unit: string) {
 		return this.page.getByTestId(F.unitOption(unit))
 	}
