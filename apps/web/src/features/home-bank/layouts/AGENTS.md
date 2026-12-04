@@ -58,8 +58,15 @@ are fine).
 - `model/use-transaction-form.ts`, `ui/transaction-dialog.tsx`: the existing
   add/edit form and dialog, if a layout wants them.
 - `ui/account-dialog.tsx` (create/rename), `ui/error-with-retry.tsx`.
-  Telegram and subscriptions are not a layout's job: the page header shows
-  them for every layout (`ui/telegram-badge.tsx`, `ui/subscriptions-button.tsx`).
+  Telegram is not a layout's job: the page header shows it for every layout
+  (`ui/telegram-badge.tsx`).
+- Subscriptions: each layout shows them in its own way. `model/use-subscriptions.ts`
+  gives the data (loaded on its own; show a skeleton and a retry inside your
+  section), the monthly cost label and the actions; render
+  `ui/subscription-dialogs.tsx` once for the form and delete confirmation, and
+  `ui/subscription-menu.tsx` (or your own buttons) per item. Never calculate
+  due dates: use `nextDueOn`, `daysUntilDue`, `upcomingDueOn`, `dueSoon` and
+  `monthlyCostMinor` from the API.
 - `ui/category-icon.tsx`, `lib/category-style.ts`: each category's icon and
   colour, the same in every layout.
 - `lib/group-by-day.ts`, `lib/day-label.ts` ("Today", "Yesterday"),

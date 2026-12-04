@@ -153,26 +153,41 @@ under the old settings. Then the change applies to dates **after today**.
 
 ## Where it lives on the page
 
-**A "Subscriptions" button in the Home Bank page header**, next to the
-Telegram badge, showing "Subscriptions: X / month". It opens a dialog with:
+**Each layout shows subscriptions in its own way**, with one card or row per
+subscription, sorted by next charge date. Every version shows the name,
+amount, schedule, next charge date and account, highlights anything due
+within 7 days, has add / edit / restart / cancel / delete, keeps cancelled
+ones behind a "Cancelled (n)" toggle, and shows "≈ X / month":
 
-- the list of active subscriptions, **sorted by next charge date**, with
-  name, amount, schedule, next charge date and account; anything due within
-  7 days is highlighted;
-- add and edit in a form like the transaction dialog;
-- cancel and delete;
-- the collapsed "Cancelled" list.
+| Layout   | How subscriptions look |
+| -------- | ---------------------- |
+| Classic  | A "Subscriptions" section of cards under the accounts, with a "due in N days" badge. |
+| Ledger   | A "Subscriptions" panel of bill rows with a date stub, like a statement. |
+| Insights | "Subscriptions per month": a share bar and what each costs per month and its share. |
+| Wallet   | "Upcoming bills": a strip of swipeable passes with a countdown. |
+| Calendar | Bills marked on the days they fall due, and a "Bills ahead" timeline. |
 
-The five Home Bank layouts don't change in v1. Subscriptions load on their
-own, so they never slow down the first paint of the page. Showing a repeat
-icon on recorded bills in each layout is an optional follow-up.
+The add/edit form, the delete confirmation and the item menu are shared
+(`ui/subscription-dialogs.tsx`, `ui/subscription-menu.tsx`,
+`model/use-subscriptions.ts`); each layout only decides how they look.
+Subscriptions load on their own, so they never slow down the first paint of
+the page; a load failure shows a retry inside the section only.
+
+*Changed during implementation:* the first version was a "Subscriptions"
+button in the page header with a dialog. The maintainer asked for a card per
+subscription inside each layout instead, each layout with its own design.
+To let the web show "in 3 days", the calendar marks and per-month costs
+without calculating dates itself, each subscription in the API response
+also carries `daysUntilDue` (null when cancelled), `upcomingDueOn` (the
+next charges up to a year ahead, at most 60; empty when cancelled) and
+`monthlyCostMinor` (its own monthly cost, rounded; totals still round once).
 
 Month totals and balances need no change: recorded bills are ordinary
 transactions and appear after the normal refresh.
 
 ### Monthly cost
 
-"Subscriptions: X / month" is one total per currency (Home Bank never
+"≈ X / month" is one total per currency (Home Bank never
 converts currencies), shown as "≈":
 
 - monthly cost = amount × charges per year ÷ 12
