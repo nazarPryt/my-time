@@ -17,13 +17,14 @@ const TITLES: Record<SubscriptionFormTarget['mode'], string> = {
 	restart: 'Restart subscription',
 }
 
-/** The add/edit/restart form and the delete confirmation, the same in every layout. */
+/** The add/edit/restart form and the cancel and delete confirmations, the same in every layout. */
 export function SubscriptionDialogs({
 	subscriptions,
 }: {
 	subscriptions: Subscriptions
 }) {
 	const target = subscriptions.formTarget
+	const cancelling = subscriptions.cancelling
 	const deleting = subscriptions.deleting
 
 	return (
@@ -53,6 +54,16 @@ export function SubscriptionDialogs({
 					)}
 				</DialogContent>
 			</Dialog>
+			<ConfirmDialog
+				open={cancelling !== null}
+				onOpenChange={(open) => !open && subscriptions.closeCancel()}
+				title={`Cancel ${cancelling?.name ?? 'subscription'}?`}
+				description="It won't be charged again and moves to the cancelled list. You can restart it later."
+				confirmLabel="Cancel subscription"
+				cancelLabel="Keep it"
+				variant="destructive"
+				onConfirm={subscriptions.confirmCancel}
+			/>
 			<ConfirmDialog
 				open={deleting !== null}
 				onOpenChange={(open) => !open && subscriptions.closeDelete()}

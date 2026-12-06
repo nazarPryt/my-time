@@ -1,7 +1,7 @@
 # Idea: Home Bank subscriptions
 
-Status: reviewed and approved for implementation, 2026-12-04. Part of
-[Home Bank](home-bank.md).
+Status: implemented (v1) on 2026-12-04 and merged into `dev`; not released
+yet. Part of [Home Bank](home-bank.md).
 
 ## What it is
 
@@ -137,7 +137,7 @@ under the old settings. Then the change applies to dates **after today**.
 | --- | --- |
 | Change amount, name, account or category | Applies from the next charge. Past transactions stay as they were. |
 | Change the schedule or "Next charge on" | The new date (today or later) becomes the new anchor. No back-fill, no double charge in the same period. |
-| Cancel | No more charges. The subscription moves to a collapsed "Cancelled" list, so I can see what I stopped paying for. It can be restarted by setting a new "Next charge on". |
+| Cancel | Asks first ("Keep it" or "Cancel subscription"). No more charges. The subscription moves to a collapsed "Cancelled" list, so I can see what I stopped paying for. It can be restarted by setting a new "Next charge on". |
 | Delete | The subscription goes away. Its past transactions stay in the books, without the link. |
 
 **Account, category and currency:**
@@ -167,7 +167,7 @@ ones behind a "Cancelled (n)" toggle, and shows "≈ X / month":
 | Wallet   | "Upcoming bills": a strip of swipeable passes with a countdown. |
 | Calendar | Bills marked on the days they fall due, and a "Bills ahead" timeline. |
 
-The add/edit form, the delete confirmation and the item menu are shared
+The add/edit form, the cancel and delete confirmations and the item menu are shared
 (`ui/subscription-dialogs.tsx`, `ui/subscription-menu.tsx`,
 `model/use-subscriptions.ts`); each layout only decides how they look.
 Subscriptions load on their own, so they never slow down the first paint of

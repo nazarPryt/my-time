@@ -8,7 +8,7 @@ import type { SubscriptionFormTarget } from './use-subscription-form'
 /**
  * Everything a layout's subscriptions section needs: the data (loaded on
  * its own, never holding up the page), the add/edit/restart form target,
- * cancel, and delete with a confirmation. Layouts only decide how it looks;
+ * cancel and delete, each after a confirmation. Layouts only decide how it looks;
  * `ui/subscription-dialogs.tsx` renders the form and the confirmation.
  */
 export function useSubscriptions() {
@@ -18,11 +18,17 @@ export function useSubscriptions() {
 	const [formTarget, setFormTarget] = useState<SubscriptionFormTarget | null>(
 		null,
 	)
+	const [cancelling, setCancelling] = useState<BankSubscription | null>(null)
 	const [deleting, setDeleting] = useState<BankSubscription | null>(null)
 
 	// The API sorts by next charge date.
 	const active = data.subscriptions.filter((s) => s.active)
 	const cancelled = data.subscriptions.filter((s) => !s.active)
+
+	function confirmCancel() {
+		if (cancelling) actions.cancel(cancelling.id)
+		setCancelling(null)
+	}
 
 	function confirmDelete() {
 		if (deleting) actions.remove(deleting.id)
@@ -49,7 +55,10 @@ export function useSubscriptions() {
 		restart: (subscription: BankSubscription) =>
 			setFormTarget({ mode: 'restart', subscription }),
 		closeForm: () => setFormTarget(null),
-		cancel: (subscription: BankSubscription) => actions.cancel(subscription.id),
+		cancelling,
+		askToCancel: setCancelling,
+		closeCancel: () => setCancelling(null),
+		confirmCancel,
 		deleting,
 		askToDelete: setDeleting,
 		closeDelete: () => setDeleting(null),

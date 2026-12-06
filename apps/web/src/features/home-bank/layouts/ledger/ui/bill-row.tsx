@@ -67,7 +67,7 @@ function BillActions({ subscription, subscriptions }: Omit<Props, 'account'>) {
 						data-testid={T.billCancel}
 						aria-label={`Cancel ${name}`}
 						disabled={busy}
-						onClick={() => subscriptions.cancel(subscription)}
+						onClick={() => subscriptions.askToCancel(subscription)}
 						className={ACTION}
 					>
 						<XCircle />

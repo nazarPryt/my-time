@@ -56,7 +56,10 @@ test.describe('Quick Ledger: subscriptions', () => {
 		).toBeAttached()
 	})
 
-	test('edits and cancels from the line’s own buttons', async ({ page }) => {
+	test('edits and cancels from the line’s own buttons', async ({
+		page,
+		homeBankPage,
+	}) => {
 		const form = new SubscriptionForm(page)
 		const cancels = await recordRequests(
 			page,
@@ -72,6 +75,8 @@ test.describe('Quick Ledger: subscriptions', () => {
 
 		await bill(page, VPS.id).hover()
 		await bill(page, VPS.id).getByTestId(L.billCancel).click()
+		await expect(homeBankPage.confirmDialog).toContainText('Cancel VPS?')
+		await homeBankPage.confirmDialogConfirmBtn.click()
 		await expect.poll(() => cancels.length).toBe(1)
 	})
 })

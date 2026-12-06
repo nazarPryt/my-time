@@ -278,12 +278,36 @@ test.describe('Home Bank subscriptions (Classic)', () => {
 		await homeBankPage.goto()
 
 		await form.menu(card(page, VPS.id), 'cancel')
+		await expect(homeBankPage.confirmDialog).toContainText('Cancel VPS?')
+		await homeBankPage.confirmDialogConfirmBtn.click()
 		await expect.poll(() => cancels.length).toBe(1)
 
 		await form.menu(card(page, DOMAIN.id), 'delete')
 		await expect(homeBankPage.confirmDialog).toContainText('Delete Domain?')
 		await homeBankPage.confirmDialogConfirmBtn.click()
 		await expect.poll(() => deletes.length).toBe(1)
+	})
+
+	test('keeping a subscription in the cancel confirmation sends nothing', async ({
+		page,
+		homeBankPage,
+	}) => {
+		await mockHomeBank(page, { subscriptions: SUBSCRIPTIONS })
+		const form = new SubscriptionForm(page)
+		const cancels = await recordRequests(
+			page,
+			API_BANK_SUBSCRIPTION_CANCEL,
+			'POST',
+			{ ...VPS, active: false, dueSoon: false },
+		)
+		await homeBankPage.goto()
+
+		await form.menu(card(page, VPS.id), 'cancel')
+		await expect(homeBankPage.confirmDialog).toContainText('Cancel VPS?')
+		await homeBankPage.confirmDialogCancelBtn.click()
+
+		await expect(homeBankPage.confirmDialog).toBeHidden()
+		expect(cancels).toHaveLength(0)
 	})
 
 	test('shows why a cancel failed', async ({ page, homeBankPage }) => {
@@ -301,6 +325,7 @@ test.describe('Home Bank subscriptions (Classic)', () => {
 		await homeBankPage.goto()
 
 		await form.menu(card(page, VPS.id), 'cancel')
+		await homeBankPage.confirmDialogConfirmBtn.click()
 
 		await expect(page.getByTestId(C.subscriptionsActionError)).toHaveText(
 			'Could not cancel the subscription. Try again.',

@@ -60,7 +60,7 @@ export function SubscriptionMenu({
 						</DropdownMenuItem>
 						<DropdownMenuItem
 							data-testid={T.cancel}
-							onSelect={() => subscriptions.cancel(subscription)}
+							onSelect={() => subscriptions.askToCancel(subscription)}
 						>
 							<XCircle />
 							Cancel subscription
