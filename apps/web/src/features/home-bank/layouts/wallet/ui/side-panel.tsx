@@ -11,17 +11,9 @@ type Props = {
 	transactions: BankTransaction[]
 	deleting: AccountDelete
 	onRename: (account: BankAccount) => void
-	onNewAccount: () => void
 }
 
-function PanelFor({
-	bank,
-	account,
-	transactions,
-	deleting,
-	onRename,
-	onNewAccount,
-}: Props) {
+function PanelFor({ bank, account, transactions, deleting, onRename }: Props) {
 	if (account) {
 		return (
 			<AccountPanel
@@ -34,13 +26,7 @@ function PanelFor({
 		)
 	}
 
-	return (
-		<AllAccountsPanel
-			bank={bank}
-			transactions={transactions}
-			onNewAccount={onNewAccount}
-		/>
-	)
+	return <AllAccountsPanel bank={bank} transactions={transactions} />
 }
 
 /** Beside the feed on a wide screen, under it on a narrow one. */

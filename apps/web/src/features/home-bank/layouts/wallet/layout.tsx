@@ -82,7 +82,6 @@ export function Layout({ bank }: HomeBankLayoutProps) {
 					transactions={transactions}
 					deleting={deleting}
 					onRename={dialogs.account.open}
-					onNewAccount={() => dialogs.account.open('create')}
 				/>
 			</div>
 

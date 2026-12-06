@@ -41,7 +41,6 @@ export const WALLET_TEST_IDS = {
 	deleteAccount: 'home-bank-wallet-delete-account',
 	deleteNote: 'home-bank-wallet-delete-note',
 	deleteError: 'home-bank-wallet-delete-error',
-	newAccount: 'home-bank-wallet-new-account',
 
 	drawer: 'home-bank-wallet-drawer',
 	kind: (kind: string) => `home-bank-wallet-kind-${kind}`,

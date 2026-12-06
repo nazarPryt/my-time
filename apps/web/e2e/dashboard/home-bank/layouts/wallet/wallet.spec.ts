@@ -47,7 +47,6 @@ test.describe('Wallet: accounts', () => {
 		await expect(walletPage.days.first()).toContainText('Yesterday')
 		await expect(walletPage.panelTitle).toHaveText('November in EUR')
 		await expect(walletPage.panelBig).toHaveText('+€2,087.50')
-		await expect(walletPage.newAccount).toBeVisible()
 
 		await walletPage.card(MOCK_CASH.id).click()
 		await expect(walletPage.card(MOCK_CASH.id)).toHaveAttribute(

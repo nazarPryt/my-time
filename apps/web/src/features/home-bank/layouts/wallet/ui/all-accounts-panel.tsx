@@ -3,10 +3,8 @@ import {
 	type Currency,
 	DEFAULT_CURRENCY,
 } from '@my-time/contracts'
-import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/shared/lib/cn'
-import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 import { currentMonth } from '../../../lib/month'
 import type { HomeBank } from '../../../model/use-home-bank'
@@ -26,11 +24,10 @@ type Props = {
 	bank: HomeBank
 	/** The month's transactions of every account. */
 	transactions: BankTransaction[]
-	onNewAccount: () => void
 }
 
-/** With no card chosen: the month in one currency and a new account. */
-export function AllAccountsPanel({ bank, transactions, onNewAccount }: Props) {
+/** With no card chosen: the month in one currency. New accounts come from the rail. */
+export function AllAccountsPanel({ bank, transactions }: Props) {
 	const [picked, setPicked] = useState<Currency | null>(null)
 
 	const currencies = accountCurrencies(bank.accounts)
@@ -43,7 +40,10 @@ export function AllAccountsPanel({ bank, transactions, onNewAccount }: Props) {
 	const net = flow.incomeMinor - flow.expenseMinor
 
 	return (
-		<Card data-testid={W.panel} className="gap-0 p-[18px]">
+		<Card
+			data-testid={W.panel}
+			className="gap-0 p-[18px] [&>*:last-child]:mb-0"
+		>
 			<div className="flex items-start justify-between gap-2">
 				<h3 data-testid={W.panelTitle} className="text-base font-semibold">
 					{monthTitle(bank.month, currentMonth())} in {currency}
@@ -83,18 +83,6 @@ export function AllAccountsPanel({ bank, transactions, onNewAccount }: Props) {
 				rows={topSpending(rows, bank.categories)}
 				currency={currency}
 			/>
-
-			<div className="border-t border-border pt-3.5">
-				<Button
-					variant="outline"
-					size="sm"
-					data-testid={W.newAccount}
-					onClick={onNewAccount}
-				>
-					<Plus />
-					New account
-				</Button>
-			</div>
 		</Card>
 	)
 }

@@ -23,7 +23,6 @@ export class WalletPage extends HomeBankPage {
 	readonly deleteAccountButton: Locator
 	readonly deleteNote: Locator
 	readonly deleteError: Locator
-	readonly newAccount: Locator
 
 	readonly drawer: Locator
 	readonly drawerAmount: Locator
@@ -56,7 +55,6 @@ export class WalletPage extends HomeBankPage {
 		this.deleteAccountButton = page.getByTestId(W.deleteAccount)
 		this.deleteNote = page.getByTestId(W.deleteNote)
 		this.deleteError = page.getByTestId(W.deleteError)
-		this.newAccount = page.getByTestId(W.newAccount)
 
 		this.drawer = page.getByTestId(W.drawer)
 		this.drawerAmount = this.drawer.getByTestId(W.amount)
