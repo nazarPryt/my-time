@@ -4,7 +4,7 @@ Read the root `AGENTS.md` and `apps/extensions/gnome/AGENTS.md` first.
 
 Panel buttons (previous, play/pause, next) for exactly one MPRIS media player
 that the user picks in preferences. Package `gnome-player`, UUID
-`player-controls@my-time.local`, GNOME 46 only.
+`player-controls@my-time.local`, GNOME 46 and 50.
 
 ## Commands (from the monorepo root)
 

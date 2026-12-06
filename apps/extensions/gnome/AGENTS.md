@@ -35,6 +35,21 @@ new GNOME release:
    (`journalctl -f -o cat /usr/bin/gnome-shell`).
 4. Only then add the version to `shell-version`.
 
+One build serves every listed version; don't fork the code per release.
+`@girs/gnome-shell` targets the newest supported Shell, so an API that is new
+there typechecks but crashes on the oldest one: check each new Shell API against
+the oldest listed version, and branch on `Config.PACKAGE_VERSION`
+(`resource:///org/gnome/shell/misc/config.js`) only when there is no
+common API. Drop a version from `shell-version` when you can no longer test it.
+
+Without a VM, a headless Shell is enough to catch load errors: in
+`dbus-run-session` with its own `XDG_DATA_HOME`/`XDG_CONFIG_HOME` and a short
+`XDG_RUNTIME_DIR` (Wayland socket paths are limited to 108 bytes), enable the
+extension with `dconf`, run
+`gnome-shell --headless --wayland --virtual-monitor 1280x720`, and read
+`org.gnome.Shell.Extensions.GetExtensionInfo` (`state` 1 and an empty `error`).
+It doesn't show the panel, so check clicks and layout on a real session.
+
 ## Layering
 
 `shell/ui` and `preferences/ui` render state and forward actions; `bll/` holds

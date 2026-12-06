@@ -51,11 +51,7 @@ export function RestTimer({
 					className="flex justify-center mt-4 mb-3"
 				>
 					<div className="relative w-28 h-28">
-						<svg
-							viewBox="0 0 112 112"
-							className="size-full"
-							aria-hidden="true"
-						>
+						<svg viewBox="0 0 112 112" className="size-full" aria-hidden="true">
 							<circle
 								cx="56"
 								cy="56"
