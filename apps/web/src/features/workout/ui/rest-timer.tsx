@@ -52,9 +52,8 @@ export function RestTimer({
 				>
 					<div className="relative w-28 h-28">
 						<svg
-							width="112"
-							height="112"
 							viewBox="0 0 112 112"
+							className="size-full"
 							aria-hidden="true"
 						>
 							<circle
