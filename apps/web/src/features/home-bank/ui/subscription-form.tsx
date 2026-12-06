@@ -4,6 +4,7 @@ import {
 	type BankCategory,
 } from '@my-time/contracts'
 import { Controller } from 'react-hook-form'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { Button } from '@/shared/ui/button'
 import { DatePicker } from '@/shared/ui/date-picker'
 import {
@@ -58,13 +59,15 @@ export function SubscriptionForm({
 	categories,
 	onSaved,
 }: Props) {
+	const timeZone = useAccountTimeZone()
+
 	const { form, currency, changeAccount, onSubmit, error, submitting } =
 		useSubscriptionForm({ target, accounts, onSaved })
 
 	const { errors } = form.formState
 	const every = Number(form.watch('every')) || 1
 	const expenseCategories = categories.filter((c) => c.kind === 'expense')
-	const today = todayIso()
+	const today = todayIso(timeZone)
 
 	return (
 		<form onSubmit={onSubmit} className="space-y-4" noValidate>

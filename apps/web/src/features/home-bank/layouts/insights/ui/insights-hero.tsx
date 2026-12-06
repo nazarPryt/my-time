@@ -1,4 +1,5 @@
 import type { Currency, Month } from '@my-time/contracts'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { cn } from '@/shared/lib/cn'
 import { Card } from '@/shared/ui/card'
 import { currentMonth } from '../../../lib/month'
@@ -26,6 +27,8 @@ export function InsightsHero({
 	onMonthChange,
 	onCurrencyChange,
 }: Props) {
+	const timeZone = useAccountTimeZone()
+
 	const { totals, currencies, currency, kpis } = insights
 
 	return (
@@ -59,7 +62,7 @@ export function InsightsHero({
 					netMinor={totals.netMinor}
 					currency={currency}
 					month={month}
-					isCurrentMonth={month === currentMonth()}
+					isCurrentMonth={month === currentMonth(timeZone)}
 				/>
 				<FlowBar totals={totals} spentShare={kpis.spentShareOfIncome} />
 			</div>

@@ -1,7 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from 'bun:test'
 import { db } from '@db'
-import { bankCategories, bankTransactions } from '@db/schema'
-import { parseISO } from 'date-fns'
+import { bankCategories, bankTransactions, users } from '@db/schema'
 import { asc, eq } from 'drizzle-orm'
 import { cleanDatabase, runMigrations } from '@/test/setup'
 import { runSubscriptionCharges } from '../jobs'
@@ -27,8 +26,8 @@ afterEach(async () => {
 	await cleanDatabase()
 })
 
-/** Noon, so a run "on" a date is that date in any server timezone. */
-const at = (date: string) => parseISO(`${date}T12:00:00`)
+/** Noon UTC, so a run "on" a date is that date for a new account (Rome). */
+const at = (date: string) => new Date(`${date}T12:00:00Z`)
 
 async function chargesOf(userId: string) {
 	const rows = await db
@@ -118,6 +117,32 @@ describe('runSubscriptionCharges', () => {
 		flags.enable('home-bank', [user.userId])
 		const on = await runSubscriptionCharges(at('2027-02-12'))
 		expect(on.recorded).toBe(2)
+	})
+
+	it('charges each user by today in their own timezone', async () => {
+		const rome = await setUp('job-rome@example.com')
+		const kiritimati = await setUp('job-kiritimati@example.com')
+		await db
+			.update(users)
+			.set({ timeZone: 'Pacific/Kiritimati' })
+			.where(eq(users.id, kiritimati.user.userId))
+		for (const { user, account } of [rome, kiritimati])
+			await seedSubscription(
+				user.userId,
+				{ accountId: account.id, nextDueOn: '2027-03-02' },
+				at('2027-02-20'),
+			)
+
+		// 1 March in Rome, already 2 March on Kiritimati (UTC+14).
+		const summary = await runSubscriptionCharges(
+			new Date('2027-03-01T12:00:00Z'),
+		)
+
+		expect(summary).toEqual({ due: 1, recorded: 1, skipped: 0, failed: 0 })
+		expect(await chargesOf(rome.user.userId)).toEqual([])
+		expect(await chargesOf(kiritimati.user.userId)).toEqual([
+			['2027-03-02', 500, '2027-03-02'],
+		])
 	})
 
 	it('leaves cancelled subscriptions and future dates alone', async () => {

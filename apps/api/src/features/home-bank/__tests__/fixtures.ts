@@ -8,7 +8,7 @@ import {
 	type CreateBankTransactionRequest,
 } from '@my-time/contracts'
 import { featureFlags, MemoryFeatureFlagProvider } from '@shared/feature-flags'
-import { parseISO, subDays } from 'date-fns'
+import { subDays } from 'date-fns'
 import { app } from '@/app'
 import { bankAccountsService, bankTransactionsService } from '../service'
 import { bankSubscriptionsService } from '../subscription-service'
@@ -113,7 +113,7 @@ export async function seedSubscription(
 		accountId: string
 		nextDueOn: string
 	},
-	now: Date = subDays(parseISO(`${input.nextDueOn}T12:00:00`), 1),
+	now: Date = subDays(new Date(`${input.nextDueOn}T12:00:00Z`), 1),
 ) {
 	const result = await bankSubscriptionsService.create(
 		userId,

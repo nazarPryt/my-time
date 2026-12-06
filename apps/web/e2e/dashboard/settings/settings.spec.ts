@@ -8,11 +8,12 @@ test.describe('Settings placeholder', () => {
 		settingsPage,
 	}) => {
 		await settingsPage.goto()
-		await expect(settingsPage.sections).toHaveCount(3)
+		await expect(settingsPage.sections).toHaveCount(4)
 		await expect(settingsPage.sections.nth(0)).toContainText('Profile')
-		await expect(settingsPage.sections.nth(1)).toContainText('Preferences')
-		await expect(settingsPage.sections.nth(2)).toContainText('Appearance')
-		await expect(settingsPage.placeholders).toHaveCount(5)
+		await expect(settingsPage.sections.nth(1)).toContainText('Timezone')
+		await expect(settingsPage.sections.nth(2)).toContainText('Preferences')
+		await expect(settingsPage.sections.nth(3)).toContainText('Appearance')
+		await expect(settingsPage.placeholders).toHaveCount(4)
 		await page.reload()
 		await expect(settingsPage.settings).toBeVisible()
 		await expect(page).toHaveURL(SETTINGS_PATH)

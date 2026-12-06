@@ -2,8 +2,8 @@ import type { FeatureFlag } from '@my-time/contracts'
 import { DesktopPairingIdSchema } from '@my-time/contracts'
 import type { ParsedLocation } from '@tanstack/react-router'
 import { redirect } from '@tanstack/react-router'
-import { authQueries } from '@/features/auth/shared/api'
 import { featureFlagsQueries } from '@/features/feature-flags'
+import { accountQueries } from '@/shared/lib/account'
 import { tokenStorage } from '@/shared/lib/token-storage'
 import { queryClient } from './query-client'
 
@@ -15,7 +15,7 @@ import { queryClient } from './query-client'
  */
 export async function loadDashboardSession(location: ParsedLocation) {
 	const [signedIn, featureFlags] = await Promise.all([
-		queryClient.fetchQuery(authQueries.me()).then(
+		queryClient.fetchQuery(accountQueries.me()).then(
 			() => true,
 			() => false,
 		),

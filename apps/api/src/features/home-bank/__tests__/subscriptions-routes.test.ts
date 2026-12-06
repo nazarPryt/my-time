@@ -5,9 +5,11 @@ import {
 	BankSubscriptionSchema,
 	type BankSubscriptionUnit,
 	BankTransactionListSchema,
+	DEFAULT_TIME_ZONE,
 	HOME_BANK_ERRORS,
 } from '@my-time/contracts'
-import { addDays, format } from 'date-fns'
+import { dateKey } from '@shared/time-zone'
+import { addDays } from 'date-fns'
 import { app } from '@/app'
 import { cleanDatabase, runMigrations } from '@/test/setup'
 import {
@@ -24,9 +26,10 @@ const api = treaty(app, { parseDate: false }).api.v1
 const bank = api['home-bank']
 const UNKNOWN_ID = '11111111-1111-4111-8111-111111111111'
 
-// Routes use the real clock; dates are relative to today in the server timezone.
+// Routes use the real clock; dates are relative to today in a new account's
+// timezone, whatever the server's is.
 const day = (offset: number) =>
-	format(addDays(new Date(), offset), 'yyyy-MM-dd')
+	dateKey(addDays(new Date(), offset), DEFAULT_TIME_ZONE)
 const TODAY = day(0)
 
 beforeAll(async () => {

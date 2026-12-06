@@ -1,9 +1,9 @@
 import { BANK_TRANSACTION_NOTE_MAX } from '@my-time/contracts'
-import { subDays } from 'date-fns'
 import { CalendarDays } from 'lucide-react'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { DatePickerPopover } from '@/shared/ui/date-picker'
 import { Input } from '@/shared/ui/input'
-import { formatDay, todayIso } from '../../../lib/month'
+import { dayBefore, formatDay, todayIso } from '../../../lib/month'
 import { WALLET_TEST_IDS as W } from '../test-ids'
 import { Chip } from './chip'
 
@@ -16,9 +16,10 @@ type Props = {
 
 /** Today / Yesterday / another day, and the note. */
 export function DayAndNote({ day, note, onDayChange, onNoteChange }: Props) {
-	const now = new Date()
-	const today = todayIso(now)
-	const yesterday = todayIso(subDays(now, 1))
+	const timeZone = useAccountTimeZone()
+
+	const today = todayIso(timeZone)
+	const yesterday = dayBefore(today)
 	const custom = day !== today && day !== yesterday
 
 	return (

@@ -4,6 +4,7 @@ import {
 	DEFAULT_CURRENCY,
 } from '@my-time/contracts'
 import { useState } from 'react'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { cn } from '@/shared/lib/cn'
 import { Card } from '@/shared/ui/card'
 import { currentMonth } from '../../../lib/month'
@@ -28,6 +29,8 @@ type Props = {
 
 /** With no card chosen: the month in one currency. New accounts come from the rail. */
 export function AllAccountsPanel({ bank, transactions }: Props) {
+	const timeZone = useAccountTimeZone()
+
 	const [picked, setPicked] = useState<Currency | null>(null)
 
 	const currencies = accountCurrencies(bank.accounts)
@@ -46,7 +49,7 @@ export function AllAccountsPanel({ bank, transactions }: Props) {
 		>
 			<div className="flex items-start justify-between gap-2">
 				<h3 data-testid={W.panelTitle} className="text-base font-semibold">
-					{monthTitle(bank.month, currentMonth())} in {currency}
+					{monthTitle(bank.month, currentMonth(timeZone))} in {currency}
 				</h3>
 				{currencies.length > 1 && (
 					<fieldset className="flex gap-1">

@@ -6,6 +6,7 @@ import type {
 } from '@my-time/contracts'
 import { Plus, Wallet } from 'lucide-react'
 import { Fragment } from 'react'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Skeleton, SkeletonStatus } from '@/shared/ui/skeleton'
@@ -86,6 +87,8 @@ function FeedEmpty({
 	month: Month
 	onAdd: (kind: BankTransactionKind) => void
 }) {
+	const timeZone = useAccountTimeZone()
+
 	return (
 		<div
 			data-testid={W.feedEmpty}
@@ -93,7 +96,7 @@ function FeedEmpty({
 		>
 			<Wallet className="size-7" />
 			<p className="text-sm">
-				No money moved here in {monthTitle(month, currentMonth())}.
+				No money moved here in {monthTitle(month, currentMonth(timeZone))}.
 			</p>
 			<Button
 				size="sm"
@@ -109,12 +112,14 @@ function FeedEmpty({
 }
 
 function FeedBody({ bank, account, transactions, onAdd, onEdit }: Props) {
+	const timeZone = useAccountTimeZone()
+
 	if (bank.monthLoading) return <FeedSkeleton />
 	if (!bank.transactions) return null
 	if (transactions.length === 0)
 		return <FeedEmpty month={bank.month} onAdd={onAdd} />
 
-	const today = todayIso()
+	const today = todayIso(timeZone)
 	const accountOf = (id: string) => bank.accounts.find((a) => a.id === id)
 	const categoryOf = (id: string | null) =>
 		bank.categories.find((c) => c.id === id)
@@ -156,9 +161,11 @@ function FeedBody({ bank, account, transactions, onAdd, onEdit }: Props) {
 
 /** The month's entries by day, newest first, for the chosen card. */
 export function Feed(props: Props) {
+	const timeZone = useAccountTimeZone()
+
 	const { bank, account, transactions } = props
 
-	const title = `${account?.name ?? 'All accounts'} · ${monthTitle(bank.month, currentMonth())}`
+	const title = `${account?.name ?? 'All accounts'} · ${monthTitle(bank.month, currentMonth(timeZone))}`
 
 	return (
 		<section

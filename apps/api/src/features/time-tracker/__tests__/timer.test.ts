@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test'
-import { TimerStateSchema } from '@my-time/contracts'
+import { DEFAULT_TIME_ZONE, TimerStateSchema } from '@my-time/contracts'
+import { dayFor } from '@shared/time-zone'
 import { addDays, addMinutes, startOfDay, subDays, subMinutes } from 'date-fns'
 import { app } from '@/app'
 import { cleanDatabase, runMigrations } from '@/test/setup'
@@ -71,7 +72,7 @@ test('today and weekly queries retain the correct portions of sessions spanning 
 	expect(today.milliseconds).toBe(300_000)
 })
 
-test('timer route authenticates and returns backend totals with server day boundaries', async () => {
+test('timer route authenticates and returns backend totals with account day boundaries', async () => {
 	const { token, userId } = await registerAndGetToken(VALID_USER)
 	const active = await seedSession({
 		userId,
@@ -86,12 +87,43 @@ test('timer route authenticates and returns backend totals with server day bound
 	const state = TimerStateSchema.parse(await response.json())
 	expect(state.activeSession?.id).toBe(active.id)
 	expect(state.timer.sessionWorkSeconds).toBeGreaterThanOrEqual(300)
-	expect(state.timer.dayStartedAt).toEqual(startOfDay(state.timer.asOf))
-	expect(state.timer.nextDayAt).toEqual(addDays(state.timer.dayStartedAt, 1))
+	// A new account uses the default timezone, whatever the server's is.
+	const day = dayFor(DEFAULT_TIME_ZONE, state.timer.asOf)
+	expect(state.timer.timeZone).toBe(DEFAULT_TIME_ZONE)
+	expect(state.timer.dayStartedAt).toEqual(day.start)
+	expect(state.timer.nextDayAt).toEqual(day.end)
 	const unauthorized = await app.handle(
 		new Request('http://localhost/api/v1/time-tracker/timer'),
 	)
 	expect(unauthorized.status).toBe(401)
+})
+
+test('the timer follows a change of the account timezone', async () => {
+	const { token } = await registerAndGetToken(VALID_USER)
+	const headers = {
+		authorization: `Bearer ${token}`,
+		'content-type': 'application/json',
+	}
+	const saved = await app.handle(
+		new Request('http://localhost/api/v1/settings/time-zone', {
+			method: 'PUT',
+			headers,
+			body: JSON.stringify({
+				timeZone: 'Pacific/Kiritimati',
+				timeZoneMode: 'manual',
+			}),
+		}),
+	)
+	expect(saved.status).toBe(200)
+
+	const response = await app.handle(
+		new Request('http://localhost/api/v1/time-tracker/timer', { headers }),
+	)
+	const { timer } = TimerStateSchema.parse(await response.json())
+	const day = dayFor('Pacific/Kiritimati', timer.asOf)
+	expect(timer.timeZone).toBe('Pacific/Kiritimati')
+	expect(timer.dayStartedAt).toEqual(day.start)
+	expect(timer.nextDayAt).toEqual(day.end)
 })
 
 test('a completed total survives Stop and another session adds to it', async () => {

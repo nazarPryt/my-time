@@ -118,6 +118,7 @@ A 4xx response is **not** an error: it's visible on the access line through
 | `user logged in`                       | info  | `userId` |
 | `login failed`                         | warn  | `emailHash` (first 12 hex chars of sha256 of the lower-cased email) |
 | `user logged out`                      | info  | |
+| `account timezone changed`             | info  | `userId`, `timeZone`, `timeZoneMode` (`auto` \| `manual`) |
 | `token refresh failed`                 | warn  | `reason` (`unknown-token` \| `invalid-token`) |
 | `extension token exchange failed`      | warn  | |
 | `desktop connection approved`          | info  | `userId` |

@@ -9,6 +9,7 @@ import {
 	type UpdateBankSubscriptionRequest,
 } from '@my-time/contracts'
 import { logger } from '@shared/logger'
+import { getUserTimeZone } from '@shared/time-zone'
 import {
 	addDaysOn,
 	daysBetween,
@@ -209,7 +210,7 @@ export const bankSubscriptionsService = {
 		userId: string,
 		now: Date = new Date(),
 	): Promise<BankSubscriptionOverview> => {
-		const today = todayOn(now)
+		const today = todayOn(await getUserTimeZone(userId), now)
 		const rows = await bankSubscriptionsRepository.listByUser(userId)
 		return {
 			subscriptions: rows.map((row) =>
@@ -225,7 +226,7 @@ export const bankSubscriptionsService = {
 		input: CreateBankSubscriptionRequest,
 		now: Date = new Date(),
 	): Promise<SaveSubscriptionResult> => {
-		const today = todayOn(now)
+		const today = todayOn(await getUserTimeZone(userId), now)
 		if (input.nextDueOn < today) return { status: 'next-due-in-past' }
 		const problem = await checkReferences(
 			userId,
@@ -271,7 +272,7 @@ export const bankSubscriptionsService = {
 		patch: UpdateBankSubscriptionRequest,
 		now: Date = new Date(),
 	): Promise<UpdateSubscriptionResult> => {
-		const today = todayOn(now)
+		const today = todayOn(await getUserTimeZone(userId), now)
 		if (patch.nextDueOn !== undefined && patch.nextDueOn < today)
 			return { status: 'next-due-in-past' }
 
@@ -330,7 +331,7 @@ export const bankSubscriptionsService = {
 		id: string,
 		now: Date = new Date(),
 	): Promise<CancelSubscriptionResult> => {
-		const today = todayOn(now)
+		const today = todayOn(await getUserTimeZone(userId), now)
 		const result = await db.transaction(async (tx) => {
 			const existing = await bankSubscriptionsRepository.lock(tx, id, userId)
 			if (!existing) return null
@@ -359,7 +360,7 @@ export const bankSubscriptionsService = {
 		id: string,
 		now: Date = new Date(),
 	): Promise<DeleteSubscriptionResult> => {
-		const today = todayOn(now)
+		const today = todayOn(await getUserTimeZone(userId), now)
 		const result = await db.transaction(async (tx) => {
 			const existing = await bankSubscriptionsRepository.lock(tx, id, userId)
 			if (!existing) return null

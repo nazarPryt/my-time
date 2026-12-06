@@ -44,7 +44,7 @@ export const BankSubscriptionSchema = z.object({
 	nextDueOn: z.iso.date(),
 	/** False once cancelled: no more charges, not counted in the monthly cost. */
 	active: z.boolean(),
-	/** Active and charged within the next 7 days (server timezone). */
+	/** Active and charged within the next 7 days (the account's timezone). */
 	dueSoon: z.boolean(),
 	/** Days from today to the next charge (0 = today); null when cancelled. */
 	daysUntilDue: z.number().int().nullable(),

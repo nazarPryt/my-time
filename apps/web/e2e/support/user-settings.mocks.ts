@@ -2,6 +2,7 @@ import {
 	API_PREFIX,
 	DEFAULT_USER_SETTINGS,
 	type HomeBankLayout,
+	type UpdateTimeZoneRequest,
 	type UpdateUserSettingsRequest,
 	USER_SETTINGS_ROUTES,
 	type UserSettings,
@@ -45,4 +46,24 @@ export async function mockUserSettings(
 /** Opens Home Bank in `layout`, as if the user had picked it in Settings. */
 export function mockHomeBankLayout(page: Page, layout: HomeBankLayout) {
 	return mockUserSettings(page, { homeBank: { layout } })
+}
+
+export const API_TIME_ZONE = `**${API_PREFIX}${USER_SETTINGS_ROUTES.prefix}${USER_SETTINGS_ROUTES.timeZone}`
+
+/**
+ * Stubs PUT `/settings/time-zone`: saves whatever is sent. Each body is
+ * recorded in the returned array.
+ */
+export async function mockTimeZoneUpdate(page: Page) {
+	const saved: UpdateTimeZoneRequest[] = []
+	await page.route(API_TIME_ZONE, (route) => {
+		const change = route.request().postDataJSON() as UpdateTimeZoneRequest
+		saved.push(change)
+		return route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify(change),
+		})
+	})
+	return saved
 }

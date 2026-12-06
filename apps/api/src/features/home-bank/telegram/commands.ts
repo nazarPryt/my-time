@@ -1,12 +1,13 @@
 import { type BankTransactionKind, parseMoneyCommand } from '@my-time/contracts'
 import { logger } from '@shared/logger'
-import { format } from 'date-fns'
+import { getUserTimeZone } from '@shared/time-zone'
 import {
 	type Bot,
 	type Context,
 	InlineKeyboardBuilder,
 } from 'node-telegram-bot-api'
 import { TELEGRAM_COMMANDS, TELEGRAM_DRAFT_ACTIONS } from '../constants'
+import { todayOn } from '../lib/subscription-schedule'
 import {
 	bankAccountsService,
 	bankCategoriesService,
@@ -125,8 +126,7 @@ async function handleMoneyCommand(ctx: Context, command: MoneyCommand) {
 	const account = accounts.find((a) => a.id === parsed.accountId)
 	const category = categories.find((c) => c.id === parsed.categoryId)
 	if (!account || !category) return
-	// The API container's TZ decides "today", like the time tracker's day boundaries.
-	const occurredOn = format(new Date(), 'yyyy-MM-dd')
+	const occurredOn = todayOn(await getUserTimeZone(userId))
 	const draftId = saveDraft({
 		userId,
 		chatId: String(chatId),

@@ -1,10 +1,12 @@
 import { expect, test } from 'bun:test'
-import { addDays, addMinutes, format, startOfDay, subMinutes } from 'date-fns'
+import { dayFor } from '@shared/time-zone'
+import { addMinutes, subMinutes } from 'date-fns'
 import { groupCompletedWorkByDay } from './group-completed-work-by-day'
 import { mergedWorkMilliseconds } from './merged-work'
 
 test('nested and adjacent intervals merge, abandoned work is excluded, and days are clipped independently', () => {
-	const midnight = startOfDay(new Date())
+	const timeZone = 'Europe/Rome'
+	const midnight = dayFor(timeZone, new Date('2026-06-10T12:00:00Z')).start
 	const sessions = [
 		{
 			type: 'work' as const,
@@ -32,11 +34,7 @@ test('nested and adjacent intervals merge, abandoned work is excluded, and days 
 		},
 	]
 	expect(mergedWorkMilliseconds(sessions)).toBe(50 * 60_000)
-	const days = groupCompletedWorkByDay(sessions)
-	expect(
-		days.get(format(addDays(midnight, -1), 'yyyy-MM-dd'))?.totalWorkSeconds,
-	).toBe(20 * 60)
-	expect(days.get(format(midnight, 'yyyy-MM-dd'))?.totalWorkSeconds).toBe(
-		30 * 60,
-	)
+	const days = groupCompletedWorkByDay(sessions, timeZone)
+	expect(days.get('2026-06-09')?.totalWorkSeconds).toBe(20 * 60)
+	expect(days.get('2026-06-10')?.totalWorkSeconds).toBe(30 * 60)
 })

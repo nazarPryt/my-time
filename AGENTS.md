@@ -313,6 +313,21 @@ Unfinished features hide behind per-user flags; full guide: `docs/feature-flags.
 
 Always use **`date-fns`** (installed in both `apps/api` and `apps/web`) for any date/time formatting, parsing, comparison, or manipulation. Never use raw `Date` methods like `toLocaleDateString` or `toLocaleTimeString`.
 
+"Today" belongs to the account, never to a server or device clock. Each user
+has a timezone (`users.time_zone`, `auto` or `manual` mode), returned by
+`/auth/me` and changed with `PUT /settings/time-zone`.
+
+- API: only `apps/api/src/shared/time-zone/` knows calendar days (`dayFor`,
+  `dateKey`, `dayRange`, `monthRange`, built on `@date-fns/tz`); get the zone
+  with `getUserTimeZone(userId)`. Never call `startOfDay`/`format` on an
+  instant elsewhere. It returns plain `Date`s: a `TZDate` would reach Postgres
+  or JSON with an offset. API tests run under `TZ=UTC` and again under
+  `Pacific/Kiritimati` (`test:far-tz`), so a server-clock dependency fails CI.
+- Clients: read the zone with `useAccountTimeZone()` (`@/shared/lib/account`)
+  and the helpers in `@my-time/client-features/time-zone` (`todayIn`,
+  `monthIn`, `inTimeZone`). The dashboard keeps an `auto` account on the
+  device's timezone and suggests a switch in `manual` mode.
+
 ### Logging
 
 The API uses **`pino`** (`apps/api/src/shared/logger.ts`) for all logging — never `console.log`/`console.error` outside `shared/api-config.ts` (which runs before the logger can be constructed). Logs are structured JSON in production, pretty-printed in development (`NODE_ENV`-driven). `httpLoggerPlugin` (`apps/api/src/shared/http-logger.ts`), mounted first in `app.ts`, logs one line per request (method, path, status, duration, request id) and logs uncaught errors; log business events (e.g. user registered) from the service layer, not routes. On the VPS, `docker-compose.prod.yml` runs the observability stack: **Grafana Alloy** ships every container's logs to **Loki** and scrapes metrics (api `:9464`, host, containers, Postgres, public-URL probes) into **Prometheus**; **Grafana** shows dashboards and sends alerts to Telegram — all self-hosted and free. Configs live in `observability/` and are baked into the images (no config bind-mounts). Grafana is provisioned from files only (datasource uids `loki`/`prometheus`, dashboards, alert rules), so edit the repo, not the UI. `docs/observability.md` is the contract for log messages, fields, metric names and labels: change it together with the code, dashboards and alert rules that use them. Validate configs with `bun run check:observability`; run the stack locally with `bun run observability:up` (Grafana on http://localhost:3001).
@@ -386,8 +401,8 @@ To share code between two slices, move it *down* a layer, don't import sideways.
   `/time-tracker/events` through an authenticated fetch SSE stream. Reuse the
   shared token-refresh handler; streaming requests time out connection setup,
   not the entire response body. Refresh today's summary on changes/reconnects
-  and at server midnight, and keep elapsed ticks local. Use backend-computed
-  timer snapshots and shared display projection; the API server timezone defines
+  and at the account's midnight, and keep elapsed ticks local. Use backend-computed
+  timer snapshots and shared display projection; the account's timezone defines
   daily accounting and sessions are split at day boundaries. Do not poll unchanged
   session state. Cancel streams on unmount and guard delayed mutation/summary
   responses against newer snapshots. Desktop availability is account-wide and

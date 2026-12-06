@@ -1,7 +1,9 @@
+import { inTimeZone } from '@my-time/client-features/time-zone'
 import type { ProgressResponse } from '@my-time/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { addMonths, getMonth, getYear } from 'date-fns'
 import { useState } from 'react'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { workoutQueries } from '../api/queries'
 import { DEFAULT_GOAL_REPS, EXERCISE_TYPE } from './constants'
 
@@ -20,9 +22,14 @@ function toChart(progress: ProgressResponse) {
 	}
 }
 
-/** One month of daily totals; the arrows move a month at a time. */
+/**
+ * One month of daily totals; the arrows move a month at a time. The cursor
+ * reads its month in the account's timezone.
+ */
 export function useWorkoutProgress() {
-	const [cursor, setCursor] = useState(() => new Date())
+	const timeZone = useAccountTimeZone()
+
+	const [cursor, setCursor] = useState(() => inTimeZone(new Date(), timeZone))
 
 	const progress = useQuery({
 		...workoutQueries.progress(

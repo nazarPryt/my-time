@@ -1,5 +1,10 @@
 import { afterEach, beforeAll, describe, expect, it, mock } from 'bun:test'
-import { addMinutes, format } from 'date-fns'
+import { db } from '@db'
+import { users } from '@db/schema'
+import { DEFAULT_TIME_ZONE } from '@my-time/contracts'
+import { dateKey } from '@shared/time-zone'
+import { addMinutes } from 'date-fns'
+import { eq } from 'drizzle-orm'
 import type { Bot, Context } from 'node-telegram-bot-api'
 import { cleanDatabase, runMigrations } from '@/test/setup'
 import { bankTelegramLinksRepository } from '../repository'
@@ -83,10 +88,10 @@ async function linkedUser(email: string) {
 	return user
 }
 
-async function listThisMonth(userId: string) {
+async function listThisMonth(userId: string, timeZone = DEFAULT_TIME_ZONE) {
 	return bankTransactionsService.listMonth(
 		userId,
-		format(new Date(), 'yyyy-MM'),
+		dateKey(new Date(), timeZone).slice(0, 7),
 	)
 }
 
@@ -131,6 +136,26 @@ describe('Home Bank bot', () => {
 		expect(saved.editMessageText.mock.calls[0]?.[0].text).toContain(
 			'Main card balance: 87.50 EUR',
 		)
+	})
+
+	it('dates an entry by today in the account timezone', async () => {
+		const timeZone = 'Pacific/Kiritimati'
+		const user = await registerUser('bank-bot-time-zone@example.com')
+		await db.update(users).set({ timeZone }).where(eq(users.id, user.userId))
+		await seedAccount(user.userId, { name: 'Main card' })
+		await bankTelegramLinksRepository.setLinkToken(
+			user.userId,
+			'token',
+			addMinutes(new Date(), 1),
+		)
+		await run('start', 'token')
+
+		const draft = await run('out', '3 groceries')
+		await tap(buttonData(draft.reply, 0))
+
+		expect(await listThisMonth(user.userId, timeZone)).toMatchObject([
+			{ occurredOn: dateKey(new Date(), timeZone) },
+		])
 	})
 
 	it('saves nothing after ❌, and a later ✅ changes nothing', async () => {

@@ -1,4 +1,5 @@
 import type { BankTransaction } from '@my-time/contracts'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { Skeleton, SkeletonStatus } from '@/shared/ui/skeleton'
 import { groupByDay } from '../../../lib/group-by-day'
 import { formatMonth, todayIso } from '../../../lib/month'
@@ -54,6 +55,8 @@ function EmptyMonth({ month, wide }: { month: string; wide: boolean }) {
 }
 
 export function TransactionsContent({ bank, ledger, shown }: Props) {
+	const timeZone = useAccountTimeZone()
+
 	if (bank.monthLoading) return <ListSkeleton />
 	if (!bank.transactions) return null
 	if (bank.transactions.length === 0)
@@ -69,7 +72,7 @@ export function TransactionsContent({ bank, ledger, shown }: Props) {
 		)
 	}
 
-	const today = todayIso()
+	const today = todayIso(timeZone)
 
 	return (
 		<div className="pb-2">

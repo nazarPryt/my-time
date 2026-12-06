@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import {
 	currentMonth,
+	dayBefore,
 	formatDay,
 	formatMonth,
 	monthOf,
@@ -9,11 +10,17 @@ import {
 } from './month'
 
 describe('month helpers', () => {
-	const now = new Date(2026, 10, 26, 23, 30)
+	test('currentMonth and todayIso use the account timezone, not the device one', () => {
+		const now = new Date('2026-11-30T23:30:00Z')
+		expect(currentMonth('UTC', now)).toBe('2026-11')
+		expect(todayIso('UTC', now)).toBe('2026-11-30')
+		expect(currentMonth('Europe/Rome', now)).toBe('2026-12')
+		expect(todayIso('Europe/Rome', now)).toBe('2026-12-01')
+	})
 
-	test('currentMonth and todayIso use the local date', () => {
-		expect(currentMonth(now)).toBe('2026-11')
-		expect(todayIso(now)).toBe('2026-11-26')
+	test('dayBefore counts calendar days, across a DST change', () => {
+		expect(dayBefore('2026-03-30')).toBe('2026-03-29')
+		expect(dayBefore('2027-01-01')).toBe('2026-12-31')
 	})
 
 	test.each([

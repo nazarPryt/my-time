@@ -11,6 +11,7 @@ import {
 } from '@my-time/contracts'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { todayIso } from '../lib/month'
 import { ERRORS } from './error-messages'
 import { useSaveTransaction } from './use-home-bank-mutations'
@@ -47,6 +48,7 @@ type Options = {
 function initialValues(
 	transaction: BankTransaction | null,
 	accounts: BankAccount[],
+	today: string,
 ): TransactionFormValues {
 	if (transaction)
 		return {
@@ -63,7 +65,7 @@ function initialValues(
 		amount: '',
 		categoryId: '',
 		accountId: defaultAccount?.id ?? '',
-		occurredOn: todayIso(),
+		occurredOn: today,
 		note: '',
 	}
 }
@@ -75,9 +77,10 @@ export function useTransactionForm({
 	onSaved,
 }: Options) {
 	const saveTransaction = useSaveTransaction()
+	const timeZone = useAccountTimeZone()
 	const form = useForm<TransactionFormValues>({
 		resolver: zodResolver(TransactionFormSchema),
-		defaultValues: initialValues(transaction, accounts),
+		defaultValues: initialValues(transaction, accounts, todayIso(timeZone)),
 	})
 
 	const kind = form.watch('kind')

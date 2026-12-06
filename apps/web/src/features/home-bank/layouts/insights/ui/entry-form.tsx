@@ -6,6 +6,7 @@ import type {
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Controller } from 'react-hook-form'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Field, FieldError, FieldLabel } from '@/shared/ui/field'
@@ -50,6 +51,8 @@ export function EntryForm({
 	onSaved,
 	onDelete,
 }: Props) {
+	const timeZone = useAccountTimeZone()
+
 	const {
 		form,
 		kind,
@@ -66,7 +69,7 @@ export function EntryForm({
 	const { errors } = form.formState
 	const accountId = form.watch('accountId')
 	const currency = accounts.find((a) => a.id === accountId)?.currency ?? 'EUR'
-	const today = todayIso()
+	const today = todayIso(timeZone)
 
 	return (
 		<form onSubmit={onSubmit} className="space-y-4" noValidate>

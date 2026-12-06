@@ -1,5 +1,6 @@
 import type { Currency } from '@my-time/contracts'
 import { useMemo } from 'react'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { todayIso } from '../../../lib/month'
 import type { HomeBank } from '../../../model/use-home-bank'
 import { categoryShares } from '../lib/category-shares'
@@ -19,9 +20,10 @@ import { usePreviousMonth } from './use-previous-month'
 
 /** Everything the page shows about the month on screen, in the currency chosen. */
 export function useMonthInsights(bank: HomeBank) {
+	const timeZone = useAccountTimeZone()
 	const previous = usePreviousMonth(bank.month)
 
-	const today = todayIso()
+	const today = todayIso(timeZone)
 	const preferred: Currency =
 		bank.accounts.find((a) => a.isDefault)?.currency ??
 		bank.accounts[0]?.currency ??

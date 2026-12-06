@@ -37,6 +37,9 @@
 			],
 			"@my-time/client-features/workout": [
 				"../../packages/client-features/src/workout/index.ts"
+			],
+			"@my-time/client-features/time-zone": [
+				"../../packages/client-features/src/time-zone/index.ts"
 			]
 		}
 	},

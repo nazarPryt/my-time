@@ -1,0 +1,1 @@
+ALTER TABLE "permesso_subscriptions" DROP COLUMN "timezone";

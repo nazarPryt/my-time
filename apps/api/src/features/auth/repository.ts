@@ -13,12 +13,19 @@ export const authRepository = {
 		return user ?? null
 	},
 
-	create: async (data: {
+	create: async ({
+		timeZone,
+		...data
+	}: {
 		email: string
 		name: string
 		passwordHash: string
+		timeZone: string | null
 	}) => {
-		const [user] = await db.insert(users).values(data).returning()
+		const [user] = await db
+			.insert(users)
+			.values({ ...data, ...(timeZone && { timeZone }) })
+			.returning()
 		return user
 	},
 }

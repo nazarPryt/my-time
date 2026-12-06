@@ -1,7 +1,8 @@
 import { afterEach, beforeAll, describe, expect, it } from 'bun:test'
+import { TZDate } from '@date-fns/tz'
 import { db } from '@db'
 import { workoutSets } from '@db/schema'
-import type { ExerciseType } from '@my-time/contracts'
+import { DEFAULT_TIME_ZONE, type ExerciseType } from '@my-time/contracts'
 import { addMonths, subDays, subMonths, subYears } from 'date-fns'
 import { cleanDatabase, runMigrations } from '@/test/setup'
 import { workoutService } from '../service'
@@ -181,15 +182,22 @@ describe('workoutService', () => {
 
 		it('aggregates multiple sets on the same day into that day’s total', async () => {
 			const { userId } = await registerAndGetToken(VALID_USER)
-			const now = new Date()
-			const fifthOfMonth = new Date(now.getFullYear(), now.getMonth(), 5, 10)
+			// The fifth of this month in the account's timezone.
+			const now = new TZDate(new Date(), DEFAULT_TIME_ZONE)
+			// A plain Date: a TZDate would reach Postgres with its offset dropped.
+			const on5th = (hour: number) =>
+				new Date(
+					new TZDate(
+						now.getFullYear(),
+						now.getMonth(),
+						5,
+						hour,
+						DEFAULT_TIME_ZONE,
+					).getTime(),
+				)
 
-			await seedSet({ userId, reps: 10, createdAt: fifthOfMonth })
-			await seedSet({
-				userId,
-				reps: 15,
-				createdAt: new Date(now.getFullYear(), now.getMonth(), 5, 18),
-			})
+			await seedSet({ userId, reps: 10, createdAt: on5th(0) })
+			await seedSet({ userId, reps: 15, createdAt: on5th(23) })
 
 			const progress = await workoutService.getProgress(
 				userId,
@@ -200,6 +208,22 @@ describe('workoutService', () => {
 
 			const day5 = progress.days.find((d) => d.date.endsWith('-05'))
 			expect(day5?.total).toBe(25)
+		})
+
+		it('buckets sets by the account timezone, not the server one', async () => {
+			const { userId } = await registerAndGetToken(VALID_USER)
+			// 23:30 UTC on 31 March is 1 April in Rome.
+			await seedSet({
+				userId,
+				reps: 7,
+				createdAt: new Date('2026-03-31T23:30:00Z'),
+			})
+
+			const march = await workoutService.getProgress(userId, 'pushups', 2026, 3)
+			const april = await workoutService.getProgress(userId, 'pushups', 2026, 4)
+
+			expect(march.days.every((d) => d.total === 0)).toBe(true)
+			expect(april.days.find((d) => d.date === '2026-04-01')?.total).toBe(7)
 		})
 
 		it('excludes sets from other months and other years', async () => {

@@ -6,6 +6,7 @@ import type {
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Controller } from 'react-hook-form'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { Button } from '@/shared/ui/button'
 import { DatePicker } from '@/shared/ui/date-picker'
 import { Field, FieldError, FieldLabel } from '@/shared/ui/field'
@@ -38,6 +39,8 @@ export function TransactionForm({
 	categories,
 	onSaved,
 }: Props) {
+	const timeZone = useAccountTimeZone()
+
 	const {
 		form,
 		kind,
@@ -175,7 +178,7 @@ export function TransactionForm({
 								aria-invalid={!!errors.occurredOn}
 								value={field.value}
 								onChange={field.onChange}
-								today={todayIso()}
+								today={todayIso(timeZone)}
 							/>
 						)}
 					/>

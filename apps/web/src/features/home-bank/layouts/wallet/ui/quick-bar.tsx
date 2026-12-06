@@ -1,5 +1,6 @@
 import type { BankTransactionKind, Month } from '@my-time/contracts'
 import { Minus, Plus } from 'lucide-react'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { cn } from '@/shared/lib/cn'
 import { currentMonth } from '../../../lib/month'
 import { monthChipLabel, monthChips } from '../lib/months'
@@ -33,7 +34,9 @@ type Props = {
 
 /** The two big add buttons and chips for the last few months. */
 export function QuickBar({ month, onMonthChange, onAdd }: Props) {
-	const current = currentMonth()
+	const timeZone = useAccountTimeZone()
+
+	const current = currentMonth(timeZone)
 
 	return (
 		<div className="mt-2 mb-4 grid grid-cols-2 items-center gap-3 md:mb-[22px] md:flex md:flex-wrap">

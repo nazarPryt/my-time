@@ -7,9 +7,11 @@
 	"types": "./src/index.ts",
 	"exports": {
 		".": "./src/index.ts",
-		"./workout": "./src/workout/index.ts"
+		"./workout": "./src/workout/index.ts",
+		"./time-zone": "./src/time-zone/index.ts"
 	},
 	"dependencies": {
+		"@date-fns/tz": "1.5.0",
 		"@elysiajs/eden": "1.4.9",
 		"@my-time/contracts": "workspace:*",
 		"api": "workspace:*"
@@ -17,5 +19,8 @@
 	"peerDependencies": {
 		"date-fns": "^4.1.0",
 		"zustand": "^5.0.12"
+	},
+	"scripts": {
+		"test": "bun test src"
 	}
 }

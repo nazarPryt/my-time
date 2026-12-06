@@ -1,4 +1,5 @@
 import type { BankSubscriptionUnit } from '@my-time/contracts'
+import { dateKey } from '@shared/time-zone'
 import {
 	addDays,
 	addMonths,
@@ -9,8 +10,8 @@ import {
 	parseISO,
 } from 'date-fns'
 
-// The only place that knows subscription dates. Dates are "yyyy-MM-dd" in
-// the API server's timezone (production pins TZ in docker-compose.prod.yml).
+// The only place that knows subscription dates. Dates are "yyyy-MM-dd"
+// calendar dates; only `todayOn` needs a timezone, the account's.
 
 const DATE = 'yyyy-MM-dd'
 const DUE_SOON_DAYS = 7
@@ -32,9 +33,9 @@ const ADD: Record<BankSubscriptionUnit, (date: Date, amount: number) => Date> =
 		year: addYears,
 	}
 
-/** Today in the server's timezone. */
-export function todayOn(now: Date = new Date()): string {
-	return format(now, DATE)
+/** Today in the account's timezone. */
+export function todayOn(timeZone: string, now: Date = new Date()): string {
+	return dateKey(now, timeZone)
 }
 
 export function addDaysOn(day: string, days: number): string {

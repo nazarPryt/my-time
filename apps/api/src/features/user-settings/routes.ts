@@ -1,4 +1,8 @@
 import {
+	AccountTimeZoneSchema,
+	AUTH_ERRORS,
+	AuthErrorSchema,
+	UpdateTimeZoneRequestSchema,
 	UpdateUserSettingsRequestSchema,
 	USER_SETTINGS_ROUTES,
 	UserSettingsSchema,
@@ -24,6 +28,16 @@ export const userSettingsPlugin = new Elysia({
 				{
 					body: UpdateUserSettingsRequestSchema,
 					response: { 200: UserSettingsSchema },
+				},
+			)
+			.put(
+				USER_SETTINGS_ROUTES.timeZone,
+				async ({ userId, body, status }) =>
+					(await userSettingsService.updateTimeZone(userId, body)) ??
+					status('Unauthorized', AUTH_ERRORS.UNAUTHORIZED),
+				{
+					body: UpdateTimeZoneRequestSchema,
+					response: { 200: AccountTimeZoneSchema, 401: AuthErrorSchema },
 				},
 			),
 	)

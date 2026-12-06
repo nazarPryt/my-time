@@ -14,7 +14,7 @@ export function createTimerPage(
 	const group = new Adw.PreferencesGroup({
 		title: 'Panel timer',
 		description:
-			'Current session resets when stopped. Daily total keeps all work recorded today and resets at server midnight.',
+			'Current session resets when stopped. Daily total keeps all work recorded today and resets at midnight in your account timezone.',
 	})
 	const row = new Adw.ComboRow({
 		title: 'Timer mode',

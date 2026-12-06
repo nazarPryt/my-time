@@ -1,3 +1,4 @@
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { Input } from '@/shared/ui/input'
 import { todayIso } from '../../../lib/month'
 import type { Composer } from '../model/use-composer'
@@ -34,6 +35,8 @@ export function ComposerForm({
 	onCancel,
 	onDelete,
 }: Props) {
+	const timeZone = useAccountTimeZone()
+
 	const { draft, errors } = composer
 	const editing = draft.editing !== null
 
@@ -81,7 +84,7 @@ export function ComposerForm({
 			<ComposerField label="Date">
 				<DayChips
 					day={draft.day}
-					today={todayIso()}
+					today={todayIso(timeZone)}
 					onPick={composer.pickDay}
 				/>
 			</ComposerField>
