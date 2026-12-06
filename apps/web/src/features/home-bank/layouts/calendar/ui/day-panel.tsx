@@ -1,5 +1,6 @@
 import type { BankTransaction } from '@my-time/contracts'
-import type { Ref } from 'react'
+import { type Ref, useState } from 'react'
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { formatSignedMoney } from '../../../lib/format-money'
 import { useDeleteWithUndo } from '../../../model/use-delete-with-undo'
 import type { HomeBank } from '../../../model/use-home-bank'
@@ -21,7 +22,10 @@ interface Props {
 export function DayPanel({ bank, view, ref, onEdit }: Props) {
 	const undo = useDeleteWithUndo()
 
-	function remove(transaction: BankTransaction) {
+	const [deleting, setDeleting] = useState<BankTransaction | null>(null)
+
+	/** "Groceries -€12.50", for the confirmation and the "Deleted …" toast. */
+	function describe(transaction: BankTransaction) {
 		const category = bank.categories.find(
 			(c) => c.id === transaction.categoryId,
 		)
@@ -29,7 +33,12 @@ export function DayPanel({ bank, view, ref, onEdit }: Props) {
 		const amount = account
 			? ` ${formatSignedMoney(transaction.kind, transaction.amountMinor, account.currency)}`
 			: ''
-		undo.remove(transaction, `${category?.name ?? 'transaction'}${amount}`)
+		return `${category?.name ?? 'transaction'}${amount}`
+	}
+
+	function confirmDelete() {
+		if (deleting) undo.remove(deleting, describe(deleting))
+		setDeleting(null)
 		view.stopEditing()
 	}
 
@@ -64,7 +73,16 @@ export function DayPanel({ bank, view, ref, onEdit }: Props) {
 				categories={bank.categories}
 				deleting={undo.pending}
 				onDone={view.stopEditing}
-				onDelete={remove}
+				onDelete={setDeleting}
+			/>
+			<ConfirmDialog
+				open={deleting !== null}
+				onOpenChange={(open) => !open && setDeleting(null)}
+				title={`Delete ${deleting ? describe(deleting) : 'transaction'}?`}
+				description="It's removed from this day and your balances. You can undo it right after."
+				confirmLabel="Delete"
+				variant="destructive"
+				onConfirm={confirmDelete}
 			/>
 		</aside>
 	)

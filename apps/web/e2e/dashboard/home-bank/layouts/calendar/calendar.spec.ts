@@ -359,7 +359,27 @@ test.describe('Calendar: the day panel', () => {
 		await expect(calendarPage.dayAmount).toHaveValue('')
 	})
 
-	test('deletes an entry at once and brings it back with Undo', async ({
+	test('keeping an entry in the delete confirmation sends nothing', async ({
+		page,
+		calendarPage,
+	}) => {
+		const deletes: string[] = []
+		page.on('request', (request) => {
+			if (isWrite('DELETE')(request)) deletes.push(request.url())
+		})
+		await calendarPage.open()
+		await calendarPage.day('2026-11-24').click()
+		await calendarPage.entry(MOCK_WEEKLY_SHOP.id).getByRole('button').click()
+
+		await calendarPage.deleteEntry.click()
+		await calendarPage.confirmDialogCancelBtn.click()
+
+		await expect(calendarPage.confirmDialog).toBeHidden()
+		await expect(calendarPage.entry(MOCK_WEEKLY_SHOP.id)).toBeVisible()
+		expect(deletes).toHaveLength(0)
+	})
+
+	test('deletes an entry after confirming and brings it back with Undo', async ({
 		page,
 		calendarPage,
 	}) => {
@@ -378,6 +398,10 @@ test.describe('Calendar: the day panel', () => {
 		await mockHomeBank(page, { transactions: [MOCK_SALARY_PAYMENT] })
 		const deleted = page.waitForRequest(isWrite('DELETE'))
 		await calendarPage.deleteEntry.click()
+		await expect(calendarPage.confirmDialog).toContainText(
+			'Delete Groceries -€12.50?',
+		)
+		await calendarPage.confirmDialogConfirmBtn.click()
 		expect((await deleted).url()).toContain(MOCK_WEEKLY_SHOP.id)
 		await expect(calendarPage.entriesEmpty).toBeVisible()
 		await expect(page.getByText('Deleted Groceries -€12.50')).toBeVisible()
