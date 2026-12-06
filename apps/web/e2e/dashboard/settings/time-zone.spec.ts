@@ -21,12 +21,12 @@ test.describe('Settings: timezone', () => {
 		await expect
 			.poll(() => saved)
 			.toEqual([{ timeZone: DEVICE, timeZoneMode: 'auto' }])
-		await expect(settingsPage.timeZonePicker).toHaveValue(DEVICE)
-		await expect(settingsPage.timeZonePicker).toBeDisabled()
-		await expect(settingsPage.timeZoneMode('auto')).toHaveAttribute(
-			'aria-pressed',
-			'true',
+		await expect(settingsPage.timeZonePicker).toHaveAttribute(
+			'data-time-zone',
+			DEVICE,
 		)
+		await expect(settingsPage.timeZonePicker).toContainText('Tokyo')
+		await expect(settingsPage.timeZoneAuto).toBeChecked()
 		await expect(settingsPage.timeZoneSuggestion).toBeHidden()
 	})
 
@@ -42,7 +42,11 @@ test.describe('Settings: timezone', () => {
 		const saved = await mockTimeZoneUpdate(page)
 
 		await settingsPage.goto()
-		await expect(settingsPage.timeZonePicker).toHaveValue(ACCOUNT)
+		await expect(settingsPage.timeZonePicker).toHaveAttribute(
+			'data-time-zone',
+			ACCOUNT,
+		)
+		await expect(settingsPage.timeZoneAuto).not.toBeChecked()
 		await expect(settingsPage.timeZoneSuggestion).toContainText(DEVICE)
 		await expect(settingsPage.timeZoneSuggestion).toContainText(ACCOUNT)
 		expect(saved).toEqual([])
@@ -52,7 +56,10 @@ test.describe('Settings: timezone', () => {
 		await expect
 			.poll(() => saved)
 			.toEqual([{ timeZone: DEVICE, timeZoneMode: 'manual' }])
-		await expect(settingsPage.timeZonePicker).toHaveValue(DEVICE)
+		await expect(settingsPage.timeZonePicker).toHaveAttribute(
+			'data-time-zone',
+			DEVICE,
+		)
 		await expect(settingsPage.timeZoneSuggestion).toBeHidden()
 	})
 
@@ -74,21 +81,39 @@ test.describe('Settings: timezone', () => {
 		await expect(settingsPage.timeZoneSuggestion).toBeHidden()
 	})
 
-	test('picks a timezone by search, which turns on manual mode', async ({
+	test('turning automatic off keeps the timezone, and on takes the device one', async ({
 		page,
 		settingsPage,
 	}) => {
 		await mockAuth(page, { ...MOCK_USER, timeZone: DEVICE })
 		const saved = await mockTimeZoneUpdate(page)
 		await settingsPage.goto()
+		await expect(settingsPage.timeZoneAuto).toBeChecked()
 
-		await settingsPage.timeZoneMode('manual').click()
+		await settingsPage.timeZoneAuto.click()
 		await expect
 			.poll(() => saved)
 			.toEqual([{ timeZone: DEVICE, timeZoneMode: 'manual' }])
-		await expect(settingsPage.timeZonePicker).toBeEnabled()
+		await expect(settingsPage.timeZoneAuto).not.toBeChecked()
 
-		await settingsPage.timeZonePicker.fill('New_York')
+		await settingsPage.timeZoneAuto.click()
+		await expect
+			.poll(() => saved.at(-1))
+			.toEqual({ timeZone: DEVICE, timeZoneMode: 'auto' })
+		await expect(settingsPage.timeZoneAuto).toBeChecked()
+	})
+
+	test('picking a timezone by city turns automatic off', async ({
+		page,
+		settingsPage,
+	}) => {
+		await mockAuth(page, { ...MOCK_USER, timeZone: DEVICE })
+		const saved = await mockTimeZoneUpdate(page)
+		await settingsPage.goto()
+		await expect(settingsPage.timeZoneAuto).toBeChecked()
+
+		await settingsPage.timeZonePicker.click()
+		await settingsPage.timeZoneSearch.fill('new york')
 		await settingsPage.timeZoneOption('America/New_York').click()
 
 		await expect
@@ -97,6 +122,31 @@ test.describe('Settings: timezone', () => {
 				timeZone: 'America/New_York',
 				timeZoneMode: 'manual',
 			})
-		await expect(settingsPage.timeZonePicker).toHaveValue('America/New_York')
+		await expect(settingsPage.timeZonePicker).toHaveAttribute(
+			'data-time-zone',
+			'America/New_York',
+		)
+		await expect(settingsPage.timeZonePicker).toContainText('New York')
+		await expect(settingsPage.timeZoneAuto).not.toBeChecked()
+	})
+
+	test('searches by GMT offset and lists the device first', async ({
+		page,
+		settingsPage,
+	}) => {
+		await mockAuth(page, {
+			...MOCK_USER,
+			timeZone: ACCOUNT,
+			timeZoneMode: 'manual',
+		})
+		await settingsPage.goto()
+
+		await settingsPage.timeZonePicker.click()
+		await expect(settingsPage.timeZoneOption(DEVICE)).toBeVisible()
+
+		await settingsPage.timeZoneSearch.fill('+5:30')
+		await expect(settingsPage.timeZoneOption('Asia/Colombo')).toBeVisible()
+		await expect(settingsPage.timeZoneOption(ACCOUNT)).toBeHidden()
+		await expect(settingsPage.timeZoneOption(DEVICE)).toBeHidden()
 	})
 })

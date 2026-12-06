@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'bun:test'
 import {
+	describeTimeZone,
+	describeTimeZones,
 	gmtOffsetLabel,
 	inTimeZone,
+	matchesTimeZone,
 	monthIn,
 	sameTimeZone,
 	timeZoneNames,
@@ -62,5 +65,71 @@ describe('timeZoneNames', () => {
 		expect(names).toContain('Europe/Rome')
 		expect(names).toContain('Europe/Kiev')
 		expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+	})
+})
+
+const WINTER = new Date('2026-01-15Z')
+
+describe('describeTimeZone', () => {
+	it('turns IANA names into city, region and a readable name', () => {
+		expect(
+			describeTimeZone('America/Argentina/Buenos_Aires', WINTER),
+		).toMatchObject({
+			city: 'Buenos Aires',
+			region: 'America · Argentina',
+			offset: 'GMT-3',
+			offsetMinutes: -180,
+		})
+		expect(describeTimeZone('Europe/Rome', WINTER).description).toBe(
+			'Central European Time',
+		)
+		expect(describeTimeZone('UTC', WINTER)).toMatchObject({
+			city: 'UTC',
+			region: '',
+			description: 'Coordinated Universal Time',
+		})
+	})
+})
+
+describe('describeTimeZones', () => {
+	it('orders zones west to east', () => {
+		const names = describeTimeZones(
+			['Asia/Tokyo', 'Europe/Rome', 'America/New_York'],
+			WINTER,
+		).map((zone) => zone.name)
+		expect(names).toEqual(['America/New_York', 'Europe/Rome', 'Asia/Tokyo'])
+	})
+})
+
+describe('matchesTimeZone', () => {
+	const rome = describeTimeZone('Europe/Rome', WINTER)
+	const newYork = describeTimeZone('America/New_York', WINTER)
+	const kolkata = describeTimeZone('Asia/Kolkata', WINTER)
+
+	it('matches city, region and description words in any case', () => {
+		expect(matchesTimeZone(newYork, 'new york')).toBe(true)
+		expect(matchesTimeZone(newYork, 'New_York')).toBe(true)
+		expect(matchesTimeZone(rome, 'central european')).toBe(true)
+		expect(matchesTimeZone(rome, 'europe rome')).toBe(true)
+		expect(matchesTimeZone(rome, 'tokyo')).toBe(false)
+	})
+
+	it('matches an abbreviation', () => {
+		expect(matchesTimeZone(newYork, 'est')).toBe(true)
+	})
+
+	it('matches an exact offset, not ones that start the same', () => {
+		expect(matchesTimeZone(rome, '+1')).toBe(true)
+		expect(matchesTimeZone(rome, 'GMT+1')).toBe(true)
+		expect(matchesTimeZone(rome, 'utc +01:00')).toBe(true)
+		expect(matchesTimeZone(rome, '+10')).toBe(false)
+		expect(matchesTimeZone(kolkata, '+5:30')).toBe(true)
+		expect(matchesTimeZone(kolkata, '+0530')).toBe(true)
+		expect(matchesTimeZone(kolkata, '+5')).toBe(false)
+		expect(matchesTimeZone(newYork, '-5')).toBe(true)
+	})
+
+	it('matches everything for an empty search', () => {
+		expect(matchesTimeZone(rome, '  ')).toBe(true)
 	})
 })

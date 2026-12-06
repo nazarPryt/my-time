@@ -12,7 +12,9 @@ export class SettingsLocators extends BaseLocators {
 	readonly dashboardHome: Locator
 	readonly homeBankLayoutPicker: Locator
 	readonly saveError: Locator
+	readonly timeZoneAuto: Locator
 	readonly timeZonePicker: Locator
+	readonly timeZoneSearch: Locator
 	readonly timeZoneSaveError: Locator
 	readonly timeZoneSuggestion: Locator
 	readonly timeZoneSuggestionSwitch: Locator
@@ -28,8 +30,12 @@ export class SettingsLocators extends BaseLocators {
 			HOME_BANK_TEST_IDS.layoutPicker,
 		)
 		this.saveError = page.getByTestId(SETTINGS_TEST_IDS.saveError)
+		this.timeZoneAuto = page.getByTestId(USER_SETTINGS_TEST_IDS.timeZoneAuto)
 		this.timeZonePicker = page.getByTestId(
 			USER_SETTINGS_TEST_IDS.timeZonePicker,
+		)
+		this.timeZoneSearch = page.getByTestId(
+			USER_SETTINGS_TEST_IDS.timeZoneSearch,
 		)
 		this.timeZoneSaveError = page.getByTestId(
 			USER_SETTINGS_TEST_IDS.timeZoneSaveError,
@@ -46,10 +52,6 @@ export class SettingsLocators extends BaseLocators {
 	}
 
 	/** The Automatic or Manual button. */
-	timeZoneMode(mode: 'auto' | 'manual'): Locator {
-		return this.page.getByTestId(USER_SETTINGS_TEST_IDS.timeZoneMode(mode))
-	}
-
 	timeZoneOption(name: string): Locator {
 		return this.page.getByTestId(USER_SETTINGS_TEST_IDS.timeZoneOption(name))
 	}

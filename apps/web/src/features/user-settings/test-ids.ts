@@ -1,7 +1,8 @@
 export const USER_SETTINGS_TEST_IDS = {
 	timeZone: 'user-settings-time-zone',
-	timeZoneMode: (mode: string) => `user-settings-time-zone-mode-${mode}`,
+	timeZoneAuto: 'user-settings-time-zone-auto',
 	timeZonePicker: 'user-settings-time-zone-picker',
+	timeZoneSearch: 'user-settings-time-zone-search',
 	timeZoneOption: (name: string) => `user-settings-time-zone-option-${name}`,
 	timeZoneSaveError: 'user-settings-time-zone-save-error',
 	timeZoneSuggestion: 'user-settings-time-zone-suggestion',
