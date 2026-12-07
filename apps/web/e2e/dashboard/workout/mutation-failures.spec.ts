@@ -7,6 +7,7 @@ import {
 	holdFailedWorkoutMutation,
 	MOCK_SET_1,
 	MOCK_TODAY_EMPTY,
+	mockGoal,
 	mockWorkoutMutation,
 	mockWorkoutToday,
 } from './workout.mocks'
@@ -101,10 +102,7 @@ test.describe('Workout mutation recovery', () => {
 		await expect(workoutPage.goalDisplayBtn).toContainText('200')
 		release()
 		await expect(workoutPage.goalDisplayBtn).toContainText('100')
-		await mockWorkoutMutation(page, API_WORKOUT_GOAL, 'PUT', {
-			exerciseType: 'pushups',
-			targetReps: 200,
-		})
+		await mockWorkoutMutation(page, API_WORKOUT_GOAL, 'PUT', mockGoal(200))
 		await workoutPage.setGoal(200)
 		await expect(workoutPage.goalDisplayBtn).toContainText('200')
 	})

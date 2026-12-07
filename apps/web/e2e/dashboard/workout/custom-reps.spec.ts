@@ -4,6 +4,8 @@ import { WORKOUT_TEST_IDS } from '@/features/workout/test-ids'
 import { expect, test } from './workout.fixtures'
 import {
 	API_WORKOUT_SETS,
+	MOCK_SET_1,
+	MOCK_SET_2,
 	MOCK_TODAY_EMPTY,
 	mockWorkoutToday,
 } from './workout.mocks'
@@ -38,6 +40,107 @@ test.describe('Logging any number of reps', () => {
 
 	test('the field has a visible label', async ({ workoutPage }) => {
 		await expect(workoutPage.workoutPage.getByLabel('Any number')).toBeVisible()
+	})
+
+	test('starts at 10 before the first set of the day', async ({
+		workoutPage,
+	}) => {
+		await expect(workoutPage.customRepsInput).toHaveValue('10')
+	})
+
+	test("starts at the reps of today's newest set", async ({
+		page,
+		workoutPage,
+	}) => {
+		// The newest set comes first, as the API may return them in any order.
+		await mockWorkoutToday(page, {
+			...MOCK_TODAY_EMPTY,
+			sets: [MOCK_SET_2, MOCK_SET_1],
+			total: MOCK_SET_1.reps + MOCK_SET_2.reps,
+		})
+		await workoutPage.goto()
+
+		await expect(workoutPage.customRepsInput).toHaveValue(
+			String(MOCK_SET_2.reps),
+		)
+	})
+
+	test('phones get the numeric keypad', async ({ workoutPage }) => {
+		await expect(workoutPage.customRepsInput).toHaveAttribute(
+			'inputmode',
+			'numeric',
+		)
+	})
+
+	test('− and + change the number by one, and Add set logs it', async ({
+		page,
+		workoutPage,
+	}) => {
+		const bodies = await mockAddSet(page)
+
+		await workoutPage.customRepsStepUp.click()
+		await workoutPage.customRepsStepUp.click()
+		await workoutPage.customRepsStepUp.click()
+		await workoutPage.customRepsStepDown.click()
+		await expect(workoutPage.customRepsInput).toHaveValue('12')
+
+		await workoutPage.customRepsSubmit.click()
+
+		await expect(workoutPage.totalReps).toHaveText('12')
+		await expect
+			.poll(() => bodies)
+			.toEqual([{ exerciseType: 'pushups', reps: 12 }])
+	})
+
+	test('holding + keeps counting up', async ({ page, workoutPage }) => {
+		await workoutPage.customRepsStepUp.hover()
+		await page.mouse.down()
+		await expect
+			.poll(async () => Number(await workoutPage.customRepsInput.inputValue()))
+			.toBeGreaterThanOrEqual(15)
+		await page.mouse.up()
+
+		// Releasing stops it, and the release adds no extra step.
+		const released = await workoutPage.customRepsInput.inputValue()
+		await page.waitForTimeout(300)
+		await expect(workoutPage.customRepsInput).toHaveValue(released)
+	})
+
+	test.describe('on a small phone', () => {
+		test.use({ viewport: { width: 320, height: 640 } })
+
+		test('Add set moves under the number, which keeps its room', async ({
+			workoutPage,
+		}) => {
+			const input = await workoutPage.customRepsInput.boundingBox()
+			const submit = await workoutPage.customRepsSubmit.boundingBox()
+
+			expect(input?.width ?? 0).toBeGreaterThanOrEqual(60)
+			expect(submit?.y ?? 0).toBeGreaterThan(
+				(input?.y ?? 0) + (input?.height ?? 0),
+			)
+		})
+	})
+
+	test('on a regular phone the number and Add set share a row', async ({
+		page,
+		workoutPage,
+	}) => {
+		await page.setViewportSize({ width: 375, height: 812 })
+
+		const input = await workoutPage.customRepsInput.boundingBox()
+		const submit = await workoutPage.customRepsSubmit.boundingBox()
+
+		expect(Math.abs((submit?.y ?? 0) - (input?.y ?? 0))).toBeLessThan(4)
+	})
+
+	test('− stops at 1', async ({ workoutPage }) => {
+		await workoutPage.customRepsInput.fill('2')
+
+		await workoutPage.customRepsStepDown.click()
+
+		await expect(workoutPage.customRepsInput).toHaveValue('1')
+		await expect(workoutPage.customRepsStepDown).toBeDisabled()
 	})
 
 	test('Enter logs the typed number', async ({ page, workoutPage }) => {

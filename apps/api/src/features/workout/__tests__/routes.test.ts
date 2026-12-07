@@ -1,11 +1,14 @@
 import { afterEach, beforeAll, describe, expect, it } from 'bun:test'
+import { TZDate } from '@date-fns/tz'
 import { treaty } from '@elysiajs/eden'
 import {
+	DEFAULT_TIME_ZONE,
 	GoalResponseSchema,
 	ProgressResponseSchema,
 	SetResponseSchema,
 	TodayResponseSchema,
 } from '@my-time/contracts'
+import { format, subMonths } from 'date-fns'
 import { app } from '@/app'
 import { cleanDatabase, runMigrations } from '@/test/setup'
 import {
@@ -18,6 +21,10 @@ import {
 // See fixtures.ts for why this isn't shared from there — Eden's inferred
 // client type isn't nameable across files in this composite project (TS2883).
 const api = treaty(app, { parseDate: false }).api.v1
+
+// Goals belong to the account's current month, read in its timezone.
+const accountNow = new TZDate(new Date(), DEFAULT_TIME_ZONE)
+const THIS_MONTH = format(accountNow, 'yyyy-MM')
 
 beforeAll(async () => {
 	await runMigrations()
@@ -46,7 +53,11 @@ describe('GET /workout/today', () => {
 		const parsed = TodayResponseSchema.parse(data)
 		expect(parsed.sets).toEqual([])
 		expect(parsed.total).toBe(0)
-		expect(parsed.goal).toEqual({ exerciseType: 'pushups', targetReps: 100 })
+		expect(parsed.goal).toEqual({
+			exerciseType: 'pushups',
+			month: THIS_MONTH,
+			targetReps: 100,
+		})
 	})
 
 	it('defaults exerciseType to pushups when the query param is omitted', async () => {
@@ -313,7 +324,7 @@ describe('PUT /workout/goal', () => {
 		expect(status).toBe(401)
 	})
 
-	it('returns 200 with the created goal on success', async () => {
+	it("returns 200 with the current month's goal on success", async () => {
 		const { token } = await registerAndGetToken(VALID_USER)
 		const { data, status } = await api.workout.goal.put(
 			{ exerciseType: 'pushups', targetReps: 60 },
@@ -321,10 +332,38 @@ describe('PUT /workout/goal', () => {
 		)
 		expect(status).toBe(200)
 		const parsed = GoalResponseSchema.parse(data)
-		expect(parsed).toEqual({ exerciseType: 'pushups', targetReps: 60 })
+		expect(parsed).toEqual({
+			exerciseType: 'pushups',
+			month: THIS_MONTH,
+			targetReps: 60,
+		})
 	})
 
-	it('overwrites an existing goal for the same exerciseType', async () => {
+	it("doesn't change last month's goal", async () => {
+		const { token } = await registerAndGetToken(VALID_USER)
+		const lastMonth = subMonths(accountNow, 1)
+
+		await api.workout.goal.put(
+			{ exerciseType: 'pushups', targetReps: 60 },
+			{ headers: authHeaders(token) },
+		)
+
+		const { data } = await api.workout.progress.get({
+			query: {
+				exerciseType: 'pushups',
+				year: lastMonth.getFullYear(),
+				month: lastMonth.getMonth() + 1,
+			},
+			headers: authHeaders(token),
+		})
+		expect(ProgressResponseSchema.parse(data).goal).toEqual({
+			exerciseType: 'pushups',
+			month: format(lastMonth, 'yyyy-MM'),
+			targetReps: 100,
+		})
+	})
+
+	it('overwrites an existing goal for the same exerciseType and month', async () => {
 		const { token } = await registerAndGetToken(VALID_USER)
 		await api.workout.goal.put(
 			{ exerciseType: 'pushups', targetReps: 60 },
@@ -337,6 +376,7 @@ describe('PUT /workout/goal', () => {
 		expect(status).toBe(200)
 		expect(GoalResponseSchema.parse(data)).toEqual({
 			exerciseType: 'pushups',
+			month: THIS_MONTH,
 			targetReps: 90,
 		})
 	})
@@ -395,7 +435,11 @@ describe('GET /workout/progress', () => {
 		const parsed = ProgressResponseSchema.parse(data)
 		expect(parsed.days).toHaveLength(29)
 		expect(parsed.days.every((d) => d.total === 0)).toBe(true)
-		expect(parsed.goal).toEqual({ exerciseType: 'pushups', targetReps: 100 })
+		expect(parsed.goal).toEqual({
+			exerciseType: 'pushups',
+			month: '2024-02',
+			targetReps: 100,
+		})
 	})
 
 	it('defaults exerciseType to pushups when the query param is omitted', async () => {

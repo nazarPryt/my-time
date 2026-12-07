@@ -63,6 +63,20 @@ export function workoutHistory(
 	})
 }
 
+export interface SeedGoal {
+	/** "2026-09" */
+	month: string
+	targetReps: number
+}
+
+/**
+ * A push-up goal for each month, oldest first, climbing by 10 from 50, so the
+ * calendar shows months with different goals.
+ */
+export function workoutGoalHistory(months: readonly string[]): SeedGoal[] {
+	return months.map((month, i) => ({ month, targetReps: 50 + i * 10 }))
+}
+
 export interface SeedSession {
 	startedAt: Date
 	endedAt: Date

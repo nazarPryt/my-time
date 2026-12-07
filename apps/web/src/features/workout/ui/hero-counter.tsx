@@ -4,10 +4,17 @@ import { GoalEditor } from './goal-editor'
 interface HeroCounterProps {
 	total: number
 	goal: number
+	/** The month `goal` is for, "2026-12". */
+	goalMonth: string
 	onGoalChange: (newGoal: number) => void
 }
 
-export function HeroCounter({ total, goal, onGoalChange }: HeroCounterProps) {
+export function HeroCounter({
+	total,
+	goal,
+	goalMonth,
+	onGoalChange,
+}: HeroCounterProps) {
 	const pct = Math.min(Math.round((total / goal) * 100), 100)
 	const done = total >= goal
 
@@ -56,7 +63,11 @@ export function HeroCounter({ total, goal, onGoalChange }: HeroCounterProps) {
 						)}
 					</span>
 
-					<GoalEditor goal={goal} onGoalChange={onGoalChange} />
+					<GoalEditor
+						goal={goal}
+						month={goalMonth}
+						onGoalChange={onGoalChange}
+					/>
 				</div>
 			</div>
 		</div>

@@ -5,13 +5,28 @@
 //   bun --filter api db:seed -- --email me@x.com   one account
 //
 // Only days with nothing recorded get data, and never today, so it is safe to
-// run again and never touches what you logged yourself.
+// run again and never touches what you logged yourself. Past months get push-up
+// goals only while the account has none.
 import { and, eq, gte } from 'drizzle-orm'
 import { client, db } from '../src/db'
-import { timeSessions, users, workoutSets } from '../src/db/schema'
-import { workoutHistory, workSessionHistory } from '../src/db/seed/dev-history'
+import {
+	timeSessions,
+	users,
+	workoutGoals,
+	workoutSets,
+} from '../src/db/schema'
+import {
+	workoutGoalHistory,
+	workoutHistory,
+	workSessionHistory,
+} from '../src/db/seed/dev-history'
 import { logger } from '../src/shared/logger'
-import { dateKey, dayRange, readTimeZone } from '../src/shared/time-zone'
+import {
+	dateKey,
+	dayRange,
+	monthKey,
+	readTimeZone,
+} from '../src/shared/time-zone'
 
 const WORKOUT_DAYS = 120
 const WORK_DAYS = 45
@@ -52,6 +67,18 @@ async function seedUser(user: { id: string; email: string; timeZone: string }) {
 		`${user.id}:workout`,
 	)
 
+	// The months before this one, oldest first; this month carries the last.
+	const thisMonth = monthKey(now, timeZone)
+	const pastMonths = [...new Set(pastDays.map((day) => day.date.slice(0, 7)))]
+		.filter((month) => month !== thisMonth)
+		.reverse()
+	const [anyGoal] = await db
+		.select({ id: workoutGoals.id })
+		.from(workoutGoals)
+		.where(eq(workoutGoals.userId, user.id))
+		.limit(1)
+	const goals = anyGoal ? [] : workoutGoalHistory(pastMonths)
+
 	const existingSessions = await db
 		.select({ startedAt: timeSessions.startedAt })
 		.from(timeSessions)
@@ -75,6 +102,11 @@ async function seedUser(user: { id: string; email: string; timeZone: string }) {
 			})),
 		)
 	}
+	if (goals.length) {
+		await db
+			.insert(workoutGoals)
+			.values(goals.map((g) => ({ userId: user.id, ...g })))
+	}
 	if (sessions.length) {
 		await db.insert(timeSessions).values(
 			sessions.map((s) => ({
@@ -88,6 +120,7 @@ async function seedUser(user: { id: string; email: string; timeZone: string }) {
 		{
 			email: user.email,
 			workoutSets: sets.length,
+			workoutGoals: goals.length,
 			workSessions: sessions.length,
 		},
 		'seeded development history',

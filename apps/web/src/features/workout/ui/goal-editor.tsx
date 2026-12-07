@@ -1,68 +1,91 @@
-import { Target } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { WORKOUT_TEST_IDS } from '../test-ids'
+import { format, parse, subMonths } from 'date-fns'
+import { type RefObject, useRef, useState } from 'react'
+import { useMediaQuery } from '@/shared/lib/use-media-query'
+import { Dialog, DialogTrigger } from '@/shared/ui/dialog'
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
+import { GoalChip } from './goal-chip'
+import { GoalForm } from './goal-form'
+import { GoalSheet } from './goal-sheet'
+
+/** Tailwind's `sm`: from here the editor opens next to the chip. */
+const WIDE = '(min-width: 40rem)'
 
 interface Props {
 	goal: number
+	/** The month the goal is for, "2026-12": the account's current month. */
+	month: string
 	onGoalChange: (newGoal: number) => void
 }
 
-export function GoalEditor({ goal, onGoalChange }: Props) {
-	const [editing, setEditing] = useState(false)
-	const [input, setInput] = useState('')
+/**
+ * Where focus goes when the editor opens. On a touch screen the keyboard
+ * would cover the − and + and the presets, so the first button takes focus
+ * and the number waits for a tap; elsewhere the number starts selected, so
+ * typing replaces it.
+ */
+function focusNumberUnlessTouch(
+	event: Event,
+	inputRef: RefObject<HTMLInputElement | null>,
+) {
+	if (window.matchMedia('(pointer: coarse)').matches) return
+	event.preventDefault()
+	inputRef.current?.focus()
+	inputRef.current?.select()
+}
+
+/**
+ * The current month's daily goal as a chip that opens its editor: a popover
+ * beside it on a wide screen, a sheet from the bottom on a narrow one. Past
+ * months keep their own goal.
+ */
+export function GoalEditor({ goal, month, onGoalChange }: Props) {
+	const wide = useMediaQuery(WIDE)
+
+	const [open, setOpen] = useState(false)
 
 	const inputRef = useRef<HTMLInputElement>(null)
 
-	const commit = () => {
-		const next = parseInt(input, 10)
-		if (!Number.isNaN(next) && next > 0) onGoalChange(next)
-		setEditing(false)
-		setInput('')
-	}
+	const monthDate = parse(month, 'yyyy-MM', new Date())
+	const monthName = format(monthDate, 'MMMM')
+	const chip = <GoalChip goal={goal} monthName={monthName} />
+	const form = (
+		<GoalForm
+			goal={goal}
+			monthName={monthName}
+			previousMonthName={format(subMonths(monthDate, 1), 'MMMM')}
+			inputRef={inputRef}
+			onSave={(next) => {
+				if (next !== goal) onGoalChange(next)
+				setOpen(false)
+			}}
+			onCancel={() => setOpen(false)}
+		/>
+	)
 
-	useEffect(() => {
-		if (editing) inputRef.current?.focus()
-	}, [editing])
-
-	if (!editing) {
+	if (wide) {
 		return (
-			<button
-				data-testid={WORKOUT_TEST_IDS.goalDisplayBtn}
-				type="button"
-				onClick={() => {
-					setEditing(true)
-					setInput(String(goal))
-				}}
-				className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-			>
-				<Target size={10} strokeWidth={2} />
-				{goal}
-			</button>
+			<Popover open={open} onOpenChange={setOpen}>
+				<PopoverTrigger asChild>{chip}</PopoverTrigger>
+				<PopoverContent
+					className="w-72"
+					collisionPadding={16}
+					onOpenAutoFocus={(event) => focusNumberUnlessTouch(event, inputRef)}
+				>
+					{form}
+				</PopoverContent>
+			</Popover>
 		)
 	}
 
 	return (
-		<div className="flex items-center gap-1.5">
-			<input
-				data-testid={WORKOUT_TEST_IDS.goalInput}
-				ref={inputRef}
-				type="number"
-				value={input}
-				onChange={(e) => setInput(e.target.value)}
-				onKeyDown={(e) => {
-					if (e.key === 'Enter') commit()
-					if (e.key === 'Escape') setEditing(false)
-				}}
-				className="w-20 h-6 rounded border border-border bg-background px-2 text-xs text-foreground outline-none focus:border-foreground/40 tabular-nums"
-			/>
-			<button
-				data-testid={WORKOUT_TEST_IDS.goalSetBtn}
-				type="button"
-				onClick={commit}
-				className="text-xs font-medium text-foreground hover:opacity-70 transition-opacity"
+		<Dialog open={open} onOpenChange={setOpen}>
+			<DialogTrigger asChild>{chip}</DialogTrigger>
+			<GoalSheet
+				title={`Daily goal for ${monthName}`}
+				onOpenAutoFocus={(event) => focusNumberUnlessTouch(event, inputRef)}
 			>
-				Set
-			</button>
-		</div>
+				{form}
+			</GoalSheet>
+		</Dialog>
 	)
 }

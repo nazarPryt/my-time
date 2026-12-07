@@ -109,6 +109,34 @@ test.describe('Push-ups calendar on dashboard home', () => {
 		await expect(restDay).toContainText('no push-ups')
 	})
 
+	test("judges each month by that month's own goal", async ({
+		page,
+		homePage,
+	}) => {
+		// 80 push-ups on the 1st of both months: enough only for last month's goal.
+		await mockWorkoutProgressByMonth(
+			page,
+			() => ({ 1: 80 }),
+			(month) => (month === LAST_MONTH ? 70 : 100),
+		)
+		await homePage.goto()
+		await homePage.calendarViewOption.click()
+
+		await expect(homePage.progressChart).toContainText('Goal: 100 reps')
+		await expect(homePage.calendarDay(`${THIS_MONTH}-01`)).toHaveAttribute(
+			'data-goal-reached',
+			'false',
+		)
+
+		await homePage.prevMonthBtn.click()
+
+		await expect(homePage.progressChart).toContainText('Goal: 70 reps')
+		await expect(homePage.calendarDay(`${LAST_MONTH}-01`)).toHaveAttribute(
+			'data-goal-reached',
+			'true',
+		)
+	})
+
 	test('marks today and leaves the days after it empty', async ({
 		page,
 		homePage,

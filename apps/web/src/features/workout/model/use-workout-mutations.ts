@@ -1,4 +1,8 @@
-import type { SetResponse, TodayResponse } from '@my-time/contracts'
+import type {
+	ProgressResponse,
+	SetResponse,
+	TodayResponse,
+} from '@my-time/contracts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { workoutKeys } from '../api/keys'
 import { workoutMutations } from '../api/mutations'
@@ -105,9 +109,12 @@ export function useClearSets() {
 	})
 }
 
-/** Shows the new goal at once; a failure brings the saved one back. */
+/**
+ * Shows the new goal at once; a failure brings the saved one back. The goal
+ * is the current month's only, so the chart's other months keep theirs.
+ */
 export function useUpdateGoal() {
-	const { hold, edit, staleChart } = useEditToday()
+	const { queryClient, hold, edit } = useEditToday()
 
 	return useMutation({
 		...workoutMutations.updateGoal,
@@ -128,6 +135,12 @@ export function useUpdateGoal() {
 				goal: { ...today.goal, targetReps: previous },
 			}))
 		},
-		onSuccess: () => void staleChart(),
+		onSuccess: (goal) => {
+			const [year, month] = goal.month.split('-').map(Number)
+			queryClient.setQueryData<ProgressResponse>(
+				workoutKeys.progress(goal.exerciseType, year, month),
+				(progress) => (progress ? { ...progress, goal } : progress),
+			)
+		},
 	})
 }

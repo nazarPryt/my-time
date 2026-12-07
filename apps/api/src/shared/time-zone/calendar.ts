@@ -58,3 +58,8 @@ export function monthRange(
 	const start = new TZDate(year, month - 1, 1, timeZone)
 	return { start: plain(start), end: plain(addMonths(start, 1)) }
 }
+
+/** "yyyy-MM" of the month `instant` falls in, in `timeZone`. */
+export function monthKey(instant: Date, timeZone: string): string {
+	return format(new TZDate(instant, timeZone), 'yyyy-MM')
+}

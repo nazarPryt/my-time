@@ -9,3 +9,8 @@ export function parseReps(text: string): number | null {
 	if (reps < 1 || reps > MAX_SET_REPS) return null
 	return reps
 }
+
+/** One rep more or fewer, staying between 1 and MAX_SET_REPS. */
+export function stepReps(reps: number, direction: 1 | -1): number {
+	return Math.min(Math.max(reps + direction, 1), MAX_SET_REPS)
+}

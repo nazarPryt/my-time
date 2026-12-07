@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { MAX_SET_REPS, parseReps } from './parse-reps'
+import { MAX_SET_REPS, parseReps, stepReps } from './parse-reps'
 
 describe('parseReps', () => {
 	test('reads a whole number', () => {
@@ -21,5 +21,17 @@ describe('parseReps', () => {
 		for (const text of ['', '  ', '-5', '2.5', '1e2', 'ten', '12a']) {
 			expect(parseReps(text)).toBeNull()
 		}
+	})
+})
+
+describe('stepReps', () => {
+	test('adds or takes away one rep', () => {
+		expect(stepReps(12, 1)).toBe(13)
+		expect(stepReps(12, -1)).toBe(11)
+	})
+
+	test('stays between 1 and the maximum', () => {
+		expect(stepReps(1, -1)).toBe(1)
+		expect(stepReps(MAX_SET_REPS, 1)).toBe(MAX_SET_REPS)
 	})
 })

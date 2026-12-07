@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { workoutQueries } from '../api/queries'
+import { newestReps } from '../lib/newest-reps'
 import { EXERCISE_TYPE } from './constants'
 import { useRestTimerStore } from './rest-timer-store'
 import {
@@ -24,6 +25,8 @@ export function useWorkout() {
 	return {
 		data: today.data,
 		loading: today.isPending,
+		/** Today's newest set's reps, where "Any number" starts. */
+		lastReps: newestReps(today.data?.sets ?? []),
 		submitting,
 		addSet: (reps: number) => {
 			if (!today.data || submitting) return

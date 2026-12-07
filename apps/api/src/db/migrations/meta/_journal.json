@@ -183,6 +183,13 @@
 			"when": 1796588908218,
 			"tag": "0025_drop-permesso-timezone",
 			"breakpoints": true
+		},
+		{
+			"idx": 26,
+			"version": "7",
+			"when": 1796678351108,
+			"tag": "0026_workout-monthly-goals",
+			"breakpoints": true
 		}
 	]
 }

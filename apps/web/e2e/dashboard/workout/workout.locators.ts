@@ -20,8 +20,15 @@ export class WorkoutLocators extends BaseLocators {
 	readonly repsLeft: Locator
 	readonly goalReached: Locator
 	readonly goalDisplayBtn: Locator
+	// The goal editor opens in a popover outside the hero card.
+	readonly goalForm: Locator
+	/** The editor on a narrow screen, sliding up from the bottom. */
+	readonly goalSheet: Locator
 	readonly goalInput: Locator
 	readonly goalSetBtn: Locator
+	readonly goalStepDown: Locator
+	readonly goalStepUp: Locator
+	readonly goalError: Locator
 
 	// Quick add buttons
 	readonly quickAddButtons: Locator
@@ -30,6 +37,8 @@ export class WorkoutLocators extends BaseLocators {
 	readonly customRepsForm: Locator
 	readonly customRepsInput: Locator
 	readonly customRepsSubmit: Locator
+	readonly customRepsStepDown: Locator
+	readonly customRepsStepUp: Locator
 	readonly customRepsError: Locator
 
 	readonly restTimerDial: Locator
@@ -66,8 +75,13 @@ export class WorkoutLocators extends BaseLocators {
 		this.goalDisplayBtn = this.heroCounter.getByTestId(
 			WORKOUT_TEST_IDS.goalDisplayBtn,
 		)
-		this.goalInput = this.heroCounter.getByTestId(WORKOUT_TEST_IDS.goalInput)
-		this.goalSetBtn = this.heroCounter.getByTestId(WORKOUT_TEST_IDS.goalSetBtn)
+		this.goalForm = page.getByTestId(WORKOUT_TEST_IDS.goalForm)
+		this.goalSheet = page.getByTestId(WORKOUT_TEST_IDS.goalSheet)
+		this.goalInput = this.goalForm.getByTestId(WORKOUT_TEST_IDS.goalInput)
+		this.goalSetBtn = this.goalForm.getByTestId(WORKOUT_TEST_IDS.goalSetBtn)
+		this.goalStepDown = this.goalForm.getByTestId(WORKOUT_TEST_IDS.goalStepDown)
+		this.goalStepUp = this.goalForm.getByTestId(WORKOUT_TEST_IDS.goalStepUp)
+		this.goalError = this.goalForm.getByTestId(WORKOUT_TEST_IDS.goalError)
 
 		this.quickAddButtons = this.workoutPage.getByTestId(
 			WORKOUT_TEST_IDS.quickAddButtons,
@@ -81,6 +95,12 @@ export class WorkoutLocators extends BaseLocators {
 		)
 		this.customRepsSubmit = this.customRepsForm.getByTestId(
 			WORKOUT_TEST_IDS.customRepsSubmit,
+		)
+		this.customRepsStepDown = this.customRepsForm.getByTestId(
+			WORKOUT_TEST_IDS.customRepsStepDown,
+		)
+		this.customRepsStepUp = this.customRepsForm.getByTestId(
+			WORKOUT_TEST_IDS.customRepsStepUp,
 		)
 		this.customRepsError = this.workoutPage.getByTestId(
 			WORKOUT_TEST_IDS.customRepsError,
@@ -112,5 +132,9 @@ export class WorkoutLocators extends BaseLocators {
 
 	quickAddBtn(reps: number) {
 		return this.quickAddButtons.getByTestId(WORKOUT_TEST_IDS.quickAddBtn(reps))
+	}
+
+	goalPreset(reps: number) {
+		return this.goalForm.getByTestId(WORKOUT_TEST_IDS.goalPreset(reps))
 	}
 }

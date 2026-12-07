@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { dateKey, dayRange } from '@shared/time-zone'
-import { seededRandom, workoutHistory, workSessionHistory } from './dev-history'
+import {
+	seededRandom,
+	workoutGoalHistory,
+	workoutHistory,
+	workSessionHistory,
+} from './dev-history'
 
 const ZONE = 'Europe/Rome'
 const NOW = new Date('2026-12-07T10:00:00Z')
@@ -51,6 +56,16 @@ describe('workoutHistory', () => {
 
 	test('reps are believable', () => {
 		expect(sets.every((s) => s.reps >= 5 && s.reps <= 25)).toBe(true)
+	})
+})
+
+describe('workoutGoalHistory', () => {
+	test('climbs month by month from the oldest', () => {
+		expect(workoutGoalHistory(['2026-09', '2026-10', '2026-11'])).toEqual([
+			{ month: '2026-09', targetReps: 50 },
+			{ month: '2026-10', targetReps: 60 },
+			{ month: '2026-11', targetReps: 70 },
+		])
 	})
 })
 
