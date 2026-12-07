@@ -5,14 +5,14 @@ import type {
 	SetResponse,
 	TodayResponse,
 } from '@my-time/contracts'
-import { endOfDay, endOfMonth, startOfDay, startOfMonth } from 'date-fns'
+import { dayFor, getUserTimeZone, monthRange } from '@shared/time-zone'
 import { buildMonthDays, sumRepsByDay } from './lib/progress'
 import { toGoalResponse, toSetResponse } from './lib/responses'
 import { workoutGoalsRepository, workoutSetsRepository } from './repository'
 
-function todayBounds() {
-	const now = new Date()
-	return { start: startOfDay(now), end: endOfDay(now) }
+/** Today's [start, end) in the account's timezone. */
+async function todayBounds(userId: string) {
+	return dayFor(await getUserTimeZone(userId), new Date())
 }
 
 export const workoutService = {
@@ -20,7 +20,7 @@ export const workoutService = {
 		userId: string,
 		exerciseType: ExerciseType,
 	): Promise<TodayResponse> => {
-		const { start, end } = todayBounds()
+		const { start, end } = await todayBounds(userId)
 		const [sets, goal] = await Promise.all([
 			workoutSetsRepository.getTodaySets(userId, exerciseType, start, end),
 			workoutGoalsRepository.getGoal(userId, exerciseType),
@@ -50,7 +50,7 @@ export const workoutService = {
 		userId: string,
 		exerciseType: ExerciseType,
 	): Promise<void> => {
-		const { start, end } = todayBounds()
+		const { start, end } = await todayBounds(userId)
 		await workoutSetsRepository.resetTodaySets(userId, exerciseType, start, end)
 	},
 
@@ -73,17 +73,16 @@ export const workoutService = {
 		year: number,
 		month: number,
 	): Promise<ProgressResponse> => {
-		const firstDay = new Date(year, month - 1, 1)
-		const start = startOfMonth(firstDay)
-		const end = endOfMonth(firstDay)
+		const timeZone = await getUserTimeZone(userId)
+		const { start, end } = monthRange(timeZone, year, month)
 
 		const [sets, goal] = await Promise.all([
 			workoutSetsRepository.getMonthSets(userId, exerciseType, start, end),
 			workoutGoalsRepository.getGoal(userId, exerciseType),
 		])
 
-		const totals = sumRepsByDay(sets)
-		const days = buildMonthDays(firstDay, year, month, totals)
+		const totals = sumRepsByDay(sets, timeZone)
+		const days = buildMonthDays(year, month, totals)
 
 		return {
 			days,

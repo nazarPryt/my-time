@@ -5,6 +5,7 @@ import {
 	bankSubscriptions,
 	bankTelegramLinks,
 	bankTransactions,
+	users,
 } from '@db/schema'
 import type { BankTransactionKind, Currency } from '@my-time/contracts'
 import {
@@ -468,14 +469,21 @@ export const bankSubscriptionsRepository = {
 	},
 
 	/** Active subscriptions with a charge due on or before `today`, for the hourly job. */
-	listDue: async (today: string) => {
+	/** Active ones due by `untilOn`, with the owner's stored timezone. */
+	listDue: async (untilOn: string) => {
 		return db
-			.select({ id: bankSubscriptions.id, userId: bankSubscriptions.userId })
+			.select({
+				id: bankSubscriptions.id,
+				userId: bankSubscriptions.userId,
+				nextDueOn: bankSubscriptions.nextDueOn,
+				timeZone: users.timeZone,
+			})
 			.from(bankSubscriptions)
+			.innerJoin(users, eq(users.id, bankSubscriptions.userId))
 			.where(
 				and(
 					isNull(bankSubscriptions.cancelledAt),
-					lte(bankSubscriptions.nextDueOn, today),
+					lte(bankSubscriptions.nextDueOn, untilOn),
 				),
 			)
 			.orderBy(asc(bankSubscriptions.userId), asc(bankSubscriptions.nextDueOn))

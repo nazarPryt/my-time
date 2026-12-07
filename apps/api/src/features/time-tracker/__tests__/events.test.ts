@@ -9,7 +9,7 @@ import {
 } from 'bun:test'
 import { client, db } from '@db'
 import { timeSessions } from '@db/schema'
-import { SessionStreamStateSchema } from '@my-time/contracts'
+import { DEFAULT_TIME_ZONE, SessionStreamStateSchema } from '@my-time/contracts'
 import { API_CONFIG } from '@shared/api-config'
 import { addMilliseconds, subHours } from 'date-fns'
 import { eq, sql } from 'drizzle-orm'
@@ -98,7 +98,12 @@ describe('session SSE', () => {
 	it('refreshes computed totals at the server boundary without a session mutation', async () => {
 		const { userId } = await registerAndGetToken(VALID_USER)
 		const activeSession = await timeTrackerService.startSession(userId, 'work')
-		const before = buildTimerSnapshot(600_000, activeSession, new Date())
+		const before = buildTimerSnapshot(
+			600_000,
+			activeSession,
+			new Date(),
+			DEFAULT_TIME_ZONE,
+		)
 		const boundary = addMilliseconds(new Date(), 100)
 		const after = {
 			...before,
@@ -226,7 +231,7 @@ describe('session SSE', () => {
 			await notification
 			finishRead({
 				activeSession: null,
-				timer: buildTimerSnapshot(0, null, new Date()),
+				timer: buildTimerSnapshot(0, null, new Date(), DEFAULT_TIME_ZONE),
 			})
 			expect((await state(reader)).activeSession).toBeNull()
 			expect((await state(reader)).activeSession?.id).toBe(session?.id)

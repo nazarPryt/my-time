@@ -1,7 +1,8 @@
 # Idea: a timezone per user
 
-Status: planned, nothing built. Written 2026-11-30 from the Home Bank bot
-review; reviewed against the code 2026-12-04.
+Status: built 2026-12-06 (branch `feat/user-timezones`), except mobile (see
+"Built differently"). Written 2026-11-30 from the Home Bank bot review;
+reviewed against the code 2026-12-04.
 
 ## The problem
 
@@ -120,6 +121,27 @@ desktop) and the GNOME extension project the day from `snapshot.timeZone`.
 - Update `AGENTS.md` (Date & time; time-tracker sync says "the API server
   timezone defines daily accounting") and the comment in
   `subscription-schedule.ts`.
+
+## Built differently
+
+- **Permesso column:** seeded and dropped in the same release, as two
+  migrations (`0024` adds the `users` columns and seeds them, `0025` drops
+  `permesso_subscriptions.timezone`). A seed skips `'UTC'`, that column's
+  default. `PUT /permesso/schedule` no longer takes a timezone.
+- **Same timezone?** Clients compare the device and account zones by their
+  UTC offsets over the next year (`sameTimeZone`), not by name: Bun keeps
+  aliases as given while Chrome canonicalizes them, so names alone would
+  flip an auto account between `Asia/Calcutta` and `Asia/Kolkata`. Zones with
+  identical rules (Rome, Paris) count as one, since days are the same.
+- **"Switch" in manual mode** saves the device timezone and stays manual.
+  "Not now" is remembered per device/account pair in `localStorage`.
+- **On change** the web invalidates every query except `/auth/me` (which it
+  updates in place): simpler than listing features, and changes are rare.
+- **Weekly summary** `date` is now the start of the day in the account's
+  timezone; the web formats it with that timezone.
+- **Mobile** is unchanged: it has no settings yet, and its workout store
+  still uses the device clock. `@my-time/client-features/time-zone` has the
+  helpers it needs.
 
 ## Later
 

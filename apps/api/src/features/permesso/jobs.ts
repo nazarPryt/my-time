@@ -23,7 +23,7 @@ export async function runScheduledChecks() {
 	const now = new Date()
 	const subscriptions = await permessoRepository.listAll()
 	const due = subscriptions.filter((s) =>
-		s.checkHours.includes(getHourInTimeZone(now, s.timezone)),
+		s.checkHours.includes(getHourInTimeZone(now, s.timeZone)),
 	)
 	if (due.length === 0) return { due: 0, succeeded: 0, failed: 0 }
 
@@ -60,7 +60,7 @@ export async function runScheduledChecks() {
 export const PERMESSO_CHECKS_JOB = 'permesso.scheduled-checks'
 
 // Fires every hour on the hour and checks only the subscriptions whose
-// current local hour (per-subscription timezone) is in their checkHours —
+// current local hour (the account's timezone) is in their checkHours —
 // each user picks their own check times from the Permesso Status page.
 export function schedulePermessoJobs() {
 	scheduleJob(PERMESSO_CHECKS_JOB, CHECK_CRON_SCHEDULE, runScheduledChecks)

@@ -1,8 +1,9 @@
-import type {
-	LoginRequest,
-	MeResponse,
-	RegisterRequest,
-	TokenPair,
+import {
+	canonicalTimeZone,
+	type LoginRequest,
+	type MeResponse,
+	type RegisterRequest,
+	type TokenPair,
 } from '@my-time/contracts'
 import { type JwtHandle, verifyToken } from '@shared/jwt'
 import { logger } from '@shared/logger'
@@ -55,6 +56,8 @@ export const authService = {
 			email,
 			name: data.name,
 			passwordHash,
+			// An unknown name keeps the column default rather than failing sign-up.
+			timeZone: data.timeZone ? canonicalTimeZone(data.timeZone) : null,
 		})
 
 		authEventsTotal.inc({ event: 'register' })

@@ -6,6 +6,7 @@ import {
 	DEFAULT_CURRENCY,
 } from '@my-time/contracts'
 import { useState } from 'react'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { toast } from '@/shared/ui/toaster'
 import { formatSignedMoney } from '../../../lib/format-money'
 import { todayIso } from '../../../lib/month'
@@ -40,10 +41,11 @@ export function useTransactionDraft({
 	onSaved,
 	onDelete,
 }: Options) {
+	const timeZone = useAccountTimeZone()
 	const saveTransaction = useSaveTransaction()
 
 	const [draft, setDraft] = useState<Draft>(() =>
-		initialDraft(target, accounts, accountId, todayIso()),
+		initialDraft(target, accounts, accountId, todayIso(timeZone)),
 	)
 	const [problem, setProblem] = useState<string | null>(null)
 

@@ -182,7 +182,7 @@ test.describe('Permesso status', () => {
 		await expect(permessoPage.historyRows.first()).toContainText(lastError)
 		await expect(permessoPage.historyRows.first()).toContainText('Scheduled')
 	})
-	test('confirms enabling an hour with timezone and turning it off', async ({
+	test('confirms enabling an hour and turning it off', async ({
 		page,
 		permessoPage,
 	}) => {
@@ -198,12 +198,8 @@ test.describe('Permesso status', () => {
 		await permessoPage.hour(12).click()
 		await permessoPage.confirmDialogConfirmBtn.click()
 		const payload = (await enabled).postDataJSON()
-		expect(payload.checkHours).toEqual([9, 12])
-		expect(payload.timezone).toBe(
-			await page.evaluate(
-				() => Intl.DateTimeFormat().resolvedOptions().timeZone,
-			),
-		)
+		// Hours are in the account's timezone, so none is sent.
+		expect(payload).toEqual({ checkHours: [9, 12] })
 		await expect(permessoPage.hour(12)).toHaveAttribute('aria-pressed', 'true')
 		await permessoPage.hour(12).click()
 		await permessoPage.confirmDialogCancelBtn.click()

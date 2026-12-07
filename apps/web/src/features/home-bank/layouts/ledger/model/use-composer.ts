@@ -4,6 +4,7 @@ import type {
 	BankTransactionKind,
 } from '@my-time/contracts'
 import { useEffect, useRef, useState } from 'react'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { toast } from '@/shared/ui/toaster'
 import { monthOf, todayIso } from '../../../lib/month'
 import { ERRORS } from '../../../model/error-messages'
@@ -35,11 +36,12 @@ interface Options {
 
 /** The always-open form: a new entry, or a transaction loaded for editing. */
 export function useComposer({ bank, inline, onSaved }: Options) {
+	const timeZone = useAccountTimeZone()
 	const saveTransaction = useSaveTransaction()
 	const deleteTransaction = useDeleteTransaction()
 
 	const [draft, setDraft] = useState<Draft>(() =>
-		newDraft(bank.accounts, todayIso()),
+		newDraft(bank.accounts, todayIso(timeZone)),
 	)
 	const [errors, setErrors] = useState<DraftErrors>({})
 	// Focus waits for the render that puts the new value in the field.
@@ -104,7 +106,7 @@ export function useComposer({ bank, inline, onSaved }: Options) {
 	}
 
 	function startNew(kind: BankTransactionKind = 'expense') {
-		setDraft(newDraft(bank.accounts, todayIso(), kind))
+		setDraft(newDraft(bank.accounts, todayIso(timeZone), kind))
 		setErrors({})
 		saveTransaction.reset()
 	}
@@ -126,7 +128,7 @@ export function useComposer({ bank, inline, onSaved }: Options) {
 		// A day in another month shows that month, so the row is on screen.
 		bank.showMonth(monthOf(transaction.occurredOn))
 		if (edited) {
-			setDraft(newDraft(bank.accounts, todayIso()))
+			setDraft(newDraft(bank.accounts, todayIso(timeZone)))
 			toast('Saved')
 		} else {
 			setDraft(nextDraft)

@@ -13,6 +13,7 @@ import {
 } from '@my-time/contracts'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { todayIso } from '../lib/month'
 import { ERRORS } from './error-messages'
 import { useSaveSubscription } from './use-home-bank-subscriptions'
@@ -64,6 +65,7 @@ function laterDay(a: string, b: string): string {
 function initialValues(
 	target: SubscriptionFormTarget,
 	accounts: BankAccount[],
+	today: string,
 ): SubscriptionFormValues {
 	if (target.mode === 'add') {
 		const defaultAccount = accounts.find((a) => a.isDefault) ?? accounts[0]
@@ -74,7 +76,7 @@ function initialValues(
 			categoryId: NO_CATEGORY,
 			unit: 'month',
 			every: '1',
-			nextDueOn: todayIso(),
+			nextDueOn: today,
 		}
 	}
 	const { subscription } = target
@@ -88,7 +90,7 @@ function initialValues(
 		// A cancelled one may point at a date that has passed; restarting needs today or later.
 		nextDueOn:
 			target.mode === 'restart'
-				? laterDay(subscription.nextDueOn, todayIso())
+				? laterDay(subscription.nextDueOn, today)
 				: subscription.nextDueOn,
 	}
 }
@@ -135,9 +137,10 @@ function toUpdateBody(
 
 export function useSubscriptionForm({ target, accounts, onSaved }: Options) {
 	const saveSubscription = useSaveSubscription()
+	const timeZone = useAccountTimeZone()
 	const form = useForm<SubscriptionFormValues>({
 		resolver: zodResolver(SubscriptionFormSchema),
-		defaultValues: initialValues(target, accounts),
+		defaultValues: initialValues(target, accounts, todayIso(timeZone)),
 	})
 
 	const accountId = form.watch('accountId')

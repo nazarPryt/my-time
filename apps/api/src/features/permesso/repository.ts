@@ -1,5 +1,6 @@
 import { db } from '@db'
-import { permessoChecks, permessoSubscriptions } from '@db/schema'
+import { permessoChecks, permessoSubscriptions, users } from '@db/schema'
+import { readTimeZone } from '@shared/time-zone'
 import { desc, eq } from 'drizzle-orm'
 import { DEFAULT_HISTORY_LIMIT } from './constants'
 import type { PermessoCheckResult } from './types'
@@ -58,14 +59,10 @@ export const permessoRepository = {
 		})
 	},
 
-	updateCheckHours: async (
-		userId: string,
-		checkHours: number[],
-		timezone: string,
-	) => {
+	updateCheckHours: async (userId: string, checkHours: number[]) => {
 		const [row] = await db
 			.update(permessoSubscriptions)
-			.set({ checkHours, timezone, updatedAt: new Date() })
+			.set({ checkHours, updatedAt: new Date() })
 			.where(eq(permessoSubscriptions.userId, userId))
 			.returning()
 		return row ?? null
@@ -80,10 +77,21 @@ export const permessoRepository = {
 			.limit(limit)
 	},
 
+	/** With the account's timezone, which `checkHours` are in. */
 	listAll: async () => {
 		// Every row has a practiceNumber (set at creation), so no filter is needed —
 		// a subscription only exists once a user has entered one.
-		return db.select().from(permessoSubscriptions)
+		const rows = await db
+			.select({
+				subscription: permessoSubscriptions,
+				timeZone: users.timeZone,
+			})
+			.from(permessoSubscriptions)
+			.innerJoin(users, eq(users.id, permessoSubscriptions.userId))
+		return rows.map(({ subscription, timeZone }) => ({
+			...subscription,
+			timeZone: readTimeZone(timeZone),
+		}))
 	},
 
 	setTelegramLinkToken: async (userId: string, linkToken: string) => {

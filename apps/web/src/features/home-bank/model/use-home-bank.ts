@@ -5,6 +5,7 @@ import {
 	useQueryClient,
 } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { homeBankKeys } from '../api/keys'
 import { homeBankQueries } from '../api/queries'
 import { currentMonth } from '../lib/month'
@@ -16,8 +17,9 @@ export type HomeBankStatus = 'loading' | 'error' | 'ready'
 /** Balances, categories and the month on screen; every visit starts on this month. */
 export function useHomeBank() {
 	const queryClient = useQueryClient()
+	const timeZone = useAccountTimeZone()
 
-	const [openedOn] = useState<Month>(currentMonth)
+	const [openedOn] = useState<Month>(() => currentMonth(timeZone))
 	const [month, setMonth] = useState(openedOn)
 
 	const accounts = useQuery(homeBankQueries.accounts())

@@ -137,6 +137,9 @@ jobs:
       # matching the service above — no env overrides needed. Migrations run
       # themselves, from apps/api/src/test/setup.ts.
       - run: bun --filter api test
+      # Again on UTC+14: days come from each account's timezone, never the
+      # server's clock.
+      - run: bun --filter api test:far-tz
 
   test-web:
     name: Web unit tests
@@ -159,6 +162,7 @@ jobs:
       - run: bun --filter @my-time/session-sync test
       - run: bun --filter english-quiz test
       - run: bun --filter @my-time/contracts test
+      - run: bun --filter @my-time/client-features test
       - run: bun run test:scripts
 
   test-desktop:

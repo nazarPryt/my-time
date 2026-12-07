@@ -2,11 +2,12 @@
 	"name": "api",
 	"version": "1.0.50",
 	"scripts": {
-		"test": "bun test src --env-file .env.test --isolate",
+		"test": "TZ=UTC bun test src --env-file .env.test --isolate",
+		"test:far-tz": "TZ=Pacific/Kiritimati bun test src --env-file .env.test --isolate",
 		"typecheck": "tsc --noEmit",
 		"test:db:up": "docker compose -f ../../docker-compose.test.yml up -d --wait",
 		"test:db:down": "docker compose -f ../../docker-compose.test.yml down",
-		"test:ci": "bun run test:db:up && bun test src --env-file .env.test --isolate; bun run test:db:down",
+		"test:ci": "bun run test:db:up && bun run test && bun run test:far-tz; bun run test:db:down",
 		"dev": "bun run --watch src/index.ts",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
@@ -19,6 +20,7 @@
 		"secrets:updatekeys:dev": "sops updatekeys --input-type dotenv .env.development.enc"
 	},
 	"dependencies": {
+		"@date-fns/tz": "1.5.0",
 		"@elysiajs/cors": "1.4.2",
 		"@elysiajs/jwt": "1.4.2",
 		"@my-time/contracts": "workspace:*",

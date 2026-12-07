@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'bun:test'
-import { format, subDays, subMinutes } from 'date-fns'
+import { dateKey } from '@shared/time-zone'
+import { subDays, subMinutes } from 'date-fns'
 import { groupCompletedWorkByDay } from './group-completed-work-by-day'
+
+const TIME_ZONE = 'Europe/Rome'
+const NOON = new Date('2026-06-10T10:00:00Z')
+const group = (sessions: Parameters<typeof groupCompletedWorkByDay>[0]) =>
+	groupCompletedWorkByDay(sessions, TIME_ZONE)
 
 describe('groupCompletedWorkByDay', () => {
 	it('returns an empty map for no sessions', () => {
-		expect(groupCompletedWorkByDay([])).toEqual(new Map())
+		expect(groupCompletedWorkByDay([], TIME_ZONE)).toEqual(new Map())
 	})
 
 	it('buckets multiple completed sessions on the same day together', () => {
-		const now = new Date()
-		const byDay = groupCompletedWorkByDay([
+		const now = NOON
+		const byDay = group([
 			{
 				type: 'work',
 				startedAt: subMinutes(now, 90),
@@ -24,7 +30,7 @@ describe('groupCompletedWorkByDay', () => {
 			}, // 40 min
 		])
 
-		const key = format(now, 'yyyy-MM-dd')
+		const key = dateKey(now, TIME_ZONE)
 		expect(byDay.get(key)).toEqual({
 			totalWorkSeconds: 30 * 60 + 40 * 60,
 			sessionsCompleted: 2,
@@ -32,9 +38,9 @@ describe('groupCompletedWorkByDay', () => {
 	})
 
 	it('keeps different days in separate buckets', () => {
-		const today = new Date()
+		const today = NOON
 		const yesterday = subDays(today, 1)
-		const byDay = groupCompletedWorkByDay([
+		const byDay = group([
 			{
 				type: 'work',
 				startedAt: subMinutes(today, 60),
@@ -53,8 +59,8 @@ describe('groupCompletedWorkByDay', () => {
 	})
 
 	it('ignores abandoned and still-open sessions', () => {
-		const now = new Date()
-		const byDay = groupCompletedWorkByDay([
+		const now = NOON
+		const byDay = group([
 			{
 				type: 'work',
 				startedAt: subMinutes(now, 60),

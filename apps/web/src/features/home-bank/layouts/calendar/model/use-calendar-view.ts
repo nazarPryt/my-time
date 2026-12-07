@@ -1,5 +1,6 @@
 import type { BankTransaction, Currency, Month } from '@my-time/contracts'
 import { useMemo, useState } from 'react'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { monthOf, todayIso } from '../../../lib/month'
 import type { HomeBank } from '../../../model/use-home-bank'
 import { buildMonthGrid, findDay } from '../lib/build-month-grid'
@@ -14,11 +15,13 @@ const NO_TRANSACTIONS: BankTransaction[] = []
 
 /** The picked day, the entry being edited and the grid's currency. */
 export function useCalendarView(bank: HomeBank) {
+	const timeZone = useAccountTimeZone()
+
 	const [picked, setPicked] = useState<string | null>(null)
 	const [editingId, setEditingId] = useState<string | null>(null)
 	const [chosenCurrency, setChosenCurrency] = useState<Currency | null>(null)
 
-	const today = todayIso()
+	const today = todayIso(timeZone)
 	const day = shownDay(bank.month, picked, today)
 	const currencies = useMemo(
 		() => accountCurrencies(bank.accounts),

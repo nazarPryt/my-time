@@ -66,8 +66,8 @@ example 3650 days, 520 weeks, 120 months, 10 years).
    2 months: 31 Mar, 31 May, 31 Jul, 30 Sep, 30 Nov.
 3. **29 February:** a yearly bill on 29 Feb is charged on 28 Feb in other
    years and on 29 Feb again in leap years.
-4. **Timezone:** "today" and every due date follow the API server's timezone
-   (production pins it), the same rule the time tracker uses. Only the API
+4. **Timezone:** "today" and every due date follow the account's timezone
+   (`users.time_zone`), the same rule the time tracker uses. Only the API
    calculates due dates; the web shows what the API returns.
 5. **No past charges:** "Next charge on" can't be before today. Nothing before
    it is ever recorded. A free trial is simply a later "Next charge on".

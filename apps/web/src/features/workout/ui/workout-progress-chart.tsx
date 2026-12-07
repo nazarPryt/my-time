@@ -1,5 +1,7 @@
+import { inTimeZone } from '@my-time/client-features/time-zone'
 import { format } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { ChartSkeleton } from '@/shared/ui/chart-skeleton'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useWorkoutProgress } from '../model/use-workout-progress'
@@ -39,10 +41,11 @@ function ChartBody({ loading, empty, monthLabel, ...bars }: ChartBodyProps) {
 }
 
 export function WorkoutProgressChart() {
+	const timeZone = useAccountTimeZone()
 	const { data, loading, goalReps, cursor, prevMonth, nextMonth } =
 		useWorkoutProgress()
 
-	const now = new Date()
+	const now = inTimeZone(new Date(), timeZone)
 	const monthLabel = format(cursor, 'MMMM yyyy')
 	const isCurrentMonth =
 		cursor.getFullYear() === now.getFullYear() &&

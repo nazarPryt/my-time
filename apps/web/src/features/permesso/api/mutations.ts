@@ -9,10 +9,8 @@ export const permessoMutations = {
 		api.permesso.put({ practiceNumber }),
 	),
 	updateSchedule: apiMutationOptions(({ checkHours }: ScheduleChange) =>
-		api.permesso.schedule.put({
-			checkHours,
-			timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-		}),
+		// Hours are in the account's timezone (Settings).
+		api.permesso.schedule.put({ checkHours }),
 	),
 	runCheck: apiMutationOptions(() => api.permesso.check.post()),
 	createTelegramLink: apiMutationOptions(() =>

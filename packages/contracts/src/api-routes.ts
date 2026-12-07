@@ -92,6 +92,7 @@ export const RELEASES_ROUTES = {
 export const USER_SETTINGS_ROUTES = {
 	prefix: '/settings',
 	root: '/',
+	timeZone: '/time-zone',
 } as const
 
 export const CLIENT_ERRORS_ROUTES = {

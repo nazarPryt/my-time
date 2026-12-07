@@ -4,10 +4,16 @@ import type { Page } from '@playwright/test'
 
 export const API_ME = `**${API_PREFIX}${AUTH_ROUTES.prefix}${AUTH_ROUTES.me}`
 
+/** The browser runs on this host, so its timezone is the same one. */
+export const HOST_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
+
+/** In auto mode on the device's own timezone: nothing to sync on load. */
 export const MOCK_USER: MeResponse = {
 	id: 'user-1',
 	email: 'test@example.com',
 	name: 'Test User',
+	timeZone: HOST_TIME_ZONE,
+	timeZoneMode: 'auto',
 }
 
 /** Stubs the auth guard's `/auth/me` check as a successful login. */

@@ -1,8 +1,12 @@
+import { inTimeZone } from '@my-time/client-features/time-zone'
 import { format } from 'date-fns'
 import { Dumbbell } from 'lucide-react'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import { WORKOUT_TEST_IDS } from '../test-ids'
 
 export function WorkoutHeader() {
+	const timeZone = useAccountTimeZone()
+
 	return (
 		<header
 			data-testid={WORKOUT_TEST_IDS.header}
@@ -20,7 +24,7 @@ export function WorkoutHeader() {
 				data-testid={WORKOUT_TEST_IDS.date}
 				className="ml-auto text-xs text-muted-foreground"
 			>
-				{format(new Date(), 'EEEE, MMMM d')}
+				{format(inTimeZone(new Date(), timeZone), 'EEEE, MMMM d')}
 			</span>
 		</header>
 	)

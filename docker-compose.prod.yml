@@ -44,9 +44,6 @@ services:
       - "9464"
     environment:
       NODE_ENV: production
-      # Decides "today" for the time tracker's days, Home Bank's Telegram
-      # entries and the due dates of Home Bank subscriptions.
-      TZ: ${TZ:-Europe/Rome}
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       JWT_SECRET: ${JWT_SECRET}
       API_URL: ${API_URL}

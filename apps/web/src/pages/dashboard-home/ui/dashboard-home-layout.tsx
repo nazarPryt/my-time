@@ -1,8 +1,12 @@
+import { inTimeZone } from '@my-time/client-features/time-zone'
 import { format } from 'date-fns'
+import { useAccountTimeZone } from '@/shared/lib/account'
 import type { PageLayoutProps } from '@/shared/types'
 
 export function DashboardHomeLayout({ children, testId }: PageLayoutProps) {
-	const today = format(new Date(), 'EEEE, MMMM d')
+	const timeZone = useAccountTimeZone()
+
+	const today = format(inTimeZone(new Date(), timeZone), 'EEEE, MMMM d')
 
 	return (
 		<div data-testid={testId} className="h-full flex flex-col">

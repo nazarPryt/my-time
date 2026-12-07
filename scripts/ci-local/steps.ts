@@ -79,6 +79,13 @@ export function buildSteps({
 			startsDatabase: true,
 		},
 		inTree('API tests', ['bun', '--filter', 'api', 'test']),
+		// Days come from each account's timezone, never the server's clock.
+		inTree('API tests (far timezone)', [
+			'bun',
+			'--filter',
+			'api',
+			'test:far-tz',
+		]),
 		inTree('Web unit tests', ['bun', '--filter', 'web', 'test']),
 		inTree('Session-sync tests', [
 			'bun',
@@ -91,6 +98,12 @@ export function buildSteps({
 			'bun',
 			'--filter',
 			'@my-time/contracts',
+			'test',
+		]),
+		inTree('Client-features tests', [
+			'bun',
+			'--filter',
+			'@my-time/client-features',
 			'test',
 		]),
 		inTree('Script tests', ['bun', 'run', 'test:scripts']),

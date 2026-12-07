@@ -1,15 +1,24 @@
+import { monthIn, todayIn } from '@my-time/client-features/time-zone'
 import type { Month } from '@my-time/contracts'
-import { addMonths, format, parse } from 'date-fns'
+import { addMonths, format, parse, parseISO, subDays } from 'date-fns'
 
 const MONTH = 'yyyy-MM'
 const DAY = 'yyyy-MM-dd'
 
-export function currentMonth(now = new Date()): Month {
-	return format(now, MONTH)
+// "Today" is the account's (`useAccountTimeZone`), as on the API, so a
+// Telegram entry and one made here land on the same day.
+
+export function currentMonth(timeZone: string, now = new Date()): Month {
+	return monthIn(timeZone, now)
 }
 
-export function todayIso(now = new Date()): string {
-	return format(now, DAY)
+export function todayIso(timeZone: string, now = new Date()): string {
+	return todayIn(timeZone, now)
+}
+
+/** "2026-11-24" → "2026-11-23". */
+export function dayBefore(day: string): string {
+	return format(subDays(parseISO(day), 1), DAY)
 }
 
 /** "2026-11" moved by `delta` months: shiftMonth("2026-01", -1) → "2025-12". */

@@ -1,20 +1,18 @@
 import type { SessionResponse, TimerSnapshot } from '@my-time/contracts'
-import { addDays, differenceInMilliseconds, startOfDay } from 'date-fns'
+import { dayFor } from '@shared/time-zone'
+import { differenceInMilliseconds } from 'date-fns'
 
-export function serverDay(now: Date) {
-	const start = startOfDay(now)
-	return { start, end: addDays(start, 1) }
-}
-
+/** `timeZone` is the account's: it decides when the daily total resets. */
 export function buildTimerSnapshot(
 	dailyMilliseconds: number,
 	active: SessionResponse | null,
 	now: Date,
+	timeZone: string,
 ): TimerSnapshot {
-	const { start, end } = serverDay(now)
+	const { start, end } = dayFor(timeZone, now)
 	return {
 		asOf: now,
-		timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+		timeZone,
 		dayStartedAt: start,
 		nextDayAt: end,
 		dailyWorkSeconds: dailyMilliseconds / 1000,

@@ -1,5 +1,6 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { isFeatureEnabled } from '@/features/feature-flags'
+import { TimeZoneSetting } from '@/features/user-settings'
 import { SETTINGS_TEST_IDS } from '../test-ids'
 import { HomeBankSettings } from './home-bank-settings'
 import { SettingsLayout } from './settings-layout'
@@ -34,13 +35,14 @@ export function SettingsPage() {
 			</SettingsSection>
 
 			<SettingsSection
-				title="Preferences"
-				description="Timezone and display options."
+				title="Timezone"
+				description="When your days start: the timer's daily total, workout days and Home Bank's today."
 			>
-				<div className="space-y-2">
-					<Placeholder label="Timezone" />
-					<Placeholder label="Week starts on" />
-				</div>
+				<TimeZoneSetting />
+			</SettingsSection>
+
+			<SettingsSection title="Preferences" description="Display options.">
+				<Placeholder label="Week starts on" />
 			</SettingsSection>
 
 			<SettingsSection

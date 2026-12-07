@@ -1,5 +1,6 @@
 import { db } from '@db'
-import { userSettings } from '@db/schema'
+import { userSettings, users } from '@db/schema'
+import type { TimeZoneMode } from '@my-time/contracts'
 import { eq } from 'drizzle-orm'
 
 export const userSettingsRepository = {
@@ -35,5 +36,22 @@ export const userSettingsRepository = {
 				.where(eq(userSettings.userId, userId))
 			return next
 		})
+	},
+
+	/** Null for an account that no longer exists. */
+	updateTimeZone: async (
+		userId: string,
+		timeZone: string,
+		timeZoneMode: TimeZoneMode,
+	) => {
+		const [row] = await db
+			.update(users)
+			.set({ timeZone, timeZoneMode, updatedAt: new Date() })
+			.where(eq(users.id, userId))
+			.returning({
+				timeZone: users.timeZone,
+				timeZoneMode: users.timeZoneMode,
+			})
+		return row ?? null
 	},
 }

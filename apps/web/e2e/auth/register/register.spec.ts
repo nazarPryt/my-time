@@ -1,7 +1,7 @@
 import { AUTH_ERRORS } from '@my-time/contracts'
 import { DASHBOARD_PATH } from '../../dashboard/home/home-page'
 import { readAccessToken } from '../../support/access-token'
-import { MOCK_USER } from '../../support/auth.mocks'
+import { HOST_TIME_ZONE, MOCK_USER } from '../../support/auth.mocks'
 import { MOCK_ACCESS_TOKEN, MOCK_LOGIN_SUCCESS } from '../login/login.mocks'
 import { LOGIN_PATH } from '../login/login-page'
 import { expect, test } from './register.fixtures'
@@ -70,6 +70,8 @@ test.describe('Register page', () => {
 			name: MOCK_USER.name,
 			email: MOCK_USER.email,
 			password: 'password123',
+			// A new account starts on the device's timezone.
+			timeZone: HOST_TIME_ZONE,
 		})
 		await expect(homePage.dashboardHome).toBeVisible()
 		await expect(page).toHaveURL(new RegExp(`${DASHBOARD_PATH}?$`))

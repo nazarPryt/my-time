@@ -6,7 +6,7 @@ const HOUR_CONFIRMATION = {
 	enable: {
 		title: 'Turn on daily checks?',
 		description: (hour: string) =>
-			`Your permesso status will be checked automatically every day at ${hour}:00 (your local time). This repeats daily until you turn it off. You can add more hours or turn off checks anytime.`,
+			`Your permesso status will be checked automatically every day at ${hour}:00 (your timezone in Settings). This repeats daily until you turn it off. You can add more hours or turn off checks anytime.`,
 		confirmLabel: 'Turn on',
 		variant: 'default',
 	},
