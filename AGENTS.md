@@ -35,6 +35,7 @@ bun run lint:fix         # Check + auto-fix + format
 bun --filter api db:generate   # Generate Drizzle migration files
 bun --filter api db:migrate    # Run pending migrations
 bun --filter api db:studio     # Open Drizzle Studio UI
+bun --filter api db:seed       # Fill the local dev DB with ~4 months of push-ups and work sessions (safe to rerun)
 
 # Testing
 bun run test:api         # Run API tests (requires running test DB)
