@@ -39,6 +39,12 @@ export function WorkoutSkeleton() {
 				))}
 			</div>
 
+			<div className="flex items-center gap-3 rounded-xl border border-border bg-card p-2 pl-4">
+				<Skeleton className="h-3.5 w-20" />
+				<Skeleton className="h-10 flex-1" />
+				<Skeleton className="h-10 w-22" />
+			</div>
+
 			<div className="rounded-xl border border-border bg-card p-5">
 				<Skeleton className="h-2.5 w-20" />
 				<div className="mt-3 flex gap-1.5 justify-center flex-wrap">

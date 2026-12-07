@@ -1,4 +1,5 @@
 import {
+	CustomRepsForm,
 	HeroCounter,
 	QuickAddButtons,
 	RestTimer,
@@ -32,6 +33,7 @@ export function WorkoutPage() {
 				onGoalChange={updateGoal}
 			/>
 			<QuickAddButtons onAdd={addSet} disabled={submitting} />
+			<CustomRepsForm onAdd={addSet} disabled={submitting} />
 			<RestTimer
 				active={restTimer.active}
 				done={restTimer.done}

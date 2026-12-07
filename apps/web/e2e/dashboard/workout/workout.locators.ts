@@ -26,6 +26,12 @@ export class WorkoutLocators extends BaseLocators {
 	// Quick add buttons
 	readonly quickAddButtons: Locator
 
+	// Any number of reps
+	readonly customRepsForm: Locator
+	readonly customRepsInput: Locator
+	readonly customRepsSubmit: Locator
+	readonly customRepsError: Locator
+
 	readonly restTimerDial: Locator
 	readonly restTimerElapsed: Locator
 
@@ -65,6 +71,19 @@ export class WorkoutLocators extends BaseLocators {
 
 		this.quickAddButtons = this.workoutPage.getByTestId(
 			WORKOUT_TEST_IDS.quickAddButtons,
+		)
+
+		this.customRepsForm = this.workoutPage.getByTestId(
+			WORKOUT_TEST_IDS.customRepsForm,
+		)
+		this.customRepsInput = this.customRepsForm.getByTestId(
+			WORKOUT_TEST_IDS.customRepsInput,
+		)
+		this.customRepsSubmit = this.customRepsForm.getByTestId(
+			WORKOUT_TEST_IDS.customRepsSubmit,
+		)
+		this.customRepsError = this.workoutPage.getByTestId(
+			WORKOUT_TEST_IDS.customRepsError,
 		)
 
 		this.restTimerDial = this.workoutPage
