@@ -3,6 +3,7 @@ import {
 	type ExerciseType,
 	ExerciseTypeSchema,
 	type GoalResponse,
+	type Month,
 	type SetResponse,
 } from '@my-time/contracts'
 import type { WorkoutGoalRecord, WorkoutSetRecord } from '../types'
@@ -16,14 +17,15 @@ export function toSetResponse(set: WorkoutSetRecord): SetResponse {
 	}
 }
 
+/** `month`'s goal from the row in force for it, or the default when none is. */
 export function toGoalResponse(
 	goal: WorkoutGoalRecord | null,
-	fallbackExerciseType: ExerciseType,
+	exerciseType: ExerciseType,
+	month: Month,
 ): GoalResponse {
 	return {
-		exerciseType: ExerciseTypeSchema.parse(
-			goal?.exerciseType ?? fallbackExerciseType,
-		),
+		exerciseType: ExerciseTypeSchema.parse(goal?.exerciseType ?? exerciseType),
+		month,
 		targetReps: goal?.targetReps ?? DEFAULT_WORKOUT_GOAL_REPS,
 	}
 }

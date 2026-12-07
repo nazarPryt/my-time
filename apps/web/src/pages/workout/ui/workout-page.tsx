@@ -1,4 +1,5 @@
 import {
+	CustomRepsForm,
 	HeroCounter,
 	QuickAddButtons,
 	RestTimer,
@@ -11,8 +12,16 @@ import {
 import { WorkoutLayout } from './workout-layout'
 
 export function WorkoutPage() {
-	const { data, loading, submitting, addSet, deleteSet, resetDay, updateGoal } =
-		useWorkout()
+	const {
+		data,
+		loading,
+		lastReps,
+		submitting,
+		addSet,
+		deleteSet,
+		resetDay,
+		updateGoal,
+	} = useWorkout()
 
 	const restTimer = useRestTimer()
 
@@ -29,9 +38,15 @@ export function WorkoutPage() {
 			<HeroCounter
 				total={data.total}
 				goal={data.goal.targetReps}
+				goalMonth={data.goal.month}
 				onGoalChange={updateGoal}
 			/>
 			<QuickAddButtons onAdd={addSet} disabled={submitting} />
+			<CustomRepsForm
+				onAdd={addSet}
+				initialReps={lastReps}
+				disabled={submitting}
+			/>
 			<RestTimer
 				active={restTimer.active}
 				done={restTimer.done}

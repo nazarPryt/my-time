@@ -306,21 +306,69 @@ describe('workoutSetsRepository', () => {
 })
 
 describe('workoutGoalsRepository', () => {
-	describe('getGoal', () => {
+	describe('getGoalForMonth', () => {
 		it('returns null when no goal row exists', async () => {
 			const { userId } = await registerAndGetToken(VALID_USER)
-			const goal = await workoutGoalsRepository.getGoal(userId, 'pushups')
+			const goal = await workoutGoalsRepository.getGoalForMonth(
+				userId,
+				'pushups',
+				'2026-10',
+			)
 			expect(goal).toBeNull()
 		})
 
-		it('returns the goal row for the given user and exerciseType', async () => {
+		it("returns the month's own goal row", async () => {
 			const { userId } = await registerAndGetToken(VALID_USER)
-			await workoutGoalsRepository.upsertGoal(userId, 'pushups', 50)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-10', 50)
 
-			const goal = await workoutGoalsRepository.getGoal(userId, 'pushups')
+			const goal = await workoutGoalsRepository.getGoalForMonth(
+				userId,
+				'pushups',
+				'2026-10',
+			)
 			expect(goal?.userId).toBe(userId)
 			expect(goal?.exerciseType).toBe('pushups')
+			expect(goal?.month).toBe('2026-10')
 			expect(goal?.targetReps).toBe(50)
+		})
+
+		it('falls back to the latest earlier month when the month has no goal', async () => {
+			const { userId } = await registerAndGetToken(VALID_USER)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-08', 40)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-09', 50)
+
+			const goal = await workoutGoalsRepository.getGoalForMonth(
+				userId,
+				'pushups',
+				'2026-11',
+			)
+			expect(goal?.month).toBe('2026-09')
+			expect(goal?.targetReps).toBe(50)
+		})
+
+		it('ignores goals of later months', async () => {
+			const { userId } = await registerAndGetToken(VALID_USER)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-11', 100)
+
+			const october = await workoutGoalsRepository.getGoalForMonth(
+				userId,
+				'pushups',
+				'2026-10',
+			)
+			expect(october).toBeNull()
+		})
+
+		it('orders months across a year boundary', async () => {
+			const { userId } = await registerAndGetToken(VALID_USER)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-12', 80)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2027-02', 90)
+
+			const january = await workoutGoalsRepository.getGoalForMonth(
+				userId,
+				'pushups',
+				'2027-01',
+			)
+			expect(january?.targetReps).toBe(80)
 		})
 	})
 
@@ -330,40 +378,83 @@ describe('workoutGoalsRepository', () => {
 			const goal = await workoutGoalsRepository.upsertGoal(
 				userId,
 				'pushups',
+				'2026-10',
 				50,
 			)
+			expect(goal?.month).toBe('2026-10')
 			expect(goal?.targetReps).toBe(50)
 		})
 
-		it('updates targetReps on conflict for the same (userId, exerciseType)', async () => {
+		it('updates targetReps on conflict for the same (userId, exerciseType, month)', async () => {
 			const { userId } = await registerAndGetToken(VALID_USER)
-			await workoutGoalsRepository.upsertGoal(userId, 'pushups', 50)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-10', 50)
 			const updated = await workoutGoalsRepository.upsertGoal(
 				userId,
 				'pushups',
+				'2026-10',
 				75,
 			)
 
 			expect(updated?.targetReps).toBe(75)
 
-			const goal = await workoutGoalsRepository.getGoal(userId, 'pushups')
+			const goal = await workoutGoalsRepository.getGoalForMonth(
+				userId,
+				'pushups',
+				'2026-10',
+			)
 			expect(goal?.targetReps).toBe(75)
+		})
+
+		it('keeps the goals of other months', async () => {
+			const { userId } = await registerAndGetToken(VALID_USER)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-09', 50)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-10', 70)
+
+			const september = await workoutGoalsRepository.getGoalForMonth(
+				userId,
+				'pushups',
+				'2026-09',
+			)
+			const october = await workoutGoalsRepository.getGoalForMonth(
+				userId,
+				'pushups',
+				'2026-10',
+			)
+			expect(september?.targetReps).toBe(50)
+			expect(october?.targetReps).toBe(70)
 		})
 
 		it('keeps goals independent per user for the same exerciseType', async () => {
 			const { userId } = await registerAndGetToken(VALID_USER)
 			const { userId: otherUserId } = await registerAndGetToken(OTHER_USER)
 
-			await workoutGoalsRepository.upsertGoal(userId, 'pushups', 50)
-			await workoutGoalsRepository.upsertGoal(otherUserId, 'pushups', 200)
-
-			const mine = await workoutGoalsRepository.getGoal(userId, 'pushups')
-			const theirs = await workoutGoalsRepository.getGoal(
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-10', 50)
+			await workoutGoalsRepository.upsertGoal(
 				otherUserId,
 				'pushups',
+				'2026-10',
+				200,
+			)
+
+			const mine = await workoutGoalsRepository.getGoalForMonth(
+				userId,
+				'pushups',
+				'2026-10',
+			)
+			const theirs = await workoutGoalsRepository.getGoalForMonth(
+				otherUserId,
+				'pushups',
+				'2026-10',
 			)
 			expect(mine?.targetReps).toBe(50)
 			expect(theirs?.targetReps).toBe(200)
+		})
+
+		it('rejects a month that is not "yyyy-MM"', async () => {
+			const { userId } = await registerAndGetToken(VALID_USER)
+			await expect(
+				workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-13', 50),
+			).rejects.toThrow()
 		})
 	})
 })

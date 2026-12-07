@@ -1,7 +1,7 @@
 import { z } from 'zod'
+import { MonthSchema } from '../../shared'
 import { BankTransactionKindSchema } from './categories'
 import { AmountMinorSchema, CurrencySchema } from './money'
-import { MonthSchema } from './month'
 
 /** `subscription`: recorded by the server on a subscription's due date; never sent by a client. */
 export const BANK_TRANSACTION_SOURCES = [

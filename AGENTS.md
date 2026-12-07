@@ -35,6 +35,7 @@ bun run lint:fix         # Check + auto-fix + format
 bun --filter api db:generate   # Generate Drizzle migration files
 bun --filter api db:migrate    # Run pending migrations
 bun --filter api db:studio     # Open Drizzle Studio UI
+bun --filter api db:seed       # Fill the local dev DB with ~4 months of push-ups and work sessions (safe to rerun)
 
 # Testing
 bun run test:api         # Run API tests (requires running test DB)
@@ -335,6 +336,10 @@ The API uses **`pino`** (`apps/api/src/shared/logger.ts`) for all logging — ne
 ### @my-time/contracts — the API contract layer
 
 `packages/contracts/` is a shared package imported by both `api` and `web`. It exports Zod schemas and TypeScript types for every API request/response shape. **Never duplicate schema definitions** — always define them in `packages/contracts/src/features/<feature>/` and import from there.
+
+A feature folder never imports from another feature's folder. A shape that
+more than one feature uses (e.g. `MonthSchema`) lives in
+`packages/contracts/src/shared/`, and features import it from there.
 
 ### api — Elysia + Drizzle
 

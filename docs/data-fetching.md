@@ -175,5 +175,7 @@ Already moved, each showing a pattern beyond Home Bank's:
 - **workout** (web only): `useAddSet`, `useDeleteSet` and `useUpdateGoal`
   change today's sets in `onMutate` and undo only their own change in
   `onError` (functional updates, not a snapshot, so two changes in flight
-  don't undo each other). Each change invalidates every chart month
-  (`workoutKeys.allProgress`), since they include today.
+  don't undo each other). A set change invalidates every chart month
+  (`workoutKeys.allProgress`), since they include today. A goal belongs to
+  the account's current month only, so `useUpdateGoal` writes the saved goal
+  into that one month's chart entry with `setQueryData`.

@@ -10,6 +10,7 @@ import {
 	API_WORKOUT_SETS,
 	API_WORKOUT_TODAY,
 	MOCK_TODAY_EMPTY,
+	mockGoal,
 	mockWorkoutToday,
 } from './workout.mocks'
 import { WORKOUT_PATH } from './workout-page'
@@ -302,14 +303,83 @@ test.describe('Workout page', () => {
 			await expect(workoutPage.goalDisplayBtn).toContainText('100')
 		})
 
-		test('clicking the goal button enters edit mode', async ({
+		test('names the month the goal is for', async ({ workoutPage }) => {
+			await expect(workoutPage.goalDisplayBtn).toHaveText('April goal 100')
+
+			await workoutPage.goalDisplayBtn.click()
+
+			await expect(workoutPage.goalInput).toBeFocused()
+			await expect(workoutPage.goalInput).toHaveAccessibleName(
+				'Daily goal for April',
+			)
+			await expect(workoutPage.goalForm).toContainText(
+				'March and earlier keep their own goals',
+			)
+		})
+
+		test.describe('on a narrow screen', () => {
+			test.use({ viewport: { width: 360, height: 640 } })
+
+			test('opens as a sheet from the bottom and saves from there', async ({
+				page,
+				workoutPage,
+			}) => {
+				await page.route(API_WORKOUT_GOAL, (route) =>
+					route.fulfill({
+						status: 200,
+						contentType: 'application/json',
+						body: JSON.stringify(mockGoal(120)),
+					}),
+				)
+
+				await workoutPage.goalDisplayBtn.click()
+
+				await expect(workoutPage.goalSheet).toBeVisible()
+				await expect(workoutPage.goalSheet).toHaveAccessibleName(
+					'Daily goal for April',
+				)
+				// Once it has slid in, it rests on the bottom edge.
+				await expect
+					.poll(async () => {
+						const sheet = await workoutPage.goalSheet.boundingBox()
+						return Math.round((sheet?.y ?? 0) + (sheet?.height ?? 0))
+					})
+					.toBe(640)
+
+				await workoutPage.goalPreset(150).click()
+				await workoutPage.goalStepDown.click()
+				await workoutPage.goalStepDown.click()
+				await workoutPage.goalSetBtn.click()
+
+				await expect(workoutPage.goalSheet).not.toBeVisible()
+				await expect(workoutPage.goalDisplayBtn).toContainText('140')
+			})
+		})
+
+		test.describe('on a touch screen', () => {
+			test.use({ hasTouch: true, isMobile: true })
+
+			test('opens without bringing up the keyboard', async ({
+				workoutPage,
+			}) => {
+				await workoutPage.goalDisplayBtn.tap()
+
+				await expect(workoutPage.goalStepDown).toBeFocused()
+				await expect(workoutPage.goalInput).not.toBeFocused()
+			})
+		})
+
+		test('clicking the goal button opens the goal editor', async ({
 			workoutPage,
 		}) => {
 			await workoutPage.goalDisplayBtn.click()
 
-			await expect(workoutPage.goalInput).toBeVisible()
+			await expect(workoutPage.goalForm).toBeVisible()
 			await expect(workoutPage.goalSetBtn).toBeVisible()
-			await expect(workoutPage.goalDisplayBtn).not.toBeVisible()
+			await expect(workoutPage.goalDisplayBtn).toHaveAttribute(
+				'aria-expanded',
+				'true',
+			)
 		})
 
 		test('input is pre-filled with current goal when editing starts', async ({
@@ -320,12 +390,52 @@ test.describe('Workout page', () => {
 			await expect(workoutPage.goalInput).toHaveValue('100')
 		})
 
+		test('typing replaces the current goal', async ({ page, workoutPage }) => {
+			await workoutPage.goalDisplayBtn.click()
+			await expect(workoutPage.goalInput).toBeFocused()
+
+			await page.keyboard.type('135')
+
+			await expect(workoutPage.goalInput).toHaveValue('135')
+		})
+
+		test('− and + step the goal by 5', async ({ workoutPage }) => {
+			await workoutPage.goalDisplayBtn.click()
+
+			await workoutPage.goalStepUp.click()
+			await expect(workoutPage.goalInput).toHaveValue('105')
+
+			await workoutPage.goalStepDown.click()
+			await workoutPage.goalStepDown.click()
+			await expect(workoutPage.goalInput).toHaveValue('95')
+		})
+
+		test('a preset fills in the goal', async ({ workoutPage }) => {
+			await workoutPage.goalDisplayBtn.click()
+			await expect(workoutPage.goalPreset(100)).toHaveAttribute(
+				'aria-pressed',
+				'true',
+			)
+
+			await workoutPage.goalPreset(150).click()
+
+			await expect(workoutPage.goalInput).toHaveValue('150')
+			await expect(workoutPage.goalPreset(150)).toHaveAttribute(
+				'aria-pressed',
+				'true',
+			)
+			await expect(workoutPage.goalPreset(100)).toHaveAttribute(
+				'aria-pressed',
+				'false',
+			)
+		})
+
 		test('pressing Enter saves the new goal', async ({ page, workoutPage }) => {
 			await page.route(API_WORKOUT_GOAL, (route) =>
 				route.fulfill({
 					status: 200,
 					contentType: 'application/json',
-					body: JSON.stringify({ exerciseType: 'pushups', targetReps: 150 }),
+					body: JSON.stringify(mockGoal(150)),
 				}),
 			)
 
@@ -337,7 +447,7 @@ test.describe('Workout page', () => {
 			await expect(workoutPage.goalDisplayBtn).toContainText('150')
 		})
 
-		test('clicking Set button saves the new goal', async ({
+		test('clicking Save goal saves the new goal', async ({
 			page,
 			workoutPage,
 		}) => {
@@ -345,7 +455,7 @@ test.describe('Workout page', () => {
 				route.fulfill({
 					status: 200,
 					contentType: 'application/json',
-					body: JSON.stringify({ exerciseType: 'pushups', targetReps: 200 }),
+					body: JSON.stringify(mockGoal(200)),
 				}),
 			)
 
@@ -369,7 +479,26 @@ test.describe('Workout page', () => {
 			await expect(workoutPage.goalInput).not.toBeVisible()
 		})
 
-		test('entering zero does not call the goal API', async ({
+		test('Cancel closes the editor without saving', async ({
+			page,
+			workoutPage,
+		}) => {
+			let goalApiCalled = false
+			await page.route(API_WORKOUT_GOAL, (route) => {
+				goalApiCalled = true
+				route.fallback()
+			})
+
+			await workoutPage.goalDisplayBtn.click()
+			await workoutPage.goalInput.fill('999')
+			await workoutPage.goalForm.getByRole('button', { name: 'Cancel' }).click()
+
+			await expect(workoutPage.goalForm).not.toBeVisible()
+			await expect(workoutPage.goalDisplayBtn).toContainText('100')
+			expect(goalApiCalled).toBe(false)
+		})
+
+		test('an invalid goal shows an error instead of saving', async ({
 			page,
 			workoutPage,
 		}) => {
@@ -383,8 +512,19 @@ test.describe('Workout page', () => {
 			await workoutPage.goalInput.fill('0')
 			await workoutPage.goalInput.press('Enter')
 
-			// Edit mode closes but goal stays at 100 (API never called)
-			await expect(workoutPage.goalDisplayBtn).toBeVisible()
+			await expect(workoutPage.goalError).toHaveText(
+				'Enter a whole number from 1 to 2000.',
+			)
+			await expect(workoutPage.goalInput).toHaveAttribute(
+				'aria-invalid',
+				'true',
+			)
+			await expect(workoutPage.goalForm).toBeVisible()
+
+			await workoutPage.goalInput.fill('80')
+			await expect(workoutPage.goalError).not.toBeVisible()
+
+			await workoutPage.goalInput.press('Escape')
 			await expect(workoutPage.goalDisplayBtn).toContainText('100')
 			expect(goalApiCalled).toBe(false)
 		})
@@ -396,7 +536,7 @@ test.describe('Workout page', () => {
 			// total = 25, let's set goal to 20 so it's already reached
 			await mockWorkoutToday(page, {
 				sets: [],
-				goal: { exerciseType: 'pushups', targetReps: 20 },
+				goal: mockGoal(20),
 				total: 25,
 			})
 			await workoutPage.goto()

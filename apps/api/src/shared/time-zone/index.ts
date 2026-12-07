@@ -4,6 +4,7 @@ export {
 	dateKey,
 	dayFor,
 	dayRange,
+	monthKey,
 	monthRange,
 } from './calendar'
 export {

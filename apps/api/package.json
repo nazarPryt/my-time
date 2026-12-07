@@ -12,6 +12,7 @@
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
+		"db:seed": "bun run scripts/seed-dev.ts",
 		"secrets:edit:prod": "sops --input-type dotenv --output-type dotenv .env.production.enc",
 		"secrets:decrypt:prod": "sops --decrypt --input-type dotenv --output-type dotenv .env.production.enc",
 		"secrets:updatekeys:prod": "sops updatekeys --input-type dotenv .env.production.enc",

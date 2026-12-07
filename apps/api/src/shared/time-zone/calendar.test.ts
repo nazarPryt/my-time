@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'bun:test'
-import { calendarDay, dateKey, dayFor, dayRange, monthRange } from './calendar'
+import {
+	calendarDay,
+	dateKey,
+	dayFor,
+	dayRange,
+	monthKey,
+	monthRange,
+} from './calendar'
 
 const ROME = 'Europe/Rome'
 // UTC+14: the first place where a new day starts.
@@ -63,6 +70,16 @@ describe('dateKey', () => {
 		expect(dateKey(instant, 'UTC')).toBe('2026-12-31')
 		expect(dateKey(instant, ROME)).toBe('2027-01-01')
 		expect(dateKey(instant, 'America/Los_Angeles')).toBe('2026-12-31')
+	})
+})
+
+describe('monthKey', () => {
+	it('names the month an instant falls in in the timezone', () => {
+		const instant = new Date('2026-11-30T23:30:00Z')
+
+		expect(monthKey(instant, 'UTC')).toBe('2026-11')
+		expect(monthKey(instant, ROME)).toBe('2026-12')
+		expect(monthKey(instant, 'America/Los_Angeles')).toBe('2026-11')
 	})
 })
 
