@@ -1,31 +1,29 @@
-import type { TimerSnapshot } from '@my-time/contracts'
+import type { SessionResponse, TimerSnapshot } from '@my-time/contracts'
 import { createClockCheck, TimerDisplay } from '@my-time/session-sync'
 import { differenceInSeconds } from 'date-fns'
-import type { SetTrackerState, TimeTrackerState } from './types'
+import type { SetTrackerState } from './types'
 
 /** Own local display ticks; server snapshots own accounting. */
 export function createTimerPresentation(
 	set: SetTrackerState,
-	get: () => TimeTrackerState,
+	activeSession: () => SessionResponse | null,
+	onNewDay: () => void,
 ) {
 	let display: TimerDisplay | null = null
 	let tick: ReturnType<typeof setInterval> | undefined
-	const checkClock = createClockCheck(
-		() => performance.now(),
-		() => {
-			void get().refreshSummary()
-		},
-	)
+	const checkClock = createClockCheck(() => performance.now(), onNewDay)
+
+	function elapsedSeconds(): number {
+		if (display) return display.sessionSeconds()
+		const active = activeSession()
+		if (!active) return 0
+		return Math.max(0, differenceInSeconds(new Date(), active.startedAt))
+	}
 
 	function render(): void {
 		checkClock()
-		const active = get().activeSession
 		set({
-			elapsed: display
-				? display.sessionSeconds()
-				: active
-					? Math.max(0, differenceInSeconds(new Date(), active.startedAt))
-					: 0,
+			elapsed: elapsedSeconds(),
 			dailySeconds: display?.dailySeconds() ?? null,
 		})
 	}

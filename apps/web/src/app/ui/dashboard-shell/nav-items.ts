@@ -1,3 +1,4 @@
+import type { FeatureFlag } from '@my-time/contracts'
 import type { LinkProps } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -5,6 +6,7 @@ import {
 	FileCheck2,
 	Home,
 	Languages,
+	PiggyBank,
 	Settings,
 	ShieldOff,
 	Timer,
@@ -21,6 +23,8 @@ export type NavItemType = {
 	testId: string
 	// Optional status marker rendered at the end of the nav item (e.g. a dot)
 	indicator?: ComponentType
+	// Shown only while this feature flag is on for the user
+	flag?: FeatureFlag
 }
 
 export const NAV_ITEMS: NavItemType[] = [
@@ -66,6 +70,14 @@ export const NAV_ITEMS: NavItemType[] = [
 		icon: Languages,
 		exact: false,
 		testId: DASHBOARD_TEST_IDS.navLink('english-quiz'),
+	},
+	{
+		to: '/dashboard/home-bank',
+		label: 'Home Bank',
+		icon: PiggyBank,
+		exact: false,
+		testId: DASHBOARD_TEST_IDS.navLink('home-bank'),
+		flag: 'home-bank',
 	},
 	{
 		to: '/dashboard/settings',

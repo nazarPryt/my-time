@@ -4,6 +4,7 @@ import {
 	fit,
 	formatDuration,
 	lastLine,
+	link,
 	progressBar,
 	renderLines,
 	type StepState,
@@ -117,14 +118,29 @@ describe('renderLines', () => {
 	})
 
 	test('scrolls a long list to keep the running step visible', () => {
+		const statusAt = (index: number): StepState['status'] => {
+			if (index < 20) return 'passed'
+			if (index === 20) return 'running'
+			return 'pending'
+		}
 		const states: StepState[] = Array.from({ length: 30 }, (_, index) => ({
 			name: `Step ${index}`,
-			status: index < 20 ? 'passed' : index === 20 ? 'running' : 'pending',
+			status: statusAt(index),
 			startedAt: 0,
 		}))
 		const lines = renderLines(view({ states, rows: 12 })).map(stripAnsi)
 		expect(lines.length).toBeLessThanOrEqual(12)
 		expect(lines.some((line) => line.includes('Step 20'))).toBe(true)
 		expect(lines.some((line) => line.includes('Step 0 '))).toBe(false)
+	})
+})
+
+describe('link', () => {
+	test('wraps blue underlined text in an OSC 8 hyperlink that takes the text width', () => {
+		const text = link('http://localhost:5173')
+		expect(text).toBe(
+			'\x1b]8;;http://localhost:5173\x1b\\\x1b[34;4mhttp://localhost:5173\x1b[0m\x1b]8;;\x1b\\',
+		)
+		expect(Bun.stringWidth(text)).toBe('http://localhost:5173'.length)
 	})
 })

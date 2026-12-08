@@ -1,13 +1,17 @@
 import {
+	CheckResultResponseSchema,
+	PERMESSO_ERRORS,
 	PERMESSO_ROUTES,
+	PermessoErrorSchema,
 	SetPracticeNumberRequestSchema,
+	TelegramLinkResponseSchema,
 	UpdateCheckHoursRequestSchema,
 } from '@my-time/contracts'
 import { authMacro } from '@shared/auth-macro'
 import { logger } from '@shared/logger'
 import { trackSseStream } from '@shared/metrics'
 import { Elysia, sse } from 'elysia'
-import { PERMESSO_ERROR_MESSAGES, PERMESSO_FAILURE_REASONS } from './constants'
+import { PERMESSO_FAILURE_REASONS } from './constants'
 import { permessoService } from './service'
 import { handleTelegramWebhook } from './telegram/bot'
 
@@ -33,43 +37,54 @@ export const permessoPlugin = new Elysia({ prefix: PERMESSO_ROUTES.prefix })
 			.put(
 				PERMESSO_ROUTES.schedule,
 				async ({ userId, body }) => {
-					return permessoService.updateCheckHours(
-						userId,
-						body.checkHours,
-						body.timezone,
-					)
+					return permessoService.updateCheckHours(userId, body.checkHours)
 				},
 				{ body: UpdateCheckHoursRequestSchema },
 			)
-			.post(PERMESSO_ROUTES.check, async ({ userId, set }) => {
-				const outcome = await permessoService.runCheck(userId)
-				if (!outcome.ok) {
-					set.status = 409
-					return {
-						message: PERMESSO_ERROR_MESSAGES.practiceNumberRequiredForCheck,
-					}
-				}
-				return outcome.result
-			})
+			.post(
+				PERMESSO_ROUTES.check,
+				async ({ userId, status }) => {
+					const outcome = await permessoService.runCheck(userId)
+					if (!outcome.ok)
+						return status(
+							'Conflict',
+							PERMESSO_ERRORS.PRACTICE_NUMBER_REQUIRED_FOR_CHECK,
+						)
+					return outcome.result
+				},
+				{
+					response: {
+						200: CheckResultResponseSchema,
+						409: PermessoErrorSchema,
+					},
+				},
+			)
 			.get(PERMESSO_ROUTES.history, async ({ userId }) => {
 				return permessoService.getHistory(userId)
 			})
-			.post(PERMESSO_ROUTES.telegramLink, async ({ userId, set }) => {
-				const outcome = await permessoService.createTelegramLink(userId)
-				if (!outcome.ok) {
-					set.status =
-						outcome.reason === PERMESSO_FAILURE_REASONS.noPracticeNumber
-							? 409
-							: 503
-					return {
-						message:
-							outcome.reason === PERMESSO_FAILURE_REASONS.noPracticeNumber
-								? PERMESSO_ERROR_MESSAGES.practiceNumberRequiredForTelegram
-								: PERMESSO_ERROR_MESSAGES.telegramNotConfigured,
-					}
-				}
-				return outcome.link
-			})
+			.post(
+				PERMESSO_ROUTES.telegramLink,
+				async ({ userId, status }) => {
+					const outcome = await permessoService.createTelegramLink(userId)
+					if (outcome.ok) return outcome.link
+					return outcome.reason === PERMESSO_FAILURE_REASONS.noPracticeNumber
+						? status(
+								'Conflict',
+								PERMESSO_ERRORS.PRACTICE_NUMBER_REQUIRED_FOR_TELEGRAM,
+							)
+						: status(
+								'Service Unavailable',
+								PERMESSO_ERRORS.TELEGRAM_NOT_CONFIGURED,
+							)
+				},
+				{
+					response: {
+						200: TelegramLinkResponseSchema,
+						409: PermessoErrorSchema,
+						503: PermessoErrorSchema,
+					},
+				},
+			)
 			.get(PERMESSO_ROUTES.telegramLinkEvents, async function* ({ userId }) {
 				const openedAt = performance.now()
 				const untrack = trackSseStream('telegram-link')

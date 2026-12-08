@@ -11,6 +11,11 @@ export class WorkoutPage extends WorkoutLocators {
 	async quickAdd(reps: number) {
 		await this.quickAddBtn(reps).click()
 	}
+	/** Types `reps` into "Any number" and presses Enter. */
+	async addCustomReps(reps: string) {
+		await this.customRepsInput.fill(reps)
+		await this.customRepsInput.press('Enter')
+	}
 	async deleteFirstSet() {
 		await this.deleteSetTrigger(0).click()
 		await this.confirmDialogConfirmBtn.click()

@@ -2,8 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { type LoginRequest, LoginRequestSchema } from '@my-time/contracts'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
+import { getAuthErrorMessage } from '@/shared/lib/auth-error-message'
 import { tokenStorage } from '@/shared/lib/token-storage'
-import { getAuthErrorMessage } from '../../shared/lib/auth-error-handler'
 import { loginUser } from '../api/login'
 
 export function useLogin() {

@@ -1,8 +1,8 @@
 # scripts/shared/step-runner
 
 Terminal tooling for repo scripts that run a sequence of steps: `bun run ci:local`
-(`scripts/ci-local/`) and `bun run observability:test`
-(`scripts/observability-test/`). Keep it free of any one script's details
+(`scripts/ci-local/`), `bun run observability:test`
+(`scripts/observability-test/`) and `bun run dev` / `dev:unleash` (`scripts/dev/`). Keep it free of any one script's details
 (ports, compose projects, step lists); those stay in the script.
 
 What it provides:
@@ -18,7 +18,7 @@ What it provides:
   tail printed on failure.
 - Preflight checks (`checkDocker`, `checkPorts`, `checkPlaywrightChromium`,
   `checkBrowser`) and `formatFailures` to list every problem with its fix.
-- `cleanupTask`, `summaryRow`, `printSummaryBox` — the cleanup lines and the
+- `cleanupTask`, `summaryRow`, `runResult`, `printSummaryBox` — the cleanup lines and the
   closing box.
 
 A new runner follows `scripts/observability-test/run-observability-test.ts`:

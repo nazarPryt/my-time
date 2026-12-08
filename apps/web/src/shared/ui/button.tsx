@@ -63,12 +63,48 @@ function Button({
 			data-slot="button"
 			data-variant={variant}
 			data-size={size}
-			className={cn(buttonVariants({ variant, size, className }))}
+			aria-busy={isLoading || undefined}
+			className={cn('relative', buttonVariants({ variant, size, className }))}
 			disabled={disabled ?? isLoading}
 			{...props}
 		>
-			{isLoading ? <Loader2 className="animate-spin" /> : children}
+			{asChild ? (
+				children
+			) : (
+				<ButtonContent isLoading={isLoading}>{children}</ButtonContent>
+			)}
 		</Comp>
+	)
+}
+
+/**
+ * The label stays mounted while loading; it is only hidden, and the spinner
+ * is laid on top. React never removes the label's text, which matters
+ * because Google Translate replaces that text with its own `<font>` and
+ * React would crash removing it (`removeChild` NotFoundError). It also keeps
+ * the button's width while loading.
+ */
+function ButtonContent({
+	isLoading,
+	children,
+}: {
+	isLoading: boolean
+	children: React.ReactNode
+}) {
+	return (
+		<>
+			<span
+				className={cn(
+					'inline-flex items-center justify-center gap-[inherit]',
+					isLoading && 'invisible',
+				)}
+			>
+				{children}
+			</span>
+			{isLoading && (
+				<Loader2 className="absolute inset-0 m-auto animate-spin" />
+			)}
+		</>
 	)
 }
 

@@ -84,7 +84,7 @@
 		{
 			"type": "stat",
 			"title": "Time since last success",
-			"description": "How long ago each background job last finished successfully. Right after an API restart this resets to the restart time, so it never looks stale only because of a deploy. permesso.scheduled-checks runs hourly: amber after 2 h, red after 3 h. auth.purge-expired-refresh-tokens runs weekly (Sunday 03:00): amber after 7.5 days, red after 8 days.",
+			"description": "How long ago each background job last finished successfully. Right after an API restart this resets to the restart time, so it never looks stale only because of a deploy. permesso.scheduled-checks and home-bank.record-subscriptions run hourly: amber after 2 h, red after 3 h. auth.purge-expired-refresh-tokens runs weekly (Sunday 03:00): amber after 7.5 days, red after 8 days.",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "prometheus"
@@ -254,7 +254,7 @@
 		{
 			"type": "stat",
 			"title": "Job runs",
-			"description": "Total runs (success + failure) per job in the selected range. In 24 h expect about 24 permesso.scheduled-checks runs; 0 means the scheduler is not running.",
+			"description": "Total runs (success + failure) per job in the selected range. In 24 h expect about 24 runs each of permesso.scheduled-checks and home-bank.record-subscriptions; 0 means the scheduler is not running.",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "prometheus"
@@ -1324,6 +1324,261 @@
 				"h": 8
 			},
 			"id": 21
+		},
+		{
+			"type": "row",
+			"title": "Feature flags",
+			"collapsed": false,
+			"panels": [],
+			"gridPos": {
+				"x": 0,
+				"y": 49,
+				"w": 24,
+				"h": 1
+			},
+			"id": 22
+		},
+		{
+			"type": "stat",
+			"title": "Feature flag provider",
+			"description": "1 = the flag provider (Unleash) is reachable; 0 = flags fall back to their last known state, off before the first sync.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"editorMode": "code",
+					"range": false,
+					"instant": true,
+					"expr": "max by (provider) (feature_flag_provider_up{job=\"api\"})",
+					"legendFormat": "{{provider}}"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"decimals": 0,
+					"mappings": [
+						{
+							"type": "value",
+							"options": {
+								"0": {
+									"text": "Down",
+									"color": "red"
+								},
+								"1": {
+									"text": "Up",
+									"color": "green"
+								}
+							}
+						}
+					],
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "red",
+								"value": null
+							},
+							{
+								"color": "green",
+								"value": 1
+							}
+						]
+					}
+				},
+				"overrides": []
+			},
+			"options": {
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				},
+				"colorMode": "background",
+				"graphMode": "none",
+				"textMode": "auto",
+				"justifyMode": "auto",
+				"orientation": "auto",
+				"wideLayout": true,
+				"showPercentChange": false
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 50,
+				"w": 6,
+				"h": 8
+			},
+			"id": 23
+		},
+		{
+			"type": "timeseries",
+			"title": "Feature flag updates",
+			"description": "Flag definition changes the API received from the provider, by how they arrived.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum by (source) ((feature_flag_updates_total{job=\"api\"} offset -$__interval - feature_flag_updates_total{job=\"api\"}) >= 0 or feature_flag_updates_total{job=\"api\"} offset -$__interval)",
+					"legendFormat": "{{source}}",
+					"editorMode": "code",
+					"range": true,
+					"instant": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"color": {
+						"mode": "palette-classic"
+					},
+					"custom": {
+						"drawStyle": "bars",
+						"lineWidth": 1,
+						"fillOpacity": 70,
+						"gradientMode": "none",
+						"showPoints": "never",
+						"spanNulls": false,
+						"axisSoftMin": 0,
+						"lineInterpolation": "linear",
+						"stacking": {
+							"mode": "normal",
+							"group": "A"
+						},
+						"thresholdsStyle": {
+							"mode": "off"
+						},
+						"insertNulls": false
+					},
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "green",
+								"value": null
+							}
+						]
+					},
+					"decimals": 0
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "sent"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "green"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "blocked"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#EAB839"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "failed"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "red"
+								}
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom",
+					"showLegend": true,
+					"calcs": []
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"interval": "5m",
+			"gridPos": {
+				"x": 6,
+				"y": 50,
+				"w": 8,
+				"h": 8
+			},
+			"id": 24
+		},
+		{
+			"type": "logs",
+			"title": "Feature flag log",
+			"description": "Provider start, updates, outages and recoveries.",
+			"datasource": {
+				"type": "loki",
+				"uid": "loki"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "loki",
+						"uid": "loki"
+					},
+					"expr": "{service=\"api\"} |~ \"feature flag\"",
+					"editorMode": "code",
+					"queryType": "range"
+				}
+			],
+			"options": {
+				"showTime": true,
+				"showLabels": false,
+				"showCommonLabels": false,
+				"wrapLogMessage": true,
+				"prettifyLogMessage": false,
+				"enableLogDetails": true,
+				"dedupStrategy": "none",
+				"sortOrder": "Descending"
+			},
+			"gridPos": {
+				"x": 14,
+				"y": 50,
+				"w": 10,
+				"h": 8
+			},
+			"id": 25
 		}
 	]
 }

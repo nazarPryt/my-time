@@ -1,8 +1,7 @@
 # Observability
 
 How we know my-time works in production: **logs** (Loki), **metrics**
-(Prometheus), **dashboards** and **alerts** (Grafana, alerts sent to Telegram),
-plus an **external uptime check** that still works when the VPS is down.
+(Prometheus), **dashboards** and **alerts** (Grafana, alerts sent to Telegram).
 
 Everything is self-hosted and free and runs from `docker-compose.prod.yml`.
 Configs live in `observability/`. Grafana is provisioned from files only:
@@ -14,18 +13,55 @@ change the JSON/YAML in the repo, not in the UI.
 
 ## Architecture
 
-```
- api ── stdout JSON logs ─┐
- web/english-quiz nginx ──┤                     ┌──────────────┐
- postgres ────────────────┼─ Docker socket ──► │              │──► Loki ───────┐
-                          │                     │    Alloy     │                │
- api :9464/metrics ───────┼─ scrape ─────────► │ (collector)  │──► Prometheus ─┼──► Grafana ──► Telegram
- host (/proc,/sys) ───────┤  built-in exporters│              │                │   dashboards    alerts
- containers (cAdvisor) ───┤                     └──────────────┘                │
- postgres (pg exporter) ──┤                                                     │
- blackbox (public URLs) ──┘                                                     │
-                                                                                │
- GitHub Actions uptime workflow ── pings public URLs from outside ──► Telegram ─┘
+```mermaid
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "background": "#14161c",
+    "lineColor": "#9aa5b1",
+    "edgeLabelBackground": "#1c1f26",
+    "textColor": "#e2e8f0",
+    "fontSize": "14px"
+  },
+  "flowchart": { "curve": "basis", "nodeSpacing": 40, "rankSpacing": 55 }
+} }%%
+flowchart LR
+    subgraph sources["Sources (VPS)"]
+        logs("Container logs<br/><i>api (pino JSON)<br/>web + english-quiz (nginx)<br/>postgres</i>")
+        metrics("Metrics<br/><i>api :9464/metrics<br/>host (/proc, /sys)<br/>containers (cAdvisor)<br/>postgres exporter<br/>blackbox (public URLs)</i>")
+    end
+
+    alloy("Alloy<br/><i>collector</i>")
+    loki[("Loki<br/><i>logs, 30 days</i>")]
+    prom[("Prometheus<br/><i>metrics, 30 days</i>")]
+    grafana("Grafana<br/><i>dashboards + alert rules</i>")
+    telegram{{"Telegram<br/><i>alerts</i>"}}
+    you(["👤 You"])
+
+    logs -->|"Docker socket"| alloy
+    metrics -->|"scrape / built-in exporters"| alloy
+    alloy -->|"push logs"| loki
+    alloy -->|"remote-write metrics"| prom
+    loki -->|"datasource uid: loki"| grafana
+    prom -->|"datasource uid: prometheus"| grafana
+    grafana -->|"firing / resolved"| telegram
+    telegram --> you
+    you -->|"opens dashboards"| grafana
+
+    classDef person fill:#1a365d,stroke:#63b3ed,color:#ffffff,stroke-width:1px
+    classDef localComp fill:#2b6cb0,stroke:#90cdf4,color:#ffffff,stroke-width:1px
+    classDef coolComp fill:#276749,stroke:#68d391,color:#ffffff,stroke-width:1px
+    classDef store fill:#553c9a,stroke:#b794f4,color:#ffffff,stroke-width:1px
+    classDef secret fill:#9c4221,stroke:#f6ad55,color:#ffffff,stroke-width:1px
+    classDef external fill:#4a5568,stroke:#a0aec0,color:#ffffff,stroke-width:1px
+
+    class you person
+    class logs,metrics localComp
+    class alloy,grafana coolComp
+    class loki,prom store
+    class telegram external
+
+    style sources fill:#1a1d24,stroke:#3d4451,color:#e2e8f0
 ```
 
 | Component  | Role                                                         |
@@ -82,6 +118,7 @@ A 4xx response is **not** an error: it's visible on the access line through
 | `user logged in`                       | info  | `userId` |
 | `login failed`                         | warn  | `emailHash` (first 12 hex chars of sha256 of the lower-cased email) |
 | `user logged out`                      | info  | |
+| `account timezone changed`             | info  | `userId`, `timeZone`, `timeZoneMode` (`auto` \| `manual`) |
 | `token refresh failed`                 | warn  | `reason` (`unknown-token` \| `invalid-token`) |
 | `extension token exchange failed`      | warn  | |
 | `desktop connection approved`          | info  | `userId` |
@@ -93,16 +130,38 @@ A 4xx response is **not** an error: it's visible on the access line through
 | `permesso check completed`             | info  | `userId`, `trigger` (`scheduled` \| `manual`), `durationMs` |
 | `permesso check failed`                | warn  | `userId`, `trigger`, `durationMs`, `error` |
 | `permesso error screenshot saved`      | info  | `screenshotPath` (logged by the checker right before the failure line) |
-| `Telegram bot registered webhook` / polling messages | info/warn/error | see `permesso/telegram/transport.ts` |
+| `Telegram bot registered webhook` / polling messages | info/warn/error | `bot` (`permesso` \| `home-bank`), see `shared/telegram/transport.ts` |
+| `Telegram bot token is not set — bot disabled` | info | `bot` (`home-bank`: `HOME_BANK_TELEGRAM_BOT_TOKEN` is optional) |
+| `Telegram bot update failed` | error | `bot`, `err` (a Home Bank command handler threw) |
+| `failed to authenticate Telegram bot — check HOME_BANK_TELEGRAM_BOT_TOKEN` | error | `bot`, `err` (getMe failed; the Home Bank bot stays off) |
+| `Telegram bot failed to start` | error | `bot`, `err` (the Home Bank bot starts in the background, after the API listens) |
+| `failed to send Home Bank Telegram message` | warn | `bot`, `err`, `userId?` (the disconnect notice or a subscription summary; disconnecting or recording still succeeded) |
 | `failed to send Telegram notification` | error | `userId`, `err` |
-| `Telegram chat blocked the bot — disconnecting user` | warn | `userId`, `chatId` |
+| `feature flag provider started`        | info  | `provider` (`unleash` \| `memory`), `synchronized?` (unleash: first sync finished within 5s) |
+| `feature flags updated`                | info  | `provider`, `source` (`poll`) |
+| `feature flag provider unreachable`    | error | `provider`, `err` — logged once per outage, not per failed poll |
+| `feature flag provider recovered`      | info  | `provider` |
+| `unknown flag in FEATURE_FLAGS_ENABLED` | warn | `flag` |
+| `Telegram chat blocked the bot — disconnecting user` | warn | `userId`, `chatId`, `bot?` (`home-bank` for the Home Bank bot; Permesso's has none) |
 | `client error reported`                | warn  | `source` (`web` \| `extension`), `message`, `stack?`, `url?`, `appVersion?`, `userAgent?`, `userId?` |
 | `site blocked` / `site removed`        | info  | `userId`, `domain`/`id` |
+| `bank account created`                 | info  | `userId`, `accountId`, `currency` |
+| `bank account renamed` / `bank account deleted` | info | `userId`, `accountId` |
+| `bank categories seeded`               | info  | `userId`, `count` (the starter set, with the first account) |
+| `bank category created`                | info  | `userId`, `categoryId`, `kind` (`income` \| `expense`) |
+| `bank transaction created` / `updated` / `deleted` | info | `userId`, `transactionId`, `accountId`, `kind`, `source` (`web` \| `telegram` \| `subscription`) |
+| `bank subscription created` / `updated` / `cancelled` / `deleted` | info | `userId`, `subscriptionId`, `accountId` |
+| `bank subscription charge failed` | error | `userId`, `subscriptionId`, `err` (the hourly job carries on with the others, then fails the run) |
+| `bank telegram connected` / `bank telegram disconnected` | info | `userId` |
+| `telegram bank command handled` | info | `userId`, `command` (`in` \| `out` \| `balance`), `result` (`saved` \| `cancelled` \| `invalid` \| `shown`) |
+| `telegram bank command rejected` | warn | `chatId`, `reason` (`not-linked` \| `flag-off`) |
 | `offline work synchronized`            | info  | `userId`, `observations` |
 | `english quiz content synced`          | info  | counts |
 
 The API never logs passwords, tokens, cookies or raw emails (`redact` in
-`logger.ts`; emails are hashed).
+`logger.ts`; emails are hashed). Home Bank logs and metrics carry ids and
+kinds only: never amounts, notes, account or category names, and never a
+user id as a Loki or Prometheus label.
 
 ### nginx (web, english-quiz)
 
@@ -142,13 +201,18 @@ name. Everything else from the api (and `up{job="api"}`) has `job="api"`.
 | `telegram_messages_total` | counter | `result` (`sent`\|`failed`\|`blocked`) | |
 | `auth_events_total` | counter | `event` (`register`\|`login`\|`login_failed`\|`refresh`\|`refresh_failed`\|`logout`) | |
 | `client_errors_total` | counter | `source` | |
+| `feature_flag_provider_up` | gauge | `provider` (`unleash`\|`memory`) | 1 = reachable; 0 = flags keep their last known state (off before the first sync). Only the running provider has a series |
+| `feature_flag_updates_total` | counter | `provider`, `source` (`poll`) | flag definition changes received |
+| `bank_transactions_total` | counter | `action` (`created`\|`updated`\|`deleted`), `kind` (`income`\|`expense`), `source` (`web`\|`telegram`\|`subscription`) | Home Bank; every combination starts at 0. `subscription` = charges the server recorded for a subscription |
 | `app_info` | gauge (1) | `version` | |
 | `process_*`, `nodejs_*` | | | prom-client default metrics (memory, CPU, event-loop lag, handles) |
 
 `route` is the route pattern or `unmatched`, never a raw path.
 
 Job names: `auth.purge-expired-refresh-tokens` (weekly, Sunday 03:00),
-`permesso.scheduled-checks` (hourly).
+`permesso.scheduled-checks` (hourly), `home-bank.record-subscriptions`
+(hourly; its `job finished` line carries `due`, `recorded`, `skipped` (flag
+off) and `failed`).
 
 ### Infrastructure (collected by Alloy)
 
@@ -172,16 +236,17 @@ instead.
 
 Blackbox probes go out through the public URL (`FRONTEND_WEB_URL`, and
 `API_URL` + `/api/v1/health`), so they exercise DNS, TLS and the reverse proxy.
-They still run on the VPS itself; see the external uptime check below for
-"the whole box is down".
+They still run on the VPS itself, so nothing alerts when the whole box is
+down; add an external check (e.g. [UptimeRobot](https://uptimerobot.com)) if
+you need that.
 
 ## Dashboards (folder "my-time")
 
 | uid | title | answers |
 |-----|-------|---------|
 | `my-time-api-overview` | API overview | Is the API healthy? traffic, errors, latency, slow routes, recent errors |
-| `my-time-jobs` | Jobs & integrations | Did cron jobs run? permesso checks, Telegram, SSE connections, LISTEN reconnects |
-| `my-time-activity` | Users & activity | Sign-ups, logins, failed logins, active users, client errors |
+| `my-time-jobs` | Jobs & integrations | Did cron jobs run? permesso checks, Telegram, SSE connections, LISTEN reconnects, feature flag provider |
+| `my-time-activity` | Users & activity | Sign-ups, logins, failed logins, active users, client errors, Home Bank transactions |
 | `my-time-infrastructure` | Infrastructure | Host CPU/memory/disk, containers, Postgres, TLS/uptime probes, observability stack itself |
 | `my-time-logs` | Logs explorer | Search any service's logs by level, text or requestId |
 
@@ -206,8 +271,10 @@ all three.
 | API fatal log | `count_over_time({service="api", level="fatal"}[5m]) > 0` | — | ok |
 | API error log burst | > 10 `level="error"` api lines in 10m | — | ok |
 | Client error spike | `increase(client_errors_total[15m]) > 20` | — | ok |
+| Feature flag provider down | `min(feature_flag_provider_up{job="api"}) < 1` | 10m | ok (no api = API down fires) |
 | Scheduled job failed | `increase(job_runs_total{result="failure"}[1h]) > 0`, per `job` | — | ok |
 | Permesso scheduled checks stale | last success of `permesso.scheduled-checks` > 2h ago | — | ok |
+| Home Bank subscriptions stale | last success of `home-bank.record-subscriptions` > 2h ago | — | ok |
 | Refresh-token purge stale | last success of `auth.purge-expired-refresh-tokens` > 8 days ago | — | ok |
 | Permesso checks failing | failure ratio > 50% over 6h, only with ≥ 4 checks | — | ok |
 | Postgres down | `max(pg_up) < 1` | 2m | **alerting** |
@@ -227,7 +294,8 @@ the error state, which Grafana also notifies as `DatasourceError`.
 A counter series only shows up in `increase()` from its second sample, so the
 api initialises every known label value at 0 at startup (`job_runs_total` per
 job and result, `auth_events_total`, `client_errors_total`,
-`permesso_checks_total`, `telegram_messages_total`). Otherwise the first event
+`permesso_checks_total`, `telegram_messages_total`,
+`feature_flag_updates_total`). Otherwise the first event
 after a restart is missed (a sign-up shows as 0). Add new label values to that
 list.
 
@@ -249,7 +317,7 @@ In both, the `or` fallback covers a series that is new or reset by a restart.
 ### Telegram
 
 Set `GRAFANA_ALERT_TELEGRAM_BOT_TOKEN` (a bot from @BotFather; it can be a
-different bot from the app's `TELEGRAM_BOT_TOKEN`) and
+different bot from the app's `PERMESSO_TELEGRAM_BOT_TOKEN`) and
 `GRAFANA_ALERT_TELEGRAM_CHAT_ID` (your user id, or a group id like
 `-100…`; send the bot a message, then read `chat.id` from
 `https://api.telegram.org/bot<token>/getUpdates`). Until both are set Grafana
@@ -261,30 +329,55 @@ contact point rejects. So `observability/grafana-entrypoint.sh` writes the chat
 id into a copy of the provisioning files as a quoted string before starting
 Grafana. Keep the `__TELEGRAM_CHAT_ID__` placeholder in `contact-points.yaml`.
 
-## External uptime check
+## Web errors in Sentry
 
-`.github/workflows/uptime.yml` runs every 15 minutes (and on demand) from
-GitHub's servers. It catches the failures the VPS can't report on itself (host
-down, network, DNS). It retries each URL for about a minute before failing,
-then sends a Telegram message.
+The web app also sends its errors to [Sentry](https://sentry.io): org
+`webdev-my`, project `my-time-frontend` (hosted, free plan). Sentry groups
+errors into issues, shows readable stack traces, and keeps a session replay of
+the minute before each error. The `client error reported` log and
+`client_errors_total` above stay as they are; Sentry is the place to look into
+a single error.
 
-| setting | kind | value |
-|---------|------|-------|
-| `UPTIME_WEB_URL` | repository variable | public site, e.g. `https://my-time.example.com/` |
-| `UPTIME_API_HEALTH_URL` | repository variable | `<API_URL>/api/v1/health` |
-| `UPTIME_TELEGRAM_BOT_TOKEN` | repository secret | bot token (can be the Grafana alert bot) |
-| `UPTIME_TELEGRAM_CHAT_ID` | repository secret | chat id |
+- **Code:** `apps/web/src/shared/lib/error-reporting/sentry.ts`. `initSentry`
+  runs in `main.tsx` after the router is created.
+  - **Uncaught errors and rejections:** Sentry catches these itself.
+  - **Errors the app `ErrorBoundary` or the root route's `onCatch` catches:**
+    they go through `reportClientError`, which sends each to both Sentry and
+    the API logs.
+  - **Errors no boundary reports:** the `createRoot` hooks `onUncaughtError`
+    and `onRecoverableError` (`rootErrorHandlers`) handle these. They also go
+    to Sentry and the API logs.
+  - **User:** the dashboard's `beforeLoad` sets the user id.
+- **Off by default:** without `VITE_SENTRY_DSN`, nothing is sent (dev, CI,
+  tests). Events carry `environment` (the Vite mode) and release
+  `my-time-web@<version>`.
+- **Tunnel:** browsers post to `/relay` on the site's own origin, and nginx
+  forwards that to the project's ingest endpoint, so ad blockers don't drop
+  events. `apps/web/scripts/write-sentry-tunnel-conf.sh` writes that location
+  from the DSN at image build. It forwards to that one project only, POST only,
+  without cookies or the client address. A build without a DSN has no tunnel.
+  `vite dev` has none either and sends events straight to Sentry.
+- **Collected:** errors, page loads and navigations named after the route
+  (100% of traces in dev, 10% in production), and `console.warn`/`console.error`
+  as Sentry Logs. A replay is kept only for sessions that hit an error. Replay
+  loads in its own chunk (~40 kB gzipped) after the app starts.
+- **Privacy:** only the user id is sent. There is no IP address, no cookies,
+  no headers, no request bodies and no query strings (`dataCollection`).
+  Replays mask all text and media.
+- **Source maps:** with the `sentry_auth_token` build secret plus `SENTRY_ORG`
+  and `SENTRY_PROJECT`, the image build makes hidden source maps, uploads them
+  for the release and removes them from `dist`, so the site never serves them.
+  Without a token, production stack traces stay minified.
 
-Unset URLs are skipped. Without the Telegram secrets a failure only shows as a
-red run in Actions. It sends a message on every failing run (every 15 min) for
-as long as the site is down.
+| Value | Value for this project | deploy.yml (`production` env) | Coolify (compose) | Secret? |
+|-------|------------------------|-------------------------------|-------------------|---------|
+| `VITE_SENTRY_DSN` | Project settings → Client Keys | variable | build-time env | no (public) |
+| `SENTRY_ORG` | `webdev-my` | variable | build-time env | no |
+| `SENTRY_PROJECT` | `my-time-frontend` | variable | build-time env | no |
+| `SENTRY_AUTH_TOKEN` | org token (Settings → Auth Tokens) | **secret** | build-time env | **yes** |
 
-Limits: GitHub may delay scheduled runs by several minutes (or drop them under
-load), and **disables scheduled workflows after 60 days without repository
-activity** (re-enable from the Actions tab). Treat it as a backstop. For
-real external monitoring, also add a free hosted check, e.g.
-[UptimeRobot](https://uptimerobot.com) (5-minute HTTP checks, Telegram
-integration) on the same two URLs.
+To try it locally, put the DSN in `apps/web/.env`. Events then arrive under
+`environment: development`.
 
 ## Running it
 
@@ -317,7 +410,9 @@ Permesso error screenshots live in the `permesso-screenshots` volume
 
 ### Locally
 
-`bun run observability:up` starts the same Loki/Prometheus/Alloy/Grafana images
+`bun run dev:grafana` (or `dev:all`, which adds Unleash) starts the dev
+servers together with this stack. On its own, `bun run observability:up`
+starts the same Loki/Prometheus/Alloy/Grafana images
 (`docker-compose.observability.yml`), watching the dev servers on the host
 (`bun run dev`: api metrics on `:9464`, Postgres on `:5432`). Open Grafana at
 http://localhost:3001 (admin/admin). `bun run observability:down` stops it.
@@ -369,7 +464,6 @@ with query results).
   `permesso check failed` line has the error and a screenshot path
   (`permesso-screenshots` volume, `/app/screenshots` in the api container).
 - **Log pipeline / Alloy down** — `docker compose -f docker-compose.prod.yml
-  logs alloy loki`. While Alloy is down every metric alert is blind; the
-  external uptime check still works.
+  logs alloy loki`. While Alloy is down every metric alert is blind.
 - **Telegram alerts stopped arriving** — Grafana → Alerting → Contact points →
   telegram → Test; check the Grafana logs for `Notify for alerts failed`.

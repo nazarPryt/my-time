@@ -1,3 +1,4 @@
+import { PERMESSO_ERRORS } from '@my-time/contracts'
 import { expect, test } from './permesso-status.fixtures'
 import {
 	API_PERMESSO,
@@ -143,6 +144,24 @@ test.describe('Permesso status', () => {
 		await permessoPage.checkButton.click()
 		await expect(permessoPage.error).toHaveCount(0)
 	})
+	test('a check without a practice number shows the server reason', async ({
+		page,
+		permessoPage,
+	}) => {
+		await mockPermessoStatus(page, MOCK_PERMESSO_CHECKED)
+		await mockPermessoHistory(page, MOCK_PERMESSO_HISTORY)
+		await mockPermessoResponse(
+			page,
+			API_PERMESSO_CHECK,
+			PERMESSO_ERRORS.PRACTICE_NUMBER_REQUIRED_FOR_CHECK,
+			409,
+		)
+		await permessoPage.goto()
+		await permessoPage.checkButton.click()
+		await expect(permessoPage.error).toHaveText(
+			PERMESSO_ERRORS.PRACTICE_NUMBER_REQUIRED_FOR_CHECK.message,
+		)
+	})
 	test('renders a failed scheduled check from history', async ({
 		page,
 		permessoPage,
@@ -163,7 +182,7 @@ test.describe('Permesso status', () => {
 		await expect(permessoPage.historyRows.first()).toContainText(lastError)
 		await expect(permessoPage.historyRows.first()).toContainText('Scheduled')
 	})
-	test('confirms enabling an hour with timezone and turning it off', async ({
+	test('confirms enabling an hour and turning it off', async ({
 		page,
 		permessoPage,
 	}) => {
@@ -179,12 +198,8 @@ test.describe('Permesso status', () => {
 		await permessoPage.hour(12).click()
 		await permessoPage.confirmDialogConfirmBtn.click()
 		const payload = (await enabled).postDataJSON()
-		expect(payload.checkHours).toEqual([9, 12])
-		expect(payload.timezone).toBe(
-			await page.evaluate(
-				() => Intl.DateTimeFormat().resolvedOptions().timeZone,
-			),
-		)
+		// Hours are in the account's timezone, so none is sent.
+		expect(payload).toEqual({ checkHours: [9, 12] })
 		await expect(permessoPage.hour(12)).toHaveAttribute('aria-pressed', 'true')
 		await permessoPage.hour(12).click()
 		await permessoPage.confirmDialogCancelBtn.click()
@@ -274,6 +289,22 @@ test.describe('Permesso status', () => {
 		await expect(permessoPage.telegramStatus).toHaveText('Not connected')
 		await expect(permessoPage.telegramConnect).toBeEnabled()
 		await expect(permessoPage.telegramError).toHaveCount(0)
+	})
+	test('Telegram not configured on the server shows that reason', async ({
+		page,
+		permessoPage,
+	}) => {
+		await mockPermessoResponse(
+			page,
+			API_PERMESSO_LINK,
+			PERMESSO_ERRORS.TELEGRAM_NOT_CONFIGURED,
+			503,
+		)
+		await permessoPage.goto()
+		await permessoPage.telegramConnect.click()
+		await expect(permessoPage.telegramError).toHaveText(
+			PERMESSO_ERRORS.TELEGRAM_NOT_CONFIGURED.message,
+		)
 	})
 	test('disconnecting Telegram requires confirmation and recovers after failure', async ({
 		page,
@@ -380,6 +411,7 @@ test.describe('Permesso status', () => {
 		await expect(permessoPage.error).toHaveText(
 			'Failed to load permesso status',
 		)
+		await expect(permessoPage.loading).toHaveCount(0)
 		await mockPermessoStatus(page)
 		await permessoPage.navLink('settings').click()
 		await page.goto(PERMESSO_PATH)

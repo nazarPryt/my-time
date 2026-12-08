@@ -4,6 +4,7 @@ import { permessoChecks, permessoSubscriptions } from '@db/schema'
 import { treaty } from '@elysiajs/eden'
 import {
 	CheckResultResponseSchema,
+	PERMESSO_ERRORS,
 	PermessoCheckHistoryResponseSchema,
 	PermessoStatusResponseSchema,
 	TelegramLinkResponseSchema,
@@ -161,10 +162,13 @@ describe('POST /permesso/check', () => {
 
 	it('returns 409 when no practice number is set (no subscription row)', async () => {
 		const { token } = await registerAndGetToken(VALID_USER)
-		const { status } = await api.permesso.check.post(undefined, {
+		const { status, error } = await api.permesso.check.post(undefined, {
 			headers: authHeaders(token),
 		})
 		expect(status).toBe(409)
+		expect(error?.value).toEqual(
+			PERMESSO_ERRORS.PRACTICE_NUMBER_REQUIRED_FOR_CHECK,
+		)
 	})
 
 	it('runs the check and records success — response shape, row update, history row', async () => {
@@ -332,10 +336,13 @@ describe('POST /permesso/telegram/link', () => {
 
 	it('returns 409 when no practice number is set', async () => {
 		const { token } = await registerAndGetToken(VALID_USER)
-		const { status } = await api.permesso.telegram.link.post(undefined, {
+		const { status, error } = await api.permesso.telegram.link.post(undefined, {
 			headers: authHeaders(token),
 		})
 		expect(status).toBe(409)
+		expect(error?.value).toEqual(
+			PERMESSO_ERRORS.PRACTICE_NUMBER_REQUIRED_FOR_TELEGRAM,
+		)
 	})
 
 	it('returns 503 when the Telegram bot is not configured', async () => {
@@ -349,10 +356,11 @@ describe('POST /permesso/telegram/link', () => {
 		// the `app` under test here), so buildTelegramDeepLink's default mock
 		// behaviour above mirrors what the real, never-started module would do —
 		// this confirms the route surfaces that as a 503.
-		const { status } = await api.permesso.telegram.link.post(undefined, {
+		const { status, error } = await api.permesso.telegram.link.post(undefined, {
 			headers: authHeaders(token),
 		})
 		expect(status).toBe(503)
+		expect(error?.value).toEqual(PERMESSO_ERRORS.TELEGRAM_NOT_CONFIGURED)
 	})
 
 	it('persists the link token and returns the deep link on success', async () => {
@@ -435,24 +443,14 @@ describe('PUT /permesso/schedule', () => {
 	it('returns 401 when unauthenticated', async () => {
 		const { status } = await api.permesso.schedule.put({
 			checkHours: [9, 18],
-			timezone: 'Europe/Rome',
 		})
 		expect(status).toBe(401)
-	})
-
-	it('returns 422 for an invalid (non-IANA) timezone string', async () => {
-		const { token } = await registerAndGetToken(VALID_USER)
-		const { status } = await api.permesso.schedule.put(
-			{ checkHours: [9, 18], timezone: 'Not/AZone' },
-			{ headers: authHeaders(token) },
-		)
-		expect(status).toBe(422)
 	})
 
 	it('returns 422 when checkHours contains an out-of-range value (24)', async () => {
 		const { token } = await registerAndGetToken(VALID_USER)
 		const { status } = await api.permesso.schedule.put(
-			{ checkHours: [24], timezone: 'Europe/Rome' },
+			{ checkHours: [24] },
 			{ headers: authHeaders(token) },
 		)
 		expect(status).toBe(422)
@@ -461,7 +459,7 @@ describe('PUT /permesso/schedule', () => {
 	it('returns 422 when checkHours contains an out-of-range value (-1)', async () => {
 		const { token } = await registerAndGetToken(VALID_USER)
 		const { status } = await api.permesso.schedule.put(
-			{ checkHours: [-1], timezone: 'Europe/Rome' },
+			{ checkHours: [-1] },
 			{ headers: authHeaders(token) },
 		)
 		expect(status).toBe(422)
@@ -474,7 +472,7 @@ describe('PUT /permesso/schedule', () => {
 		// row exists yet. repository.updateCheckHours only UPDATEs — it never
 		// inserts — so this affects zero rows.
 		const { data, status } = await api.permesso.schedule.put(
-			{ checkHours: [9, 18], timezone: 'Europe/Rome' },
+			{ checkHours: [9, 18] },
 			{ headers: authHeaders(token) },
 		)
 		expect(status).toBe(200)
@@ -487,7 +485,7 @@ describe('PUT /permesso/schedule', () => {
 		expect(row).toBeNull()
 	})
 
-	it('persists checkHours and timezone once a practice number exists', async () => {
+	it('persists checkHours once a practice number exists', async () => {
 		const { token, userId } = await registerAndGetToken(VALID_USER)
 		await api.permesso.put(
 			{ practiceNumber: TEST_PRACTICE_NUMBER },
@@ -495,7 +493,7 @@ describe('PUT /permesso/schedule', () => {
 		)
 
 		const { data, status } = await api.permesso.schedule.put(
-			{ checkHours: [18, 9], timezone: 'Europe/Rome' },
+			{ checkHours: [18, 9] },
 			{ headers: authHeaders(token) },
 		)
 		expect(status).toBe(200)
@@ -503,10 +501,7 @@ describe('PUT /permesso/schedule', () => {
 		// service.updateCheckHours dedupes + sorts ascending.
 		expect(parsed.checkHours).toEqual([9, 18])
 
-		// The response schema does not expose `timezone` — assert persistence
-		// by reading the row directly.
 		const row = await getSubscriptionRow(userId)
-		expect(row?.timezone).toBe('Europe/Rome')
 		expect(row?.checkHours).toEqual([9, 18])
 	})
 
@@ -518,7 +513,7 @@ describe('PUT /permesso/schedule', () => {
 		)
 
 		const { data, status } = await api.permesso.schedule.put(
-			{ checkHours: [9, 9, 18, 18, 9], timezone: 'Europe/Rome' },
+			{ checkHours: [9, 9, 18, 18, 9] },
 			{ headers: authHeaders(token) },
 		)
 		expect(status).toBe(200)
@@ -544,7 +539,7 @@ describe('POST /permesso/reset', () => {
 			{ headers: authHeaders(token) },
 		)
 		await api.permesso.schedule.put(
-			{ checkHours: [9, 18], timezone: 'Europe/Rome' },
+			{ checkHours: [9, 18] },
 			{ headers: authHeaders(token) },
 		)
 		// Seed a check history row directly — POST /permesso/check would hit the

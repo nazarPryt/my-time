@@ -1,28 +1,33 @@
-import { createHash, randomBytes } from 'node:crypto'
 import type {
 	DesktopPairingPoll,
 	DesktopPairingStart,
 } from '@my-time/contracts'
+import type { JwtHandle } from '@shared/jwt'
 import { logger } from '@shared/logger'
-import { addMinutes, addSeconds } from 'date-fns'
+import { addSeconds } from 'date-fns'
+import {
+	DESKTOP_CONFIRMATION_CODE_BYTES,
+	DESKTOP_DEVICE_SECRET_BYTES,
+	DESKTOP_PAIRING_POLL_SECONDS,
+	DESKTOP_PAIRING_TTL_SECONDS,
+} from './constants'
 import { desktopPairingRepository } from './desktop-pairing-repository'
-import { type JwtHandle, signTokenPair } from './token'
-
-const TTL_SECONDS = 300
-const POLL_SECONDS = 5
-const hash = (value: string) => createHash('sha256').update(value).digest('hex')
+import { randomHex, sha256Hex } from './lib/hash'
+import { signTokenPair } from './lib/tokens'
 
 export const desktopPairingService = {
 	async start(address: string): Promise<DesktopPairingStart | null> {
 		const now = new Date()
-		const deviceSecret = randomBytes(32).toString('hex')
+		const deviceSecret = randomHex(DESKTOP_DEVICE_SECRET_BYTES)
 		const row = await desktopPairingRepository.create({
-			secretHash: hash(deviceSecret),
-			requestKey: hash(address),
-			confirmationCode: randomBytes(4).toString('hex').toUpperCase(),
+			secretHash: sha256Hex(deviceSecret),
+			requestKey: sha256Hex(address),
+			confirmationCode: randomHex(
+				DESKTOP_CONFIRMATION_CODE_BYTES,
+			).toUpperCase(),
 			createdAt: now,
-			expiresAt: addMinutes(now, 5),
-			nextPollAt: addSeconds(now, POLL_SECONDS),
+			expiresAt: addSeconds(now, DESKTOP_PAIRING_TTL_SECONDS),
+			nextPollAt: addSeconds(now, DESKTOP_PAIRING_POLL_SECONDS),
 		})
 		if (!row) {
 			logger.warn('desktop pairing rate limited')
@@ -32,8 +37,8 @@ export const desktopPairingService = {
 			requestId: row.id,
 			deviceSecret,
 			confirmationCode: row.confirmationCode,
-			expiresIn: TTL_SECONDS,
-			interval: POLL_SECONDS,
+			expiresIn: DESKTOP_PAIRING_TTL_SECONDS,
+			interval: DESKTOP_PAIRING_POLL_SECONDS,
 		}
 	},
 	info: desktopPairingRepository.info,
@@ -49,7 +54,7 @@ export const desktopPairingService = {
 	): Promise<DesktopPairingPoll> {
 		return desktopPairingRepository.poll(
 			requestId,
-			hash(deviceSecret),
+			sha256Hex(deviceSecret),
 			(userId) => signTokenPair(jwt, userId),
 		)
 	},

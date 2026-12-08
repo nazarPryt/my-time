@@ -3,7 +3,7 @@ import type {
 	SetResponse,
 	TodayResponse,
 } from '@my-time/contracts'
-import { format, subMonths } from 'date-fns'
+import { subMonths } from 'date-fns'
 import { create } from 'zustand'
 import type { WorkoutApiActions } from './api'
 
@@ -14,12 +14,6 @@ function generateTempId(): string {
 		const r = (Math.random() * 16) | 0
 		return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
 	})
-}
-
-function toDateStr(value: unknown): string {
-	return value instanceof Date
-		? format(value, 'yyyy-MM-dd')
-		: String(value).slice(0, 10)
 }
 
 interface WorkoutState {
@@ -194,14 +188,11 @@ export function createWorkoutStore(workoutApi: WorkoutApiActions) {
 				return
 			}
 			set({
-				progressData: res.days.map((d) => {
-					const date = toDateStr(d.date)
-					return {
-						date,
-						total: d.total,
-						day: String(parseInt(date.split('-')[2], 10)),
-					}
-				}),
+				progressData: res.days.map((d) => ({
+					date: d.date,
+					total: d.total,
+					day: String(parseInt(d.date.split('-')[2], 10)),
+				})),
 				goalReps: res.goal.targetReps,
 				progressLoading: false,
 			})

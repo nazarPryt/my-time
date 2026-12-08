@@ -1,7 +1,7 @@
 import { db } from '@db'
 import { workoutGoals, workoutSets } from '@db/schema'
-import type { ExerciseType } from '@my-time/contracts'
-import { and, eq, gte, lt } from 'drizzle-orm'
+import type { ExerciseType, Month } from '@my-time/contracts'
+import { and, desc, eq, gte, lt, lte } from 'drizzle-orm'
 
 export const workoutSetsRepository = {
 	getTodaySets: async (
@@ -79,7 +79,15 @@ export const workoutSetsRepository = {
 }
 
 export const workoutGoalsRepository = {
-	getGoal: async (userId: string, exerciseType: ExerciseType) => {
+	/**
+	 * The goal in force in `month`: the one set for it, or else the one of the
+	 * latest month before it. Null when no goal was set up to that month.
+	 */
+	getGoalForMonth: async (
+		userId: string,
+		exerciseType: ExerciseType,
+		month: Month,
+	) => {
 		const [goal] = await db
 			.select()
 			.from(workoutGoals)
@@ -87,21 +95,30 @@ export const workoutGoalsRepository = {
 				and(
 					eq(workoutGoals.userId, userId),
 					eq(workoutGoals.exerciseType, exerciseType),
+					lte(workoutGoals.month, month),
 				),
 			)
+			.orderBy(desc(workoutGoals.month))
+			.limit(1)
 		return goal ?? null
 	},
 
+	/** Sets `month`'s own goal; other months' rows are left alone. */
 	upsertGoal: async (
 		userId: string,
 		exerciseType: ExerciseType,
+		month: Month,
 		targetReps: number,
 	) => {
 		const [goal] = await db
 			.insert(workoutGoals)
-			.values({ userId, exerciseType, targetReps })
+			.values({ userId, exerciseType, month, targetReps })
 			.onConflictDoUpdate({
-				target: [workoutGoals.userId, workoutGoals.exerciseType],
+				target: [
+					workoutGoals.userId,
+					workoutGoals.exerciseType,
+					workoutGoals.month,
+				],
 				set: { targetReps, updatedAt: new Date() },
 			})
 			.returning()

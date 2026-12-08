@@ -1,4 +1,5 @@
 import type {
+	GoalResponse,
 	ProgressResponse,
 	SetResponse,
 	TodayResponse,
@@ -17,6 +18,17 @@ export const API_WORKOUT_SET_BY_ID = glob(`${base}${WORKOUT_ROUTES.setById}`)
 export const API_WORKOUT_GOAL = `${base}${WORKOUT_ROUTES.goal}`
 export const API_WORKOUT_PROGRESS = `${base}${WORKOUT_ROUTES.progress}*`
 
+/** The month of the mocked sets, whose goal the workout page shows. */
+export const MOCK_GOAL_MONTH = '2026-04'
+
+/** `month`'s goal, shaped like the API's. */
+export function mockGoal(
+	targetReps = 100,
+	month = MOCK_GOAL_MONTH,
+): GoalResponse {
+	return { exerciseType: 'pushups', month, targetReps }
+}
+
 export const MOCK_SET_1: SetResponse = {
 	id: 'set-1',
 	exerciseType: 'pushups',
@@ -33,22 +45,69 @@ export const MOCK_SET_2: SetResponse = {
 
 export const MOCK_TODAY_EMPTY: TodayResponse = {
 	sets: [],
-	goal: { exerciseType: 'pushups', targetReps: 100 },
+	goal: mockGoal(),
 	total: 0,
 }
 
 export const MOCK_TODAY_WITH_SETS: TodayResponse = {
 	sets: [MOCK_SET_1, MOCK_SET_2],
-	goal: { exerciseType: 'pushups', targetReps: 100 },
+	goal: mockGoal(),
 	total: 25,
+}
+
+function mockDayTotal(index: number): number {
+	if (index === 13) return 25
+	if (index % 5 === 0) return 110
+	if (index % 3 === 0) return 60
+	return 0
 }
 
 export const MOCK_PROGRESS: ProgressResponse = {
 	days: Array.from({ length: 30 }, (_, i) => ({
 		date: `2026-04-${String(i + 1).padStart(2, '0')}`,
-		total: i === 13 ? 25 : i % 5 === 0 ? 110 : i % 3 === 0 ? 60 : 0,
+		total: mockDayTotal(i),
 	})),
-	goal: { exerciseType: 'pushups', targetReps: 100 },
+	goal: mockGoal(),
+}
+
+/**
+ * Every day of `month` ("2026-12"), with `totals` by day of the month; days
+ * not listed are 0. Shaped like the API's answer, which lists every day.
+ */
+export function progressForMonth(
+	month: string,
+	totals: Record<number, number>,
+	targetReps = 100,
+): ProgressResponse {
+	const [year, monthNumber] = month.split('-').map(Number)
+	const length = new Date(year, monthNumber, 0).getDate()
+	return {
+		days: Array.from({ length }, (_, i) => ({
+			date: `${month}-${String(i + 1).padStart(2, '0')}`,
+			total: totals[i + 1] ?? 0,
+		})),
+		goal: mockGoal(targetReps, month),
+	}
+}
+
+/** Answers each `/workout/progress` request for the month it asks for. */
+export async function mockWorkoutProgressByMonth(
+	page: Page,
+	totalsFor: (month: string) => Record<number, number>,
+	goalFor: (month: string) => number = () => 100,
+) {
+	await page.unroute(API_WORKOUT_PROGRESS)
+	await page.route(API_WORKOUT_PROGRESS, (route) => {
+		const query = new URL(route.request().url()).searchParams
+		const month = `${query.get('year')}-${String(query.get('month')).padStart(2, '0')}`
+		route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify(
+				progressForMonth(month, totalsFor(month), goalFor(month)),
+			),
+		})
+	})
 }
 
 export async function mockWorkoutToday(

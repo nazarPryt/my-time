@@ -1,6 +1,6 @@
 # Player Controls
 
-A small GNOME Shell extension (GNOME 46) that puts previous, play/pause, and
+A small GNOME Shell extension (GNOME 46 and 50) that puts previous, play/pause, and
 next buttons for one media player in the top bar. It works with any player that
 supports MPRIS — Rhythmbox, Spotify, VLC, browsers — and controls only the one
 you choose.

@@ -9,14 +9,26 @@
 		"ignoreUnknown": false,
 		"includes": ["**", "!.claude", "!.serena", "!**/routeTree.gen.ts"]
 	},
+	// The one place for formatting settings. The Biome VS Code extension formats
+	// on save from this file (.vscode/settings.json only picks Biome); don't
+	// repeat these values in editor settings or an .editorconfig.
 	"formatter": {
 		"enabled": true,
-		"indentStyle": "tab"
+		"useEditorconfig": false,
+		"indentStyle": "tab",
+		"indentWidth": 2,
+		"lineWidth": 80,
+		"lineEnding": "lf"
 	},
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true
+			"recommended": true,
+			// Branch with early returns, a lookup object or a small helper instead.
+			// See "Branching" in the root AGENTS.md.
+			"style": {
+				"noNestedTernary": "error"
+			}
 		}
 	},
 	"css": {

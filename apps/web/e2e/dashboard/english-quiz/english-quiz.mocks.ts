@@ -77,17 +77,18 @@ export const MOCK_ROUND: Round = {
 	],
 }
 
+function topicsResponse(pathname: string) {
+	if (pathname.endsWith(QUIZ_API)) return MOCK_TOPICS
+	if (pathname.endsWith('/round')) return MOCK_ROUND
+	if (pathname.endsWith(`/${MOCK_TOPIC.id}`)) return MOCK_TOPIC
+	return null
+}
+
 /** Serves the fixtures above for every topic id, like a one-topic API. */
 export async function mockEnglishQuizTopics(page: Page) {
 	await page.route(API_ENGLISH_QUIZ_TOPICS, (route) => {
 		const { pathname } = new URL(route.request().url())
-		const body = pathname.endsWith(QUIZ_API)
-			? MOCK_TOPICS
-			: pathname.endsWith('/round')
-				? MOCK_ROUND
-				: pathname.endsWith(`/${MOCK_TOPIC.id}`)
-					? MOCK_TOPIC
-					: null
+		const body = topicsResponse(pathname)
 		return route.fulfill({
 			status: body ? 200 : 404,
 			contentType: 'application/json',

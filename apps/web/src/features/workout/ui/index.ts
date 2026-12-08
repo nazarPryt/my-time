@@ -1,3 +1,4 @@
+export { CustomRepsForm } from './custom-reps-form'
 export { HeroCounter } from './hero-counter'
 export { QuickAddButtons } from './quick-add-buttons'
 export { RestTimer } from './rest-timer'

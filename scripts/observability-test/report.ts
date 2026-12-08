@@ -3,6 +3,7 @@ import {
 	paint,
 	printSummaryBox,
 	readLogTail,
+	runResult,
 	summaryRow,
 } from '../shared/step-runner'
 import { COMPOSE_PROJECT, GRAFANA_ADMIN, GRAFANA_URL } from './config'
@@ -95,7 +96,7 @@ export function reportSummary(summary: Summary) {
 			paint.bold(paint.green('📊 Every dashboard shows the right data')),
 		)
 	printSummaryBox(lines, {
-		result: passed ? 'passed' : summary.signal ? 'interrupted' : 'failed',
+		result: runResult(passed, summary.signal),
 		exitCode: summary.exitCode,
 	})
 }

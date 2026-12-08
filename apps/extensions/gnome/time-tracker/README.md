@@ -89,11 +89,11 @@ desktop credentials without ending a work session.
 The extension listens to an authenticated Server-Sent Events (SSE) stream. The API
 sends the current session and computed timer totals on connection and pushes new
 snapshots when a session starts, ends, or is abandoned in any client, and at
-server midnight. The one-second display ticks locally without API requests.
+midnight in your account's timezone. The one-second display ticks locally without API requests.
 
-The API server's timezone defines a day. Work from 23:50 to 00:05 contributes
-ten minutes to the previous day and five to the next. Daily total resets at
-server midnight while Current session continues uninterrupted. Sleep, shutdown,
+Your account's timezone (web Settings) defines a day. Work from 23:50 to 00:05
+contributes ten minutes to the previous day and five to the next. Daily total
+resets at midnight in that timezone while Current session continues uninterrupted. Sleep, shutdown,
 and disconnection do not stop work; stop or explicitly discard the session when
 needed. Discarded sessions contribute zero. Session age alone never discards work.
 
@@ -101,8 +101,8 @@ The stream reconnects with jittered backoff after network failures and receives
 a fresh snapshot after reconnection. It renews authentication when its access
 token expires. The web tracker uses the same SSE endpoint through an authenticated
 fetch stream. Both clients receive pushed updates; the web refreshes today's
-statistics after changes, on reconnection, and at server midnight. HTTP remains
-the transport for start/stop commands.
+statistics after changes, on reconnection, and at midnight in your account's
+timezone. HTTP remains the transport for start/stop commands.
 
 When the API is unavailable, Start and Stop save timestamp observations on this
 desktop. The red panel shows **Offline**, or a provisional elapsed timer while

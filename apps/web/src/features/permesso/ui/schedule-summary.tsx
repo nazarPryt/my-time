@@ -9,7 +9,7 @@ export function ScheduleSummary({ checkHours }: Props) {
 				? 'Automatic checks are off — use "Check now" instead.'
 				: `Checked automatically at ${checkHours
 						.map((h) => `${String(h).padStart(2, '0')}:00`)
-						.join(', ')} (your local time).`}
+						.join(', ')} (your timezone in Settings).`}
 		</p>
 	)
 }

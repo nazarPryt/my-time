@@ -30,6 +30,7 @@ export {
 	fit,
 	formatDuration,
 	lastLine,
+	link,
 	paint,
 	type StepState,
 	type StepStatus,
@@ -41,6 +42,7 @@ export {
 	printSummaryBox,
 	type RunResult,
 	reportInterrupt,
+	runResult,
 	summaryRow,
 } from './summary'
 export { readTimings, type Timings, writeTimings } from './timings'

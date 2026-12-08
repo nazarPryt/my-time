@@ -9,16 +9,16 @@ export function MobileHeader() {
 	const [isNavOpen, setIsNavOpen] = useState(false)
 
 	return (
-		<header className="flex md:hidden items-center gap-2 h-14 px-3 border-b border-sidebar-border bg-sidebar shrink-0">
+		<header className="relative flex md:hidden items-center gap-2 h-14 px-3 border-b border-sidebar-border bg-sidebar shrink-0">
 			<Sheet open={isNavOpen} onOpenChange={setIsNavOpen}>
 				<SheetTrigger asChild>
 					<Button
 						variant="ghost"
-						size="icon"
-						className="size-11"
+						className="h-11 gap-2 px-2.5 text-sm font-medium"
 						aria-label="Open menu"
 					>
 						<Menu className="size-6" strokeWidth={1.75} />
+						Menu
 					</Button>
 				</SheetTrigger>
 				<SheetContent
@@ -29,7 +29,7 @@ export function MobileHeader() {
 					<SidebarContent onNavigate={() => setIsNavOpen(false)} />
 				</SheetContent>
 			</Sheet>
-			<Logo className="text-[17px] text-sidebar-foreground" />
+			<Logo className="absolute left-1/2 -translate-x-1/2 text-[17px] text-sidebar-foreground" />
 		</header>
 	)
 }

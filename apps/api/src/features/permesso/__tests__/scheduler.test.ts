@@ -70,7 +70,7 @@ describe('runScheduledChecks', () => {
 			userId: 'user-1',
 			practiceNumber: TEST_PRACTICE_NUMBER,
 			checkHours: [dueHourUtc],
-			timezone: 'UTC',
+			timeZone: 'UTC',
 			telegramChatId: '111' as string | null,
 			telegramLinkToken: null,
 			lastStatus: null,
@@ -85,7 +85,7 @@ describe('runScheduledChecks', () => {
 			id: 'sub-2',
 			userId: 'user-2',
 			checkHours: [dueHourTokyo],
-			timezone: 'Asia/Tokyo',
+			timeZone: 'Asia/Tokyo',
 			telegramChatId: null,
 		}
 		const notDueRow = {
@@ -93,7 +93,7 @@ describe('runScheduledChecks', () => {
 			id: 'sub-3',
 			userId: 'user-3',
 			checkHours: [notDueHourUtc],
-			timezone: 'UTC',
+			timeZone: 'UTC',
 			telegramChatId: '333',
 		}
 

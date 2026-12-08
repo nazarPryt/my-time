@@ -1,4 +1,4 @@
-import { API_PREFIX } from '@my-time/contracts'
+import { API_PREFIX, HEALTH_ROUTES } from '@my-time/contracts'
 import { defineConfig, devices } from '@playwright/test'
 
 import {
@@ -24,7 +24,7 @@ export default defineConfig({
 		{
 			command: 'bun run scripts/e2e-server.ts',
 			cwd: '../api',
-			url: `${API_URL}${API_PREFIX}/health`,
+			url: `${API_URL}${API_PREFIX}${HEALTH_ROUTES.prefix}`,
 			reuseExistingServer: false,
 			env: {
 				NODE_ENV: 'test',
@@ -33,8 +33,8 @@ export default defineConfig({
 				API_URL,
 				FRONTEND_WEB_URL: WEB_URL,
 				PERMESSO_WEBSITE_URL: 'https://example.com',
-				TELEGRAM_BOT_TOKEN: 'test-token',
-				TELEGRAM_WEBHOOK_SECRET: 'test-secret',
+				PERMESSO_TELEGRAM_BOT_TOKEN: 'test-token',
+				PERMESSO_TELEGRAM_WEBHOOK_SECRET: 'test-secret',
 				LOG_LEVEL: 'warn',
 			},
 		},

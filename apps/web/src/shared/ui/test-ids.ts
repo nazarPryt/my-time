@@ -23,6 +23,7 @@ export type NavKey =
 	| 'site-blocking'
 	| 'permesso-status'
 	| 'english-quiz'
+	| 'home-bank'
 	| 'settings'
 
 export const DASHBOARD_TEST_IDS = {

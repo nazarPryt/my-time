@@ -1,6 +1,6 @@
 {
 	"name": "my-time-monorepo",
-	"version": "0.6.1",
+	"version": "0.7.0",
 	"private": true,
 	"workspaces": [
 		"apps/*",
@@ -9,7 +9,10 @@
 		"packages/*"
 	],
 	"scripts": {
-		"dev": "./scripts/ensure-docker.sh && ./scripts/ensure-env.sh && bun run docker:db && bun --filter api dev & bun --filter web dev & bun --filter english-quiz dev & wait",
+		"dev": "bun scripts/dev.ts",
+		"dev:unleash": "bun scripts/dev.ts --unleash",
+		"dev:grafana": "bun scripts/dev.ts --grafana",
+		"dev:all": "bun scripts/dev.ts --unleash --grafana",
 		"web:dev": "bun --filter web dev",
 		"web:build": "bun --filter web build",
 		"quiz:dev": "bun --filter english-quiz dev",
@@ -35,8 +38,9 @@
 		"lint:fix": "biome check --write --unsafe . && biome format --write .",
 		"docker:build": "docker compose --env-file ./apps/api/.env build",
 		"docker:up": "docker compose --env-file ./apps/api/.env up -d",
-		"docker:down": "docker compose --env-file ./apps/api/.env down",
+		"docker:down": "docker compose --env-file ./apps/api/.env --profile flags down",
 		"docker:db": "docker compose --env-file ./apps/api/.env up -d --wait db",
+		"docker:unleash": "docker compose --env-file ./apps/api/.env --profile flags up -d --wait --force-recreate unleash-schema-init unleash",
 		"docker:start": "docker compose --env-file ./apps/api/.env start",
 		"docker:stop": "docker compose --env-file ./apps/api/.env stop",
 		"docker:logs": "docker compose --env-file ./apps/api/.env logs -f",

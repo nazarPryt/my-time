@@ -26,6 +26,12 @@ interface ConfirmDialogProps {
 	cancelLabel?: string
 	variant?: 'default' | 'destructive'
 	onConfirm: () => void
+	/**
+	 * Where focus goes when the dialog closes; by default the element focused
+	 * before it opened. Call `event.preventDefault()` and focus your own target
+	 * when that element is gone (e.g. the dialog was opened from a popover).
+	 */
+	onCloseAutoFocus?: (event: Event) => void
 }
 
 export function ConfirmDialog({
@@ -39,11 +45,16 @@ export function ConfirmDialog({
 	cancelLabel = 'Cancel',
 	variant = 'default',
 	onConfirm,
+	onCloseAutoFocus,
 }: ConfirmDialogProps) {
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			{trigger && <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>}
-			<AlertDialogContent size="sm" data-testid={testId}>
+			<AlertDialogContent
+				size="sm"
+				data-testid={testId}
+				onCloseAutoFocus={onCloseAutoFocus}
+			>
 				<AlertDialogHeader>
 					<AlertDialogTitle>{title}</AlertDialogTitle>
 					<AlertDialogDescription

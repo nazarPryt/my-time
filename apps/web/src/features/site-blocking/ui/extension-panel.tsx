@@ -6,6 +6,7 @@ import { ExtensionUpdateCard } from './extension-update/extension-update-card'
 /** The setup guide or the update prompt — whichever the extension needs, if any. */
 export function ExtensionPanel() {
 	const extension = useExtensionConnection()
+
 	const card = extensionCardFor(extension.status, extension.updateAvailable)
 
 	if (card === 'setup') {
@@ -26,5 +27,6 @@ export function ExtensionPanel() {
 			/>
 		)
 	}
+
 	return null
 }

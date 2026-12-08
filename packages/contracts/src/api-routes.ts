@@ -39,6 +39,32 @@ export const TIME_TRACKER_ROUTES = {
 	deleteById: '/:id',
 } as const
 
+export const HEALTH_ROUTES = {
+	prefix: '/health',
+	root: '/',
+} as const
+
+export const FEATURE_FLAGS_ROUTES = {
+	prefix: '/feature-flags',
+	root: '/',
+} as const
+
+export const HOME_BANK_ROUTES = {
+	prefix: '/home-bank',
+	accounts: '/accounts',
+	accountById: '/accounts/:id',
+	categories: '/categories',
+	transactions: '/transactions',
+	transactionById: '/transactions/:id',
+	summary: '/summary',
+	subscriptions: '/subscriptions',
+	subscriptionById: '/subscriptions/:id',
+	subscriptionCancel: '/subscriptions/:id/cancel',
+	telegram: '/telegram',
+	telegramLink: '/telegram/link',
+	telegramWebhook: '/telegram/webhook',
+} as const
+
 export const SITE_BLOCKING_ROUTES = {
 	prefix: '/site-blocking',
 	root: '/',
@@ -61,6 +87,12 @@ export const PERMESSO_ROUTES = {
 export const RELEASES_ROUTES = {
 	prefix: '/releases',
 	seen: '/seen',
+} as const
+
+export const USER_SETTINGS_ROUTES = {
+	prefix: '/settings',
+	root: '/',
+	timeZone: '/time-zone',
 } as const
 
 export const CLIENT_ERRORS_ROUTES = {

@@ -10,6 +10,7 @@ import { useEnglishQuizMode } from './use-english-quiz-mode'
 /** Maps the URL to remote props, and remote events to host state. */
 export function useEnglishQuizHost() {
 	const { mode, openMode } = useEnglishQuizMode()
+
 	const [lastResult, setLastResult] = useState<QuizResult | null>(null)
 
 	const onEvent = useCallback(

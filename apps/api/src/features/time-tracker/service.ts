@@ -6,7 +6,7 @@ import type {
 	WeeklySummaryResponse,
 } from '@my-time/contracts'
 import { SessionResponseSchema } from '@my-time/contracts'
-import { addDays, startOfDay, subDays } from 'date-fns'
+import { dayFor, dayRange, getUserTimeZone } from '@shared/time-zone'
 import {
 	buildDayRange,
 	computeCurrentStreak,
@@ -14,7 +14,7 @@ import {
 	toSessionResponse,
 } from './helpers'
 import { timeSessionsRepository } from './repository'
-import { buildTimerSnapshot, serverDay } from './timer-snapshot'
+import { buildTimerSnapshot } from './timer-snapshot'
 import { buildTodaySummary } from './today-summary'
 
 const SUMMARY_DAYS = 30
@@ -27,18 +27,20 @@ export const timeTrackerService = {
 
 	getToday: async (userId: string): Promise<TodaySummaryResponse> => {
 		const now = new Date()
-		const { start, end } = serverDay(now)
+		const timeZone = await getUserTimeZone(userId)
+		const { start, end } = dayFor(timeZone, now)
 		const sessions = await timeSessionsRepository.getTodaySessions(
 			userId,
 			start,
 			end,
 		)
-		return buildTodaySummary(sessions.map(toSessionResponse), now)
+		return buildTodaySummary(sessions.map(toSessionResponse), now, timeZone)
 	},
 
 	getTimer: async (userId: string): Promise<TimerState> => {
 		const now = new Date()
-		const { start } = serverDay(now)
+		const timeZone = await getUserTimeZone(userId)
+		const { start } = dayFor(timeZone, now)
 		const { milliseconds, active } = await timeSessionsRepository.getTimer(
 			userId,
 			start,
@@ -47,7 +49,7 @@ export const timeTrackerService = {
 		const activeSession = active ? SessionResponseSchema.parse(active) : null
 		return {
 			activeSession,
-			timer: buildTimerSnapshot(milliseconds, activeSession, now),
+			timer: buildTimerSnapshot(milliseconds, activeSession, now, timeZone),
 		}
 	},
 
@@ -95,9 +97,10 @@ export const timeTrackerService = {
 	},
 
 	getWeeklySummary: async (userId: string): Promise<WeeklySummaryResponse> => {
-		const now = new Date()
-		const start = startOfDay(subDays(now, SUMMARY_DAYS - 1))
-		const end = addDays(startOfDay(now), 1)
+		const timeZone = await getUserTimeZone(userId)
+		const range = dayRange(timeZone, new Date(), SUMMARY_DAYS)
+		const start = range[range.length - 1].start
+		const end = range[0].end
 
 		const sessions = await timeSessionsRepository.getSessionsInRange(
 			userId,
@@ -105,8 +108,8 @@ export const timeTrackerService = {
 			end,
 		)
 
-		const byDay = groupCompletedWorkByDay(sessions, start, end)
-		const days = buildDayRange(now, SUMMARY_DAYS, byDay)
+		const byDay = groupCompletedWorkByDay(sessions, timeZone, start, end)
+		const days = buildDayRange(range, byDay)
 		const currentStreakDays = computeCurrentStreak(days)
 
 		return { days, currentStreakDays }

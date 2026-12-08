@@ -21,11 +21,8 @@ export function usePracticeNumberForm({ defaultValue, onSave }: Options) {
 		resolver: zodResolver(SetPracticeNumberRequestSchema),
 		defaultValues: { practiceNumber: defaultValue },
 	})
-	const [pendingValue, setPendingValue] = useState<string | null>(null)
 
-	useEffect(() => {
-		reset({ practiceNumber: defaultValue })
-	}, [defaultValue, reset])
+	const [pendingValue, setPendingValue] = useState<string | null>(null)
 
 	function handleFormSubmit({ practiceNumber }: SetPracticeNumberRequest) {
 		if (practiceNumber === defaultValue) return
@@ -46,6 +43,10 @@ export function usePracticeNumberForm({ defaultValue, onSave }: Options) {
 	function handleConfirmationOpenChange(open: boolean) {
 		if (!open) setPendingValue(null)
 	}
+
+	useEffect(() => {
+		reset({ practiceNumber: defaultValue })
+	}, [defaultValue, reset])
 
 	return {
 		register,

@@ -1,11 +1,17 @@
+import type { TodaySummaryResponse } from '@my-time/contracts'
 import type { SessionSyncState } from '@my-time/session-sync'
 import { fetchTodaySummary } from '../api/api'
-import type { SetTrackerState } from './types'
+
+/** Where an accepted read goes, and where a failed one is reported. */
+export interface SummaryTarget {
+	apply(summary: TodaySummaryResponse): void
+	fail(message: string): void
+}
 
 /** Coalesce changes, discard stale reads, and keep each mount's work isolated. */
 export function createSummaryRefresh(
 	sync: SessionSyncState,
-	set: SetTrackerState,
+	target: SummaryTarget,
 ): (signal?: AbortSignal) => Promise<void> {
 	const owner = sync.checkpoint()
 	let pending = false
@@ -21,13 +27,12 @@ export function createSummaryRefresh(
 				return
 			}
 			if (error || !data) throw new Error('Summary unavailable')
-			set({ todaySummary: data })
+			target.apply(data)
 		} catch {
 			if (!signal?.aborted && sync.isCurrent(checkpoint)) {
-				set({
-					error:
-						'Unable to refresh today’s statistics. Your last confirmed session is still shown.',
-				})
+				target.fail(
+					'Unable to refresh today’s statistics. Your last confirmed session is still shown.',
+				)
 			}
 		}
 	}

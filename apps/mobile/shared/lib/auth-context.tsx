@@ -24,26 +24,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 	const [isLoading, setIsLoading] = useState(true)
 	const [user, setUser] = useState<MeResponse | null>(null)
 
-	useEffect(() => {
-		async function rehydrate() {
-			try {
-				const token = await tokenStorage.get()
-				if (!token) return
-				const { data, error } = await api.auth.me.get()
-				if (data) {
-					setUser(data)
-				} else if (error?.status === 401 || error?.status === 403) {
-					await tokenStorage.clear()
-				}
-			} catch {
-				// Network error — keep tokens so the user can retry on next launch
-			} finally {
-				setIsLoading(false)
-			}
-		}
-		rehydrate()
-	}, [])
-
 	const login = useCallback(async (email: string, password: string) => {
 		const { data, error } = await api.auth['login-extension'].post({
 			email,
@@ -70,6 +50,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 		setUser(null)
 	}, [])
 
+	useEffect(() => {
+		async function rehydrate() {
+			try {
+				const token = await tokenStorage.get()
+				if (!token) return
+				const { data, error } = await api.auth.me.get()
+				if (data) {
+					setUser(data)
+				} else if (error?.status === 401 || error?.status === 403) {
+					await tokenStorage.clear()
+				}
+			} catch {
+				// Network error — keep tokens so the user can retry on next launch
+			} finally {
+				setIsLoading(false)
+			}
+		}
+		rehydrate()
+	}, [])
+
 	return (
 		<AuthContext.Provider
 			value={{ isAuthenticated: !!user, isLoading, user, login, logout }}
@@ -81,6 +81,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export function useAuth(): AuthState {
 	const ctx = useContext(AuthContext)
+
 	if (!ctx) throw new Error('useAuth must be used inside AuthProvider')
+
 	return ctx
 }

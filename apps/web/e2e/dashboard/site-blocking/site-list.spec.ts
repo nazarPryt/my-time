@@ -1,4 +1,8 @@
-import { SITE_BLOCKING_ERRORS } from '@my-time/contracts'
+import {
+	API_PREFIX,
+	SITE_BLOCKING_ERRORS,
+	SITE_BLOCKING_ROUTES,
+} from '@my-time/contracts'
 import type { LinkProps } from '@tanstack/react-router'
 import { readFakeExtensionLog } from './fake-extension'
 import { expect, linkedTest as test } from './site-blocking.fixtures'
@@ -18,8 +22,11 @@ import { SITE_BLOCKING_PATH } from './site-blocking-page'
 
 const SETTINGS_PATH: LinkProps['to'] = '/dashboard/settings'
 
+const isSitesUrl = (url: string) =>
+	new URL(url).pathname.endsWith(`${API_PREFIX}${SITE_BLOCKING_ROUTES.prefix}`)
+
 const isPost = (url: string, method: string) =>
-	method === 'POST' && new URL(url).pathname.endsWith('/site-blocking')
+	method === 'POST' && isSitesUrl(url)
 
 test.describe('Site Blocking — block list', () => {
 	test.describe('Loading', () => {
@@ -214,18 +221,25 @@ test.describe('Site Blocking — block list', () => {
 			await expect(siteBlockingPage.siteRows).toHaveCount(2)
 		})
 
-		for (const { name, status, body } of [
+		for (const { name, status, body, message } of [
 			{
 				name: 'an already-blocked domain (409)',
 				status: 409,
 				body: SITE_BLOCKING_ERRORS.DOMAIN_ALREADY_BLOCKED,
+				message: SITE_BLOCKING_ERRORS.DOMAIN_ALREADY_BLOCKED.message,
 			},
 			{
 				name: 'an invalid domain (400)',
 				status: 400,
 				body: SITE_BLOCKING_ERRORS.INVALID_DOMAIN,
+				message: SITE_BLOCKING_ERRORS.INVALID_DOMAIN.message,
 			},
-			{ name: 'a server error (500)', status: 500, body: {} },
+			{
+				name: 'a server error (500)',
+				status: 500,
+				body: {},
+				message: 'Failed to block site',
+			},
 		]) {
 			test(`shows an error and keeps the list unchanged for ${name}`, async ({
 				page,
@@ -235,7 +249,7 @@ test.describe('Site Blocking — block list', () => {
 
 				await siteBlockingPage.addSite('reddit.com')
 
-				await expect(siteBlockingPage.error).toHaveText('Failed to block site')
+				await expect(siteBlockingPage.error).toHaveText(message)
 				await expect(siteBlockingPage.siteRows).toHaveCount(2)
 				await expect(siteBlockingPage.addBtn).toBeEnabled()
 				expect((await readFakeExtensionLog(page)).syncs).toBe(0)
@@ -388,18 +402,39 @@ test.describe('Site Blocking — block list', () => {
 			await expect(siteBlockingPage.siteRows).toHaveCount(2)
 		})
 
-		test('refetches the list when returning to the page', async ({
+		test('shows the last list at once when returning within 30 s', async ({
 			page,
 			siteBlockingPage,
 		}) => {
+			let gets = 0
+			page.on('request', (req) => {
+				if (req.method() === 'GET' && isSitesUrl(req.url())) gets++
+			})
+			await siteBlockingPage.goto()
+			await siteBlockingPage.navLink('settings').click()
+			await expect(siteBlockingPage.siteBlockingPage).toHaveCount(0)
+
+			await siteBlockingPage.navLink('site-blocking').click()
+
+			await expect(siteBlockingPage.siteRows).toHaveCount(2)
+			await expect(siteBlockingPage.listLoading).toHaveCount(0)
+			await page.waitForLoadState('networkidle')
+			expect(gets).toBe(1)
+		})
+
+		test('loads the list again when returning after 30 s', async ({
+			page,
+			siteBlockingPage,
+		}) => {
+			await page.clock.install()
 			await siteBlockingPage.goto()
 			await expect(siteBlockingPage.siteRows).toHaveCount(2)
-
 			await siteBlockingPage.navLink('settings').click()
 			await expect(siteBlockingPage.siteBlockingPage).toHaveCount(0)
 
 			// The server's list changed while we were away.
 			await mockSitesList(page, [MOCK_SITE_REDDIT])
+			await page.clock.fastForward('00:31')
 			await siteBlockingPage.navLink('site-blocking').click()
 
 			await expect(siteBlockingPage.siteRows).toHaveCount(1)

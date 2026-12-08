@@ -1,13 +1,12 @@
 name: Release
 
-# After CI passes on a push to main, tag the commit with the version from
-# package.json and publish a GitHub Release with its notes. A push that
-# didn't bump the version finds the tag already there and does nothing.
-# Then fast-forward dev to main so it gets the PR's merge commit.
+# On a push to main (already checked by CI on the release PR, see ci.yml),
+# tag the commit with the version from package.json and publish a GitHub
+# Release with its notes. A push that didn't bump the version finds the tag
+# already there and does nothing. Then fast-forward dev to main so it gets
+# the PR's merge commit.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
 
 permissions:
@@ -17,22 +16,18 @@ jobs:
   tag:
     name: Tag, GitHub Release & dev sync
     runs-on: ubuntu-latest
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push'
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.2
+          bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - name: Create tag and release
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
+          SHA: ${{ github.sha }}
         run: |
           VERSION="$(jq -r .version package.json)"
           TAG="v$VERSION"
@@ -45,7 +40,7 @@ jobs:
       # A plain push only fast-forwards, so new commits on dev are never overwritten.
       - name: Sync dev with main
         env:
-          SHA: ${{ github.event.workflow_run.head_sha }}
+          SHA: ${{ github.sha }}
         run: |
           if git push origin "$SHA:refs/heads/dev"; then
             echo "dev is now at $SHA."

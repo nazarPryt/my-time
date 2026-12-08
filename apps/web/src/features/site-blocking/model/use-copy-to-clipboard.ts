@@ -5,9 +5,8 @@ const COPIED_FEEDBACK_MS = 1500
 /** `copy(text)` plus a `copied` flag that stays true briefly after success. */
 export function useCopyToClipboard() {
 	const [copied, setCopied] = useState(false)
-	const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-	useEffect(() => () => clearTimeout(timer.current), [])
+	const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
 	async function copy(text: string) {
 		try {
@@ -21,6 +20,8 @@ export function useCopyToClipboard() {
 		clearTimeout(timer.current)
 		timer.current = setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS)
 	}
+
+	useEffect(() => () => clearTimeout(timer.current), [])
 
 	return { copied, copy }
 }

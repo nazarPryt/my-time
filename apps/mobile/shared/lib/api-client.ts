@@ -10,6 +10,8 @@ const client = treaty<App>(MOBILE_CONFIG.API_URL, {
 		const token = await tokenStorage.get()
 		return token ? { authorization: `Bearer ${token}` } : {}
 	},
+	// The contracts type dates as strings; without this Eden turns them into Date objects.
+	parseDate: false,
 })
 
 export const api = client.api.v1

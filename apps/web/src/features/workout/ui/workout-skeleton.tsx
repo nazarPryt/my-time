@@ -5,7 +5,6 @@ const QUICK_ADD_SLOTS = [5, 10, 15, 20] as const
 const REST_PRESETS = ['w-9', 'w-8', 'w-9', 'w-8', 'w-8'] as const
 const SET_ROWS = [0, 1, 2] as const
 
-/** Mirrors the loaded workout page: counter, quick-add, rest timer, sets log. */
 export function WorkoutSkeleton() {
 	return (
 		<SkeletonStatus
@@ -38,6 +37,12 @@ export function WorkoutSkeleton() {
 						<Skeleton className="h-5 w-7" />
 					</div>
 				))}
+			</div>
+
+			<div className="flex items-center gap-3 rounded-xl border border-border bg-card p-2 pl-4">
+				<Skeleton className="h-3.5 w-20" />
+				<Skeleton className="h-10 flex-1" />
+				<Skeleton className="h-10 w-22" />
 			</div>
 
 			<div className="rounded-xl border border-border bg-card p-5">

@@ -1,15 +1,29 @@
 import { afterEach, beforeAll, describe, expect, it } from 'bun:test'
+import { TZDate } from '@date-fns/tz'
 import { db } from '@db'
 import { workoutSets } from '@db/schema'
-import type { ExerciseType } from '@my-time/contracts'
-import { addMonths, subDays, subMonths, subYears } from 'date-fns'
+import { DEFAULT_TIME_ZONE, type ExerciseType } from '@my-time/contracts'
+import { addMonths, format, subDays, subMonths, subYears } from 'date-fns'
 import { cleanDatabase, runMigrations } from '@/test/setup'
+import { workoutGoalsRepository } from '../repository'
 import { workoutService } from '../service'
 import { OTHER_USER, registerAndGetToken, VALID_USER } from './fixtures'
 
-// The service falls back to this when no goal row exists yet for the
-// (userId, exerciseType) pair — independently verifies the default in contracts.
+// The service falls back to this for months before the account's first goal —
+// independently verifies the default in contracts.
 const DEFAULT_GOAL_REPS = 100
+
+/** The month `count` months before the current one, in the account's timezone. */
+function monthsAgo(count: number) {
+	const date = subMonths(new TZDate(new Date(), DEFAULT_TIME_ZONE), count)
+	return {
+		key: format(date, 'yyyy-MM'),
+		year: date.getFullYear(),
+		month: date.getMonth() + 1,
+	}
+}
+
+const THIS_MONTH = monthsAgo(0)
 
 beforeAll(async () => {
 	await runMigrations()
@@ -51,6 +65,7 @@ describe('workoutService', () => {
 			expect(today.total).toBe(0)
 			expect(today.goal).toEqual({
 				exerciseType: 'pushups',
+				month: THIS_MONTH.key,
 				targetReps: DEFAULT_GOAL_REPS,
 			})
 		})
@@ -80,7 +95,28 @@ describe('workoutService', () => {
 			await workoutService.updateGoal(userId, 'pushups', 200)
 
 			const today = await workoutService.getToday(userId, 'pushups')
-			expect(today.goal).toEqual({ exerciseType: 'pushups', targetReps: 200 })
+			expect(today.goal).toEqual({
+				exerciseType: 'pushups',
+				month: THIS_MONTH.key,
+				targetReps: 200,
+			})
+		})
+
+		it("uses an earlier month's goal while this month has none", async () => {
+			const { userId } = await registerAndGetToken(VALID_USER)
+			await workoutGoalsRepository.upsertGoal(
+				userId,
+				'pushups',
+				monthsAgo(2).key,
+				70,
+			)
+
+			const today = await workoutService.getToday(userId, 'pushups')
+			expect(today.goal).toEqual({
+				exerciseType: 'pushups',
+				month: THIS_MONTH.key,
+				targetReps: 70,
+			})
 		})
 
 		it('is isolated per user', async () => {
@@ -144,17 +180,60 @@ describe('workoutService', () => {
 	})
 
 	describe('updateGoal', () => {
-		it('creates a new goal and maps the response', async () => {
+		it("sets the goal of the account's current month", async () => {
 			const { userId } = await registerAndGetToken(VALID_USER)
 			const goal = await workoutService.updateGoal(userId, 'pushups', 60)
-			expect(goal).toEqual({ exerciseType: 'pushups', targetReps: 60 })
+			expect(goal).toEqual({
+				exerciseType: 'pushups',
+				month: THIS_MONTH.key,
+				targetReps: 60,
+			})
 		})
 
-		it('upserts — a second call overwrites the target for the same exerciseType', async () => {
+		it('upserts — a second call overwrites this month’s target', async () => {
 			const { userId } = await registerAndGetToken(VALID_USER)
 			await workoutService.updateGoal(userId, 'pushups', 60)
 			const goal = await workoutService.updateGoal(userId, 'pushups', 90)
-			expect(goal).toEqual({ exerciseType: 'pushups', targetReps: 90 })
+			expect(goal).toEqual({
+				exerciseType: 'pushups',
+				month: THIS_MONTH.key,
+				targetReps: 90,
+			})
+		})
+
+		it('leaves past months with the goal they had', async () => {
+			const { userId } = await registerAndGetToken(VALID_USER)
+			const twoAgo = monthsAgo(2)
+			const lastMonth = monthsAgo(1)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', twoAgo.key, 50)
+
+			await workoutService.updateGoal(userId, 'pushups', 120)
+
+			const progressOf = ({ year, month }: { year: number; month: number }) =>
+				workoutService.getProgress(userId, 'pushups', year, month)
+			expect((await progressOf(twoAgo)).goal.targetReps).toBe(50)
+			// Last month had no goal of its own and still keeps the one before it.
+			expect((await progressOf(lastMonth)).goal.targetReps).toBe(50)
+			expect((await progressOf(THIS_MONTH)).goal.targetReps).toBe(120)
+		})
+
+		it('leaves months before the first goal on the default', async () => {
+			const { userId } = await registerAndGetToken(VALID_USER)
+			const lastMonth = monthsAgo(1)
+
+			await workoutService.updateGoal(userId, 'pushups', 150)
+
+			const progress = await workoutService.getProgress(
+				userId,
+				'pushups',
+				lastMonth.year,
+				lastMonth.month,
+			)
+			expect(progress.goal).toEqual({
+				exerciseType: 'pushups',
+				month: lastMonth.key,
+				targetReps: DEFAULT_GOAL_REPS,
+			})
 		})
 	})
 
@@ -175,21 +254,29 @@ describe('workoutService', () => {
 			}
 			expect(progress.goal).toEqual({
 				exerciseType: 'pushups',
+				month: format(now, 'yyyy-MM'),
 				targetReps: DEFAULT_GOAL_REPS,
 			})
 		})
 
 		it('aggregates multiple sets on the same day into that day’s total', async () => {
 			const { userId } = await registerAndGetToken(VALID_USER)
-			const now = new Date()
-			const fifthOfMonth = new Date(now.getFullYear(), now.getMonth(), 5, 10)
+			// The fifth of this month in the account's timezone.
+			const now = new TZDate(new Date(), DEFAULT_TIME_ZONE)
+			// A plain Date: a TZDate would reach Postgres with its offset dropped.
+			const on5th = (hour: number) =>
+				new Date(
+					new TZDate(
+						now.getFullYear(),
+						now.getMonth(),
+						5,
+						hour,
+						DEFAULT_TIME_ZONE,
+					).getTime(),
+				)
 
-			await seedSet({ userId, reps: 10, createdAt: fifthOfMonth })
-			await seedSet({
-				userId,
-				reps: 15,
-				createdAt: new Date(now.getFullYear(), now.getMonth(), 5, 18),
-			})
+			await seedSet({ userId, reps: 10, createdAt: on5th(0) })
+			await seedSet({ userId, reps: 15, createdAt: on5th(23) })
 
 			const progress = await workoutService.getProgress(
 				userId,
@@ -200,6 +287,22 @@ describe('workoutService', () => {
 
 			const day5 = progress.days.find((d) => d.date.endsWith('-05'))
 			expect(day5?.total).toBe(25)
+		})
+
+		it('buckets sets by the account timezone, not the server one', async () => {
+			const { userId } = await registerAndGetToken(VALID_USER)
+			// 23:30 UTC on 31 March is 1 April in Rome.
+			await seedSet({
+				userId,
+				reps: 7,
+				createdAt: new Date('2026-03-31T23:30:00Z'),
+			})
+
+			const march = await workoutService.getProgress(userId, 'pushups', 2026, 3)
+			const april = await workoutService.getProgress(userId, 'pushups', 2026, 4)
+
+			expect(march.days.every((d) => d.total === 0)).toBe(true)
+			expect(april.days.find((d) => d.date === '2026-04-01')?.total).toBe(7)
 		})
 
 		it('excludes sets from other months and other years', async () => {
@@ -238,17 +341,59 @@ describe('workoutService', () => {
 		it('reflects the real goal once one has been set', async () => {
 			const { userId } = await registerAndGetToken(VALID_USER)
 			await workoutService.updateGoal(userId, 'pushups', 150)
-			const now = new Date()
 
 			const progress = await workoutService.getProgress(
 				userId,
 				'pushups',
-				now.getFullYear(),
-				now.getMonth() + 1,
+				THIS_MONTH.year,
+				THIS_MONTH.month,
 			)
 			expect(progress.goal).toEqual({
 				exerciseType: 'pushups',
+				month: THIS_MONTH.key,
 				targetReps: 150,
+			})
+		})
+
+		it('gives each month its own goal', async () => {
+			const { userId } = await registerAndGetToken(VALID_USER)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-09', 50)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-10', 70)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-11', 100)
+
+			const goals = await Promise.all(
+				[8, 9, 10, 11].map(async (month) => {
+					const progress = await workoutService.getProgress(
+						userId,
+						'pushups',
+						2026,
+						month,
+					)
+					return progress.goal
+				}),
+			)
+			expect(goals.map((g) => [g.month, g.targetReps])).toEqual([
+				['2026-08', DEFAULT_GOAL_REPS],
+				['2026-09', 50],
+				['2026-10', 70],
+				['2026-11', 100],
+			])
+		})
+
+		it("carries a month's goal into the months after it", async () => {
+			const { userId } = await registerAndGetToken(VALID_USER)
+			await workoutGoalsRepository.upsertGoal(userId, 'pushups', '2026-10', 70)
+
+			const january = await workoutService.getProgress(
+				userId,
+				'pushups',
+				2027,
+				1,
+			)
+			expect(january.goal).toEqual({
+				exerciseType: 'pushups',
+				month: '2027-01',
+				targetReps: 70,
 			})
 		})
 	})

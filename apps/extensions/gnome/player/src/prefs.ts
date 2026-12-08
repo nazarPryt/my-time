@@ -25,7 +25,8 @@ function toOptions(
 }
 
 export default class PlayerControlsPreferences extends ExtensionPreferences {
-	fillPreferencesWindow(window: Adw.PreferencesWindow): void {
+	// Awaited since GNOME 47; GNOME 46 ignores the returned promise.
+	async fillPreferencesWindow(window: Adw.PreferencesWindow): Promise<void> {
 		const settings = new PlayerSettings(this.getSettings())
 		const page = createPlayerPage((option) => {
 			if (option.id !== settings.read().id)

@@ -1,41 +1,24 @@
-import { createHash } from 'node:crypto'
-import type { users } from '@db/schema'
-import type {
-	LoginRequest,
-	MeResponse,
-	RegisterRequest,
+import {
+	canonicalTimeZone,
+	type LoginRequest,
+	type MeResponse,
+	type RegisterRequest,
+	type TokenPair,
 } from '@my-time/contracts'
-import { MeResponseSchema } from '@my-time/contracts'
+import { type JwtHandle, verifyToken } from '@shared/jwt'
 import { logger } from '@shared/logger'
 import { authEventsTotal } from '@shared/metrics'
+import { addMilliseconds } from 'date-fns'
 import { EXTENSION_TOKEN_TTL_MS } from './constants'
+import { hashEmail, normalizeEmail } from './lib/email'
+import { toMeResponse } from './lib/responses'
+import { signTokenPair } from './lib/tokens'
 import {
 	authRepository,
 	extensionTokenRepository,
 	refreshTokenRepository,
 } from './repository'
-import { getUserIdFromToken, type JwtHandle, signTokenPair } from './token'
-
-/** Correlates repeated failures for one account without logging the email. */
-function hashEmail(email: string): string {
-	return createHash('sha256')
-		.update(email.trim().toLowerCase())
-		.digest('hex')
-		.slice(0, 12)
-}
-
-export type TokenPair = { accessToken: string; refreshToken: string }
-
-export type RefreshResult = { ok: true; tokens: TokenPair } | { ok: false }
-
-export type LoginResult =
-	| { ok: true; user: MeResponse; tokens: TokenPair }
-	| { ok: false }
-
-function toPublicUser(u: typeof users.$inferSelect) {
-	const { passwordHash: _, createdAt: __, updatedAt: ___, ...pub } = u
-	return MeResponseSchema.parse(pub)
-}
+import type { AuthResult, RefreshResult } from './types'
 
 /** Signs a fresh access/refresh pair and persists the refresh token. */
 async function signAndSaveTokens(
@@ -60,67 +43,57 @@ function refreshFailed(reason: 'unknown-token' | 'invalid-token'): {
 }
 
 export const authService = {
-	register: async (data: RegisterRequest) => {
-		const existing = await authRepository.findByEmail(data.email)
-		if (existing) throw new Error('EMAIL_TAKEN')
+	/** `ok: false` means the email already has an account. */
+	register: async (
+		jwt: JwtHandle,
+		data: RegisterRequest,
+	): Promise<AuthResult> => {
+		const email = normalizeEmail(data.email)
+		if (await authRepository.findByEmail(email)) return { ok: false }
 
 		const passwordHash = await Bun.password.hash(data.password)
 		const user = await authRepository.create({
-			email: data.email,
+			email,
 			name: data.name,
 			passwordHash,
+			// An unknown name keeps the column default rather than failing sign-up.
+			timeZone: data.timeZone ? canonicalTimeZone(data.timeZone) : null,
 		})
 
 		authEventsTotal.inc({ event: 'register' })
 		logger.info({ userId: user.id }, 'user registered')
 
-		return toPublicUser(user)
+		const tokens = await signAndSaveTokens(jwt, user.id)
+		return { ok: true, user: toMeResponse(user), tokens }
 	},
 
-	login: async ({ email, password }: LoginRequest) => {
-		const user = await authRepository.findByEmail(email)
-		if (!user) throw new Error('INVALID_CREDENTIALS')
-
-		const valid = await Bun.password.verify(password, user.passwordHash)
-		if (!valid) throw new Error('INVALID_CREDENTIALS')
+	/**
+	 * `ok: false` means wrong email or password. Any other error (e.g. a DB
+	 * failure while saving the refresh token) propagates as a 5xx: it isn't the
+	 * user's fault and mustn't look like "invalid credentials".
+	 */
+	login: async (jwt: JwtHandle, body: LoginRequest): Promise<AuthResult> => {
+		const user = await authRepository.findByEmail(normalizeEmail(body.email))
+		const valid =
+			user !== null &&
+			(await Bun.password.verify(body.password, user.passwordHash))
+		if (!valid) {
+			authEventsTotal.inc({ event: 'login_failed' })
+			logger.warn({ emailHash: hashEmail(body.email) }, 'login failed')
+			return { ok: false }
+		}
 
 		authEventsTotal.inc({ event: 'login' })
 		logger.info({ userId: user.id }, 'user logged in')
 
-		return toPublicUser(user)
-	},
-
-	getById: async (id: string) => {
-		const user = await authRepository.findById(id)
-		if (!user) throw new Error('NOT_FOUND')
-		return toPublicUser(user)
-	},
-
-	signAndSaveTokens,
-
-	/**
-	 * Authenticates the user and issues a token pair. Only a credentials
-	 * failure is reported as {ok: false} — any other error (e.g. a DB failure
-	 * while persisting the refresh token) propagates, since it isn't the
-	 * user's fault and shouldn't be reported as "invalid credentials".
-	 */
-	loginAndSignTokens: async (
-		jwt: JwtHandle,
-		body: LoginRequest,
-	): Promise<LoginResult> => {
-		let user: MeResponse
-		try {
-			user = await authService.login(body)
-		} catch (e: unknown) {
-			if (e instanceof Error && e.message === 'INVALID_CREDENTIALS') {
-				authEventsTotal.inc({ event: 'login_failed' })
-				logger.warn({ emailHash: hashEmail(body.email) }, 'login failed')
-				return { ok: false }
-			}
-			throw e
-		}
 		const tokens = await signAndSaveTokens(jwt, user.id)
-		return { ok: true, user, tokens }
+		return { ok: true, user: toMeResponse(user), tokens }
+	},
+
+	/** `null` when the account behind a still-valid token was deleted. */
+	getById: async (id: string): Promise<MeResponse | null> => {
+		const user = await authRepository.findById(id)
+		return user ? toMeResponse(user) : null
 	},
 
 	/**
@@ -135,10 +108,10 @@ export const authService = {
 		const consumed = await refreshTokenRepository.consume(rawToken)
 		if (!consumed) return refreshFailed('unknown-token')
 
-		const userId = await getUserIdFromToken(jwt, rawToken)
-		if (!userId) return refreshFailed('invalid-token')
+		const verified = await verifyToken(jwt, rawToken)
+		if (!verified) return refreshFailed('invalid-token')
 
-		const tokens = await signAndSaveTokens(jwt, userId)
+		const tokens = await signAndSaveTokens(jwt, verified.userId)
 		authEventsTotal.inc({ event: 'refresh' })
 		return { ok: true, tokens }
 	},
@@ -151,7 +124,7 @@ export const authService = {
 
 	/** One-time token for passwordless extension login — see AUTH_ROUTES.extensionToken. */
 	createExtensionToken: async (userId: string): Promise<string> => {
-		const expiresAt = new Date(Date.now() + EXTENSION_TOKEN_TTL_MS)
+		const expiresAt = addMilliseconds(new Date(), EXTENSION_TOKEN_TTL_MS)
 		const row = await extensionTokenRepository.create(userId, expiresAt)
 		return row.token
 	},

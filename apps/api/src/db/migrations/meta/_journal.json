@@ -134,6 +134,62 @@
 			"when": 1795196615939,
 			"tag": "0018_open_ben_grimm",
 			"breakpoints": true
+		},
+		{
+			"idx": 19,
+			"version": "7",
+			"when": 1795795542930,
+			"tag": "0019_lowercase-user-emails",
+			"breakpoints": true
+		},
+		{
+			"idx": 20,
+			"version": "7",
+			"when": 1795861205769,
+			"tag": "0020_hard_salo",
+			"breakpoints": true
+		},
+		{
+			"idx": 21,
+			"version": "7",
+			"when": 1796056790411,
+			"tag": "0021_home-bank-telegram-links",
+			"breakpoints": true
+		},
+		{
+			"idx": 22,
+			"version": "7",
+			"when": 1796331251226,
+			"tag": "0022_user-settings",
+			"breakpoints": true
+		},
+		{
+			"idx": 23,
+			"version": "7",
+			"when": 1796405352518,
+			"tag": "0023_home-bank-subscriptions",
+			"breakpoints": true
+		},
+		{
+			"idx": 24,
+			"version": "7",
+			"when": 1796588899168,
+			"tag": "0024_user-time-zones",
+			"breakpoints": true
+		},
+		{
+			"idx": 25,
+			"version": "7",
+			"when": 1796588908218,
+			"tag": "0025_drop-permesso-timezone",
+			"breakpoints": true
+		},
+		{
+			"idx": 26,
+			"version": "7",
+			"when": 1796678351108,
+			"tag": "0026_workout-monthly-goals",
+			"breakpoints": true
 		}
 	]
 }

@@ -17,6 +17,12 @@ export class HomeLocators extends BaseLocators {
 	readonly prevMonthBtn: Locator
 	readonly nextMonthBtn: Locator
 	readonly chartLoading: Locator
+	readonly chartViewOption: Locator
+	readonly calendarViewOption: Locator
+	readonly chartRadio: Locator
+	readonly calendarRadio: Locator
+	readonly calendar: Locator
+	readonly calendarDays: Locator
 
 	constructor(page: Page) {
 		super(page)
@@ -42,6 +48,25 @@ export class HomeLocators extends BaseLocators {
 		)
 		this.chartLoading = this.progressChart.getByTestId(
 			WORKOUT_TEST_IDS.chartLoading,
+		)
+		this.chartViewOption = this.progressChart.getByTestId(
+			WORKOUT_TEST_IDS.viewOption('chart'),
+		)
+		this.calendarViewOption = this.progressChart.getByTestId(
+			WORKOUT_TEST_IDS.viewOption('calendar'),
+		)
+		this.chartRadio = this.progressChart.getByRole('radio', { name: 'Chart' })
+		this.calendarRadio = this.progressChart.getByRole('radio', {
+			name: 'Calendar',
+		})
+		this.calendar = this.progressChart.getByTestId(WORKOUT_TEST_IDS.calendar)
+		this.calendarDays = this.calendar.getByTestId(WORKOUT_TEST_IDS.calendarDay)
+	}
+
+	/** The calendar cell for "2026-12-04". */
+	calendarDay(date: string) {
+		return this.calendar.locator(
+			`[data-testid="${WORKOUT_TEST_IDS.calendarDay}"][data-date="${date}"]`,
 		)
 	}
 }

@@ -5,6 +5,7 @@ import { useRegister } from '../model/use-register'
 
 export function RegisterForm() {
 	const { form, onSubmit } = useRegister()
+
 	const {
 		register,
 		handleSubmit,

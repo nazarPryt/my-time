@@ -19,7 +19,6 @@ function ModeCardSkeleton() {
 	)
 }
 
-/** Mirrors the remote's hub: header, one category, a card per mode. */
 export function HubSkeleton() {
 	return (
 		<SkeletonStatus data-testid={ENGLISH_QUIZ_TEST_IDS.loading}>

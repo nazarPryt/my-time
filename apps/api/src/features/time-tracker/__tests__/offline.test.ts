@@ -2,10 +2,12 @@ import { afterEach, beforeAll, expect, test } from 'bun:test'
 import { db } from '@db'
 import { timeSessions } from '@db/schema'
 import {
+	DEFAULT_TIME_ZONE,
 	SyncOfflineSessionsRequestSchema,
 	TimerStateSchema,
 } from '@my-time/contracts'
-import { addMinutes, startOfDay, subMinutes } from 'date-fns'
+import { dayFor } from '@shared/time-zone'
+import { addMinutes, subMinutes } from 'date-fns'
 import { eq } from 'drizzle-orm'
 import { app } from '@/app'
 import { cleanDatabase, runMigrations } from '@/test/setup'
@@ -28,7 +30,8 @@ afterEach(cleanDatabase)
 
 test('overlapping desktop and web observations count once across timer, today, and weekly totals', async () => {
 	const { userId } = await registerAndGetToken(VALID_USER)
-	const start = startOfDay(new Date())
+	// A new account's timezone.
+	const start = dayFor(DEFAULT_TIME_ZONE, new Date()).start
 	await seedSession({
 		userId,
 		startedAt: addMinutes(start, 20),
@@ -66,12 +69,17 @@ test('overlapping desktop and web observations count once across timer, today, a
 			)
 		).milliseconds,
 	).toBe(50 * 60_000)
-	const today = buildTodaySummary(rows, addMinutes(start, 60))
+	const today = buildTodaySummary(
+		rows,
+		addMinutes(start, 60),
+		DEFAULT_TIME_ZONE,
+	)
 	expect(today.totalWorkSeconds).toBe(50 * 60)
 	expect(today.timer?.dailyWorkSeconds).toBe(50 * 60)
-	expect([...groupCompletedWorkByDay(rows).values()][0]?.totalWorkSeconds).toBe(
-		50 * 60,
-	)
+	expect(
+		[...groupCompletedWorkByDay(rows, DEFAULT_TIME_ZONE).values()][0]
+			?.totalWorkSeconds,
+	).toBe(50 * 60)
 })
 
 test('an offline stop closes its original session without stopping a newer web session', async () => {

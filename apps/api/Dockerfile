@@ -1,5 +1,5 @@
 # Pinned to CI's BUN_VERSION (.github/workflows/ci.yml); bump both together.
-FROM oven/bun:1.4.2-alpine
+FROM oven/bun:1.4.5-alpine
 WORKDIR /app
 
 # Chromium + runtime libs for Puppeteer (permesso status checker). Alpine's own

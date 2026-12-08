@@ -74,7 +74,7 @@ export class ErrorBoundary extends Component<
 
 	componentDidCatch(error: Error, info: ErrorInfo) {
 		console.error('Uncaught error:', error, info)
-		reportClientError(error)
+		reportClientError(error, info)
 	}
 
 	reset = () => this.setState({ error: null })

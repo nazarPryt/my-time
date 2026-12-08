@@ -1,3 +1,5 @@
+import { WORKOUT_TEST_IDS } from '../test-ids'
+
 const PRESETS = [30, 60, 90, 120, 180] as const
 
 function presetLabel(s: number) {
@@ -35,20 +37,21 @@ export function RestTimer({
 	const strokeDashoffset = CIRCUMFERENCE * (1 - progress)
 
 	return (
-		<div className="rounded-xl border border-border bg-card p-5">
+		<div
+			data-testid={WORKOUT_TEST_IDS.restTimer}
+			className="rounded-xl border border-border bg-card p-5"
+		>
 			<span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-muted-foreground/60">
 				Rest timer
 			</span>
 
 			{active && (
-				<div className="flex justify-center mt-4 mb-3">
+				<div
+					data-testid={WORKOUT_TEST_IDS.restTimerDial}
+					className="flex justify-center mt-4 mb-3"
+				>
 					<div className="relative w-28 h-28">
-						<svg
-							width="112"
-							height="112"
-							viewBox="0 0 112 112"
-							aria-hidden="true"
-						>
+						<svg viewBox="0 0 112 112" className="size-full" aria-hidden="true">
 							<circle
 								cx="56"
 								cy="56"
@@ -79,7 +82,10 @@ export function RestTimer({
 									GO!!!
 								</span>
 							) : (
-								<span className="text-xl font-bold tabular-nums text-foreground">
+								<span
+									data-testid={WORKOUT_TEST_IDS.restTimerElapsed}
+									className="text-xl font-bold tabular-nums text-foreground"
+								>
 									{formatElapsed(elapsed)}
 								</span>
 							)}

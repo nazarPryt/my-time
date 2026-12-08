@@ -4,7 +4,7 @@ import {
 	Outlet,
 	useRouterState,
 } from '@tanstack/react-router'
-import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
+import { RouterDevtools } from '@/app/ui/router-devtools'
 import { reportClientError } from '@/shared/lib/error-reporting'
 import { ErrorScreen } from '@/shared/ui/error-boundary'
 import { NotFoundScreen } from '@/shared/ui/not-found-screen'
@@ -23,6 +23,7 @@ export const Route = createRootRoute({
 
 function RootLayout() {
 	const pathname = useRouterState({ select: (s) => s.location.pathname })
+
 	const isAuthRoute = pathname.startsWith('/auth')
 	const isDashboardRoute = pathname.startsWith('/dashboard')
 
@@ -30,7 +31,7 @@ function RootLayout() {
 		return (
 			<>
 				<Outlet />
-				<TanStackRouterDevtools position="bottom-right" />
+				<RouterDevtools />
 			</>
 		)
 	}
@@ -54,7 +55,7 @@ function RootLayout() {
 			<main className="p-4">
 				<Outlet />
 			</main>
-			<TanStackRouterDevtools position="bottom-right" />
+			<RouterDevtools />
 		</>
 	)
 }

@@ -1,74 +1,61 @@
-import { useEffect } from 'react'
 import {
+	CustomRepsForm,
 	HeroCounter,
 	QuickAddButtons,
 	RestTimer,
 	SetsLog,
 	useRestTimer,
-	useWorkoutStore,
+	useWorkout,
 	WORKOUT_TEST_IDS,
-	WorkoutHeader,
 	WorkoutSkeleton,
 } from '@/features/workout'
+import { WorkoutLayout } from './workout-layout'
 
 export function WorkoutPage() {
 	const {
 		data,
 		loading,
+		lastReps,
 		submitting,
 		addSet,
 		deleteSet,
 		resetDay,
 		updateGoal,
-		load,
-	} = useWorkoutStore()
+	} = useWorkout()
 
 	const restTimer = useRestTimer()
 
-	useEffect(() => {
-		const controller = new AbortController()
-		void load(controller.signal)
-		return () => controller.abort()
-	}, [load])
-
-	const handleAddSet = (reps: number) => {
-		void addSet(reps)
-		restTimer.start()
+	if (loading || !data) {
+		return (
+			<WorkoutLayout testId={WORKOUT_TEST_IDS.page}>
+				<WorkoutSkeleton />
+			</WorkoutLayout>
+		)
 	}
 
 	return (
-		<div data-testid={WORKOUT_TEST_IDS.page} className="h-full flex flex-col">
-			<WorkoutHeader />
-
-			<div className="flex-1 overflow-auto p-4 sm:p-8">
-				<div className="max-w-sm mx-auto space-y-4">
-					{loading || !data ? (
-						<WorkoutSkeleton />
-					) : (
-						<>
-							<HeroCounter
-								total={data.total}
-								goal={data.goal.targetReps}
-								onGoalChange={updateGoal}
-							/>
-							<QuickAddButtons onAdd={handleAddSet} disabled={submitting} />
-							<RestTimer
-								active={restTimer.active}
-								done={restTimer.done}
-								elapsed={restTimer.elapsed}
-								progress={restTimer.progress}
-								targetSeconds={restTimer.targetSeconds}
-								onTargetChange={restTimer.changeTarget}
-							/>
-							<SetsLog
-								sets={data.sets}
-								onDelete={deleteSet}
-								onReset={resetDay}
-							/>
-						</>
-					)}
-				</div>
-			</div>
-		</div>
+		<WorkoutLayout testId={WORKOUT_TEST_IDS.page}>
+			<HeroCounter
+				total={data.total}
+				goal={data.goal.targetReps}
+				goalMonth={data.goal.month}
+				onGoalChange={updateGoal}
+			/>
+			<QuickAddButtons onAdd={addSet} disabled={submitting} />
+			<CustomRepsForm
+				onAdd={addSet}
+				initialReps={lastReps}
+				disabled={submitting}
+			/>
+			<RestTimer
+				active={restTimer.active}
+				done={restTimer.done}
+				elapsed={restTimer.elapsed}
+				progress={restTimer.progress}
+				targetSeconds={restTimer.targetSeconds}
+				onTargetChange={restTimer.changeTarget}
+			/>
+			<SetsLog sets={data.sets} onDelete={deleteSet} onReset={resetDay} />
+		</WorkoutLayout>
 	)
 }

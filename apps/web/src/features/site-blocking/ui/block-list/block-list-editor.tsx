@@ -1,17 +1,12 @@
-import { useEffect } from 'react'
-import { useSiteBlockingActions, useSiteBlockingState } from '../../model/store'
+import { useBlockList } from '../../model/use-block-list'
 import { SITE_BLOCKING_TEST_IDS as SB } from '../../test-ids'
 import { AddSiteForm } from './add-site-form'
 import { SiteList } from './site-list'
 
 /** The user's block list: add form, last error, and the list itself. */
 export function BlockListEditor() {
-	const { sites, loading, submitting, error } = useSiteBlockingState()
-	const { loadSites, addSite, removeSite } = useSiteBlockingActions()
-
-	useEffect(() => {
-		void loadSites()
-	}, [loadSites])
+	const { sites, loading, submitting, error, addSite, removeSite } =
+		useBlockList()
 
 	return (
 		<>

@@ -1,4 +1,8 @@
-import { CLIENT_ERROR_SOURCES } from '@my-time/contracts'
+import {
+	BANK_TRANSACTION_KINDS,
+	BANK_TRANSACTION_SOURCES,
+	CLIENT_ERROR_SOURCES,
+} from '@my-time/contracts'
 import client from 'prom-client'
 import { API_CONFIG } from './api-config'
 import { APP_VERSION } from './app-version'
@@ -101,6 +105,38 @@ export const clientErrorsTotal = new client.Counter({
 	registers: [metricsRegistry],
 })
 
+export const FEATURE_FLAG_PROVIDERS = ['unleash', 'memory'] as const
+export type FeatureFlagProviderName = (typeof FEATURE_FLAG_PROVIDERS)[number]
+
+export const featureFlagProviderUp = new client.Gauge({
+	name: 'feature_flag_provider_up',
+	help: '1 while the feature flag provider is reachable; 0 means flags fall back to their last known state (off before the first sync).',
+	labelNames: ['provider'] as const,
+	registers: [metricsRegistry],
+})
+
+export const featureFlagUpdatesTotal = new client.Counter({
+	name: 'feature_flag_updates_total',
+	help: 'Flag definition changes received from the provider.',
+	labelNames: ['provider', 'source'] as const,
+	registers: [metricsRegistry],
+})
+
+export const BANK_TRANSACTION_ACTIONS = [
+	'created',
+	'updated',
+	'deleted',
+] as const
+export type BankTransactionAction = (typeof BANK_TRANSACTION_ACTIONS)[number]
+
+// Never label by user, amount or category: see the privacy rule in docs/observability.md.
+export const bankTransactionsTotal = new client.Counter({
+	name: 'bank_transactions_total',
+	help: 'Home Bank transactions created, updated or deleted, by kind and source.',
+	labelNames: ['action', 'kind', 'source'] as const,
+	registers: [metricsRegistry],
+})
+
 // Alerts and dashboards use increase(), which can't see the first event after a restart
 // unless the series already exists at 0.
 for (const trigger of ['scheduled', 'manual'])
@@ -110,6 +146,12 @@ for (const result of ['sent', 'failed', 'blocked'])
 	telegramMessagesTotal.inc({ result }, 0)
 for (const source of CLIENT_ERROR_SOURCES) clientErrorsTotal.inc({ source }, 0)
 for (const event of AUTH_EVENTS) authEventsTotal.inc({ event }, 0)
+for (const provider of FEATURE_FLAG_PROVIDERS)
+	featureFlagUpdatesTotal.inc({ provider, source: 'poll' }, 0)
+for (const action of BANK_TRANSACTION_ACTIONS)
+	for (const kind of BANK_TRANSACTION_KINDS)
+		for (const source of BANK_TRANSACTION_SOURCES)
+			bankTransactionsTotal.inc({ action, kind, source }, 0)
 
 const appInfo = new client.Gauge({
 	name: 'app_info',

@@ -1,7 +1,8 @@
 import { AUTH_ERRORS } from '@my-time/contracts'
 import { DASHBOARD_PATH } from '../../dashboard/home/home-page'
 import { readAccessToken } from '../../support/access-token'
-import { MOCK_USER } from '../../support/auth.mocks'
+import { HOST_TIME_ZONE, MOCK_USER } from '../../support/auth.mocks'
+import { translatePage } from '../../support/translate-page'
 import { MOCK_ACCESS_TOKEN, MOCK_LOGIN_SUCCESS } from '../login/login.mocks'
 import { LOGIN_PATH } from '../login/login-page'
 import { expect, test } from './register.fixtures'
@@ -51,6 +52,23 @@ test.describe('Register page', () => {
 		)
 	})
 
+	// Google Translate swaps React's text nodes for <font>; the submit
+	// button's label → spinner swap used to crash the whole app.
+	test('still works after the browser translates the page', async ({
+		page,
+		registerPage,
+	}) => {
+		await mockRegisterResponse(page, 409, AUTH_ERRORS.EMAIL_TAKEN)
+		expect(await translatePage(page)).toBeGreaterThan(0)
+		await registerPage.fill('Test User', 'taken@example.com', 'password123')
+		await registerPage.registerSubmit.click()
+		await expect(registerPage.registerEmailError).toHaveText(
+			AUTH_ERRORS.EMAIL_TAKEN.message,
+		)
+		await expect(registerPage.registerSubmit).toBeEnabled()
+		await expect(registerPage.registerForm).toBeVisible()
+	})
+
 	test('has a link to login page', async ({ page, registerPage }) => {
 		await registerPage.registerLoginLink.click()
 		await expect(page).toHaveURL(LOGIN_PATH)
@@ -70,6 +88,8 @@ test.describe('Register page', () => {
 			name: MOCK_USER.name,
 			email: MOCK_USER.email,
 			password: 'password123',
+			// A new account starts on the device's timezone.
+			timeZone: HOST_TIME_ZONE,
 		})
 		await expect(homePage.dashboardHome).toBeVisible()
 		await expect(page).toHaveURL(new RegExp(`${DASHBOARD_PATH}?$`))

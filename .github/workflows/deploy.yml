@@ -1,13 +1,15 @@
 name: Deploy
 
-# Fires only after the CI workflow finishes running on main — guarantees the
-# commit being deployed already passed every required check (guide §1: CI
-# and CD are separate pipelines, CD only ever ships code that already passed CI).
+# Fires on the push to main. CD still only ships code that passed CI (guide
+# §1): the main ruleset requires CI's checks on an up-to-date PR, so nothing
+# reaches main without them, and CI doesn't re-run on the push.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -28,19 +30,14 @@ jobs:
     # For VITE_API_URL / FRONTEND_WEB_URL, which are production environment
     # secrets — the web build bakes them into the site and the extension zip.
     environment: production
-    if: github.event.workflow_run.conclusion == 'success'
     outputs:
       sha_tag: sha-${{ steps.sha.outputs.short }}
     steps:
       - name: Resolve short SHA
         id: sha
-        run: echo "short=$(echo '${{ github.event.workflow_run.head_sha }}' | cut -c1-12)" >> "$GITHUB_OUTPUT"
+        run: echo "short=$(echo '${{ github.sha }}' | cut -c1-12)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v5
-        with:
-          # Build the exact commit CI validated, not whatever main has moved
-          # to since (guide §5: deploy what passed CI, nothing else).
-          ref: ${{ github.event.workflow_run.head_sha }}
 
       - uses: docker/setup-buildx-action@v3
 
@@ -71,6 +68,12 @@ jobs:
           build-args: |
             VITE_API_URL=${{ secrets.VITE_API_URL }}
             FRONTEND_WEB_URL=${{ secrets.FRONTEND_WEB_URL }}
+            VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
+            SENTRY_ORG=${{ vars.SENTRY_ORG }}
+            SENTRY_PROJECT=${{ vars.SENTRY_PROJECT }}
+          # Source map upload to Sentry; empty skips it (apps/web/Dockerfile).
+          secrets: |
+            sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
           tags: |
             ${{ env.WEB_IMAGE }}:sha-${{ steps.sha.outputs.short }}
             ${{ env.WEB_IMAGE }}:latest

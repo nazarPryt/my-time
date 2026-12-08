@@ -1,11 +1,12 @@
 import { scheduleJob } from '@shared/jobs'
+import {
+	PURGE_REFRESH_TOKENS_CRON,
+	PURGE_REFRESH_TOKENS_JOB,
+} from './constants'
 import { refreshTokenRepository } from './repository'
 
-export const PURGE_REFRESH_TOKENS_JOB = 'auth.purge-expired-refresh-tokens'
-
-// Weekly cleanup every Sunday at 03:00
 export function scheduleAuthJobs() {
-	scheduleJob(PURGE_REFRESH_TOKENS_JOB, '0 3 * * 0', async () => {
+	scheduleJob(PURGE_REFRESH_TOKENS_JOB, PURGE_REFRESH_TOKENS_CRON, async () => {
 		await refreshTokenRepository.deleteExpired()
 		return undefined
 	})

@@ -161,7 +161,7 @@ flowchart TB
   webhook via `bot.api.setWebhook()` (then confirms it with
   `getWebhookInfo()`) and Telegram pushes updates to `POST /telegram/webhook`,
   authenticated by the `X-Telegram-Bot-Api-Secret-Token` header matching
-  `TELEGRAM_WEBHOOK_SECRET` (required in production). In development or test,
+  `PERMESSO_TELEGRAM_WEBHOOK_SECRET` (required in production). In development or test,
   it falls back to `bot.startPolling()` so contributors don't need a public
   tunnel to test the bot. Both paths converge on the same
   `bot.handleUpdate()` — the `/start <token>` handler logic is unchanged
@@ -181,8 +181,8 @@ flowchart TB
 - **Notifications** fire from two independent call paths — the manual
   `POST /permesso/check` route and the hourly `croner` job — both of which
   converge on the same `checker` → `repository` → `telegram-bot` sequence.
-- If `TELEGRAM_BOT_TOKEN` is not configured, `telegram-bot.ts` no-ops: the
+- If `PERMESSO_TELEGRAM_BOT_TOKEN` is not configured, `telegram-bot.ts` no-ops: the
   bot never starts, deep links can't be built, and `sendTelegramCheckResult`
-  is a silent no-op. If `API_URL` is public but `TELEGRAM_WEBHOOK_SECRET` is
+  is a silent no-op. If `API_URL` is public but `PERMESSO_TELEGRAM_WEBHOOK_SECRET` is
   missing, the bot also refuses to start (it will not run an unauthenticated
   webhook), logging an error instead.

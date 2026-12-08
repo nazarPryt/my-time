@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { sentryVitePlugin } from '@sentry/bundler-plugins/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
@@ -37,6 +38,18 @@ export default defineConfig(({ mode }) => {
 			}),
 			react(),
 			tailwindcss(),
+			// Last, as Sentry requires. With SENTRY_AUTH_TOKEN, SENTRY_ORG and
+			// SENTRY_PROJECT (the deploy image build) it makes hidden source maps,
+			// uploads them and removes them from dist, so the site never serves
+			// them. Without them it does nothing.
+			sentryVitePlugin({
+				authToken: process.env.SENTRY_AUTH_TOKEN,
+				org: process.env.SENTRY_ORG,
+				project: process.env.SENTRY_PROJECT,
+				// Same name as SENTRY_RELEASE in src/shared/lib/error-reporting/sentry.ts.
+				release: { name: `my-time-web@${version}` },
+				telemetry: false,
+			}),
 		],
 		server: { proxy: REMOTE_PROXIES },
 		preview: { proxy: REMOTE_PROXIES },
