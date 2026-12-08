@@ -4,6 +4,12 @@ import type { ReleaseNote } from './release-note'
 
 export const RELEASE_NOTES: ReleaseNote[] = [
 	{
+		version: '0.7.1',
+		date: '2026-12-08',
+		features: [],
+		fixes: [],
+	},
+	{
 		version: '0.7.0',
 		date: '2026-12-08',
 		features: [
