@@ -49,6 +49,8 @@ function promqlRuleFile(rules: RulesFile) {
 	return `${lines.join('\n')}\n`
 }
 
+const MAX_UID_LENGTH = 40
+
 function checkProvisioningFiles(rules: RulesFile) {
 	for (const folder of readdirSync(provisioning)) {
 		for (const file of readdirSync(join(provisioning, folder))) {
@@ -61,6 +63,11 @@ function checkProvisioningFiles(rules: RulesFile) {
 	for (const group of rules.groups) {
 		for (const rule of group.rules) {
 			if (uids.has(rule.uid)) throw new Error(`Duplicate rule uid ${rule.uid}`)
+			// Grafana refuses the whole provisioning (and stops booting) past this.
+			if (rule.uid.length > MAX_UID_LENGTH)
+				throw new Error(
+					`Rule uid ${rule.uid} is ${rule.uid.length} characters; Grafana allows ${MAX_UID_LENGTH}`,
+				)
 			uids.add(rule.uid)
 			for (const query of rule.data) {
 				if (!DATASOURCE_UIDS.has(query.datasourceUid)) {
