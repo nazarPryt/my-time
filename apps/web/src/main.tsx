@@ -4,6 +4,7 @@ import { type ComponentType, StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 
 import { installGlobalErrorReporting } from '@/shared/lib/error-reporting'
+import { installTranslationGuard } from '@/shared/lib/translation-guard'
 import { ErrorBoundary } from '@/shared/ui/error-boundary'
 import { Toaster } from '@/shared/ui/toaster'
 import { queryClient } from './app/lib/query-client'
@@ -11,6 +12,7 @@ import { routeTree } from './app/routeTree.gen'
 import './index.css'
 
 installGlobalErrorReporting()
+installTranslationGuard()
 
 const router = createRouter({ routeTree })
 
