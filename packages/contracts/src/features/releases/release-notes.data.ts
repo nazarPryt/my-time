@@ -4,6 +4,32 @@ import type { ReleaseNote } from './release-note'
 
 export const RELEASE_NOTES: ReleaseNote[] = [
 	{
+		version: '0.7.0',
+		date: '2026-12-08',
+		features: [
+			'Home Bank: track accounts, income and expenses by category, and see them on your activity',
+			'Set up repeating bills once in Home Bank; they are recorded on each due date automatically',
+			'See days left, upcoming charges and the monthly cost of every subscription',
+			'Add income and expenses from Telegram with the new Home Bank bot',
+			'Pick how Home Bank looks: Classic, Calendar, Month Insights, Quick Ledger or Wallet',
+			'Your Settings choices are now saved to your account and follow you to every device',
+			'Set a different push-up goal for each month',
+			'Log any number of push-ups at once and see the whole month as a calendar',
+			'"Today" now follows your account\'s timezone, wherever your device is',
+			'Find your timezone faster with an easier-to-read, searchable picker',
+			'Player Controls now works on GNOME 50 as well as GNOME 46',
+			'Clearer mobile menu button and a centered logo on phones',
+		],
+		fixes: [
+			'Signing in and registering no longer break when the browser translates the page',
+			'Workout rest timer no longer resets when you leave the page',
+			'Workout rest timer now follows the sets you log and your own account',
+			'Rest timer ring is centered on small screens',
+			'Loading previews now match the page you open',
+			'Sign-in works however you capitalize your email',
+		],
+	},
+	{
 		version: '0.6.1',
 		date: '2026-11-25',
 		features: [],
