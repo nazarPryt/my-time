@@ -329,6 +329,56 @@ contact point rejects. So `observability/grafana-entrypoint.sh` writes the chat
 id into a copy of the provisioning files as a quoted string before starting
 Grafana. Keep the `__TELEGRAM_CHAT_ID__` placeholder in `contact-points.yaml`.
 
+## Web errors in Sentry
+
+The web app also sends its errors to [Sentry](https://sentry.io): org
+`webdev-my`, project `my-time-frontend` (hosted, free plan). Sentry groups
+errors into issues, shows readable stack traces, and keeps a session replay of
+the minute before each error. The `client error reported` log and
+`client_errors_total` above stay as they are; Sentry is the place to look into
+a single error.
+
+- **Code:** `apps/web/src/shared/lib/error-reporting/sentry.ts`. `initSentry`
+  runs in `main.tsx` after the router is created.
+  - **Uncaught errors and rejections:** Sentry catches these itself.
+  - **Errors the app `ErrorBoundary` or the root route's `onCatch` catches:**
+    they go through `reportClientError`, which sends each to both Sentry and
+    the API logs.
+  - **Errors no boundary reports:** the `createRoot` hooks `onUncaughtError`
+    and `onRecoverableError` (`rootErrorHandlers`) handle these. They also go
+    to Sentry and the API logs.
+  - **User:** the dashboard's `beforeLoad` sets the user id.
+- **Off by default:** without `VITE_SENTRY_DSN`, nothing is sent (dev, CI,
+  tests). Events carry `environment` (the Vite mode) and release
+  `my-time-web@<version>`.
+- **Tunnel:** browsers post to `/relay` on the site's own origin, and nginx
+  forwards that to the project's ingest endpoint, so ad blockers don't drop
+  events. `apps/web/scripts/write-sentry-tunnel-conf.sh` writes that location
+  from the DSN at image build. It forwards to that one project only, POST only,
+  without cookies or the client address. A build without a DSN has no tunnel.
+  `vite dev` has none either and sends events straight to Sentry.
+- **Collected:** errors, page loads and navigations named after the route
+  (100% of traces in dev, 10% in production), and `console.warn`/`console.error`
+  as Sentry Logs. A replay is kept only for sessions that hit an error. Replay
+  loads in its own chunk (~40 kB gzipped) after the app starts.
+- **Privacy:** only the user id is sent. There is no IP address, no cookies,
+  no headers, no request bodies and no query strings (`dataCollection`).
+  Replays mask all text and media.
+- **Source maps:** with the `sentry_auth_token` build secret plus `SENTRY_ORG`
+  and `SENTRY_PROJECT`, the image build makes hidden source maps, uploads them
+  for the release and removes them from `dist`, so the site never serves them.
+  Without a token, production stack traces stay minified.
+
+| Value | Value for this project | deploy.yml (`production` env) | Coolify (compose) | Secret? |
+|-------|------------------------|-------------------------------|-------------------|---------|
+| `VITE_SENTRY_DSN` | Project settings → Client Keys | variable | build-time env | no (public) |
+| `SENTRY_ORG` | `webdev-my` | variable | build-time env | no |
+| `SENTRY_PROJECT` | `my-time-frontend` | variable | build-time env | no |
+| `SENTRY_AUTH_TOKEN` | org token (Settings → Auth Tokens) | **secret** | build-time env | **yes** |
+
+To try it locally, put the DSN in `apps/web/.env`. Events then arrive under
+`environment: development`.
+
 ## Running it
 
 ### Production (`docker-compose.prod.yml`)

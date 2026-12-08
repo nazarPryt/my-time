@@ -133,6 +133,12 @@ services:
         VITE_API_URL: ${VITE_API_URL}
         # Baked into the extension zip the web image builds and serves.
         FRONTEND_WEB_URL: ${FRONTEND_WEB_URL}
+        # Optional: Sentry error reporting and source map upload (apps/web/Dockerfile).
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+        SENTRY_ORG: ${SENTRY_ORG:-}
+        SENTRY_PROJECT: ${SENTRY_PROJECT:-}
+      secrets:
+        - sentry_auth_token
     restart: unless-stopped
     logging: *default-logging
     expose:
@@ -302,3 +308,9 @@ volumes:
   prometheus-data:
   grafana-data:
   alloy-data:
+
+secrets:
+  # Build-only: lets the web image build upload source maps to Sentry. Unset
+  # means no upload; the build still succeeds.
+  sentry_auth_token:
+    environment: SENTRY_AUTH_TOKEN
