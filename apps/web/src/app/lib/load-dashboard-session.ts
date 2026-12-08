@@ -4,6 +4,7 @@ import type { ParsedLocation } from '@tanstack/react-router'
 import { redirect } from '@tanstack/react-router'
 import { featureFlagsQueries } from '@/features/feature-flags'
 import { accountQueries } from '@/shared/lib/account'
+import { setErrorReportingUser } from '@/shared/lib/error-reporting'
 import { tokenStorage } from '@/shared/lib/token-storage'
 import { queryClient } from './query-client'
 
@@ -16,7 +17,10 @@ import { queryClient } from './query-client'
 export async function loadDashboardSession(location: ParsedLocation) {
 	const [signedIn, featureFlags] = await Promise.all([
 		queryClient.fetchQuery(accountQueries.me()).then(
-			() => true,
+			(me) => {
+				setErrorReportingUser(me.id)
+				return true
+			},
 			() => false,
 		),
 		loadFeatureFlags(),

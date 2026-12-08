@@ -3,7 +3,11 @@ import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { type ComponentType, StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 
-import { installGlobalErrorReporting } from '@/shared/lib/error-reporting'
+import {
+	initSentry,
+	installGlobalErrorReporting,
+	rootErrorHandlers,
+} from '@/shared/lib/error-reporting'
 import { ErrorBoundary } from '@/shared/ui/error-boundary'
 import { Toaster } from '@/shared/ui/toaster'
 import { queryClient } from './app/lib/query-client'
@@ -13,6 +17,9 @@ import './index.css'
 installGlobalErrorReporting()
 
 const router = createRouter({ routeTree })
+
+// After the router exists: Sentry names page loads and navigations after its routes.
+initSentry(router)
 
 declare module '@tanstack/react-router' {
 	interface Register {
@@ -25,7 +32,7 @@ declare module '@tanstack/react-router' {
 }
 
 const rootElement = document.getElementById('root')!
-ReactDOM.createRoot(rootElement).render(
+ReactDOM.createRoot(rootElement, rootErrorHandlers()).render(
 	<StrictMode>
 		<ErrorBoundary>
 			<QueryClientProvider client={queryClient}>

@@ -4,6 +4,7 @@ import { queryClient } from '@/app/lib/query-client'
 import { DashboardPending } from '@/app/ui/dashboard-pending'
 import { DashboardShell } from '@/app/ui/dashboard-shell'
 import { resetRestTimer } from '@/features/workout'
+import { setErrorReportingUser } from '@/shared/lib/error-reporting'
 import { NotFoundScreen } from '@/shared/ui/not-found-screen'
 
 export const Route = createFileRoute('/dashboard')({
@@ -12,6 +13,7 @@ export const Route = createFileRoute('/dashboard')({
 	onLeave: () => {
 		queryClient.clear()
 		resetRestTimer()
+		setErrorReportingUser(null)
 	},
 	component: DashboardLayout,
 	pendingComponent: DashboardPending,

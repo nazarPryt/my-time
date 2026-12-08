@@ -32,6 +32,8 @@
 		"@my-time/contracts": "workspace:*",
 		"@my-time/micro-frontends": "workspace:*",
 		"@my-time/session-sync": "workspace:*",
+		"@sentry/react": "11.17.0",
+		"@sentry/replay": "11.17.0",
 		"@tailwindcss/vite": "4.3.3",
 		"@tanstack/react-query": "5.108.4",
 		"@tanstack/react-router": "1.170.35",
@@ -56,11 +58,12 @@
 	},
 	"devDependencies": {
 		"@playwright/test": "1.63.0",
+		"@sentry/bundler-plugins": "11.17.0",
 		"@types/node": "26.5.1",
-		"bun-types": "1.4.2",
 		"@types/react": "19.3.0",
 		"@types/react-dom": "19.3.0",
 		"@vitejs/plugin-react": "6.1.1",
+		"bun-types": "1.4.2",
 		"elysia": "1.4.30",
 		"typescript": "7.0.2",
 		"vite": "8.3.0"
